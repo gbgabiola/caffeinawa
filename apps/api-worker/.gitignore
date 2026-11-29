@@ -2,3 +2,5 @@ dist/
 .wrangler/
 .dev.vars*
 .hosted-results.json
+.hosted-metrics.json
+.hosted-wakeup.json
