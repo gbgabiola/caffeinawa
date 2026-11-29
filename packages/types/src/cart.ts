@@ -1,3 +1,4 @@
+import type { DrinkSelection, OrderedDrink } from './drink.js';
 import type { Order } from './order.js';
 import type { PaymentProvider } from './payment.js';
 
@@ -9,6 +10,11 @@ export interface CartItem {
   coffee: Pick<Coffee, 'id' | 'name' | 'price' | 'available' | 'imageUrl'>;
   quantity: number;
   subtotal: number;
+  /** Selected size plus add-ons, per drink. */
+  unitPrice?: number;
+  selection?: DrinkSelection;
+  drink?: OrderedDrink;
+  optionsRequired?: boolean;
 }
 
 export interface Cart {
@@ -31,4 +37,5 @@ export interface CheckoutReplayResult {
   paymentProvider: PaymentProvider;
 }
 
-export type CheckoutRecoveryResult = CheckoutReplayResult | { checkoutNotCreated: true };
+export type CheckoutRecoveryResult =
+  CheckoutReplayResult | { checkoutNotCreated: true };

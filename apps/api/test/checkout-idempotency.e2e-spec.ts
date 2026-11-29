@@ -73,7 +73,13 @@ describe('Durable checkout requests (database e2e)', () => {
         data: {
           name: 'Idempotency Test Latte',
           description: 'Test only',
-          category: 'latte',
+          category: 'coffee',
+          options: {
+            price12oz: 125.5,
+            price22oz: 150,
+            temperatures: ['hot', 'cold'],
+            addOns: [],
+          },
           price: '125.50',
         },
       })
@@ -100,7 +106,11 @@ describe('Durable checkout requests (database e2e)', () => {
       email: 'test@example.test',
       role: 'CUSTOMER',
     });
-    const cart = await service.addItem(customerId, { coffeeId, quantity: 2 });
+    const cart = await service.addItem(customerId, {
+      coffeeId,
+      selection: { size: '12oz', temperature: 'hot', addOnIds: [] },
+      quantity: 2,
+    });
     revision = cart.revision;
     key = randomUUID();
   });
@@ -165,6 +175,7 @@ describe('Durable checkout requests (database e2e)', () => {
     const original = await service.checkout(customerId, 'cash', key, revision);
     const refilled = await service.addItem(customerId, {
       coffeeId,
+      selection: { size: '12oz', temperature: 'hot', addOnIds: [] },
       quantity: 3,
     });
     await prisma.order.update({
@@ -202,7 +213,11 @@ describe('Durable checkout requests (database e2e)', () => {
 
   it('scopes a key to the authenticated customer', async () => {
     const other = await newCustomer();
-    const cart = await service.addItem(other, { coffeeId, quantity: 1 });
+    const cart = await service.addItem(other, {
+      coffeeId,
+      selection: { size: '12oz', temperature: 'hot', addOnIds: [] },
+      quantity: 1,
+    });
     const first = await service.checkout(customerId, 'cash', key, revision);
     const second = await service.checkout(other, 'cash', key, cart.revision);
     expect(orderId(first)).not.toBe(orderId(second));
@@ -255,6 +270,7 @@ describe('Durable checkout requests (database e2e)', () => {
   it('rejects stale revisions and rolls back the reservation and cart changes', async () => {
     const changed = await service.addItem(customerId, {
       coffeeId,
+      selection: { size: '12oz', temperature: 'hot', addOnIds: [] },
       quantity: 1,
     });
     await expect(

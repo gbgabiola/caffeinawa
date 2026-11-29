@@ -56,13 +56,13 @@ describe('Caffeinawa API (e2e)', () => {
 
   it('GET /api/menu filters by category and availability', async () => {
     await request(app.getHttpServer())
-      .get('/api/menu?category=latte&available=true')
+      .get('/api/menu?category=coffee&available=true')
       .expect(200)
       .expect(({ body }) => {
         expect(Array.isArray(body)).toBe(true);
 
         for (const item of body) {
-          expect(item.category).toBe('latte');
+          expect(item.category).toBe('coffee');
           expect(item.available).toBe(true);
         }
       });

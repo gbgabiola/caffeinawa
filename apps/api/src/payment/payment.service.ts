@@ -1,3 +1,4 @@
+import { drinkDescription, type OrderedDrink } from '@caffeinawa/types';
 import {
   BadRequestException,
   Injectable,
@@ -604,7 +605,9 @@ export class PaymentService {
           email: payment.order.customer.email,
         },
         items: payment.order.items.map((item) => ({
-          coffeeName: item.coffee.name,
+          coffeeName: item.drink
+            ? drinkDescription(item.drink as unknown as OrderedDrink)
+            : item.coffee.name,
           quantity: item.quantity,
           unitPrice: item.unitPrice.toNumber(),
         })),

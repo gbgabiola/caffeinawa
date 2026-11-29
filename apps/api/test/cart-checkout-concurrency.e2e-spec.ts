@@ -70,7 +70,13 @@ describe('Concurrent cart checkout (database e2e)', () => {
       data: {
         name: `Concurrency Latte ${suffix}`,
         description: 'Coffee for checkout concurrency testing',
-        category: 'latte',
+        category: 'coffee',
+        options: {
+          price12oz: 125.5,
+          price22oz: 150,
+          temperatures: ['hot', 'cold'],
+          addOns: [],
+        },
         price: '125.50',
         available: true,
       },
@@ -84,6 +90,7 @@ describe('Concurrent cart checkout (database e2e)', () => {
         items: {
           create: {
             coffeeId,
+            selection: { size: '12oz', temperature: 'hot', addOnIds: [] },
             quantity: 2,
           },
         },
@@ -145,7 +152,13 @@ describe('Concurrent cart checkout (database e2e)', () => {
     const cart = await prisma.cart.findUniqueOrThrow({ where: { customerId } });
     await prisma.cartItem.deleteMany({ where: { cartId: cart.id } });
     await prisma.cartItem.create({
-      data: { cartId: cart.id, coffeeId, quantity },
+      data: {
+        cartId: cart.id,
+        coffeeId,
+        quantity,
+        selection: { size: '12oz', temperature: 'hot', addOnIds: [] },
+        configurationKey: JSON.stringify(['12oz', 'hot', []]),
+      },
     });
   }
 
@@ -154,8 +167,16 @@ describe('Concurrent cart checkout (database e2e)', () => {
     await prisma.cart.deleteMany({ where: { customerId } });
     try {
       await Promise.all([
-        cartService.addItem(customerId, { coffeeId, quantity: 48 }),
-        cartService.addItem(customerId, { coffeeId, quantity: 51 }),
+        cartService.addItem(customerId, {
+          coffeeId,
+          selection: { size: '12oz', temperature: 'hot', addOnIds: [] },
+          quantity: 48,
+        }),
+        cartService.addItem(customerId, {
+          coffeeId,
+          selection: { size: '12oz', temperature: 'hot', addOnIds: [] },
+          quantity: 51,
+        }),
       ]);
       const cart = await cartService.findOne(customerId);
       expect(cart.items).toHaveLength(1);
@@ -171,11 +192,23 @@ describe('Concurrent cart checkout (database e2e)', () => {
     await prisma.cartItem.deleteMany({ where: { cartId: cart.id } });
     try {
       await Promise.all([
-        cartService.addItem(customerId, { coffeeId, quantity: 48 }),
-        cartService.addItem(customerId, { coffeeId, quantity: 51 }),
+        cartService.addItem(customerId, {
+          coffeeId,
+          selection: { size: '12oz', temperature: 'hot', addOnIds: [] },
+          quantity: 48,
+        }),
+        cartService.addItem(customerId, {
+          coffeeId,
+          selection: { size: '12oz', temperature: 'hot', addOnIds: [] },
+          quantity: 51,
+        }),
       ]);
       await expect(
-        cartService.addItem(customerId, { coffeeId, quantity: 1 }),
+        cartService.addItem(customerId, {
+          coffeeId,
+          selection: { size: '12oz', temperature: 'hot', addOnIds: [] },
+          quantity: 1,
+        }),
       ).rejects.toBeInstanceOf(BadRequestException);
       const items = await prisma.cartItem.findMany({
         where: { cartId: cart.id },
@@ -192,8 +225,16 @@ describe('Concurrent cart checkout (database e2e)', () => {
     await resetCart(98);
     try {
       const results = await Promise.allSettled([
-        cartService.addItem(customerId, { coffeeId, quantity: 1 }),
-        cartService.addItem(customerId, { coffeeId, quantity: 1 }),
+        cartService.addItem(customerId, {
+          coffeeId,
+          selection: { size: '12oz', temperature: 'hot', addOnIds: [] },
+          quantity: 1,
+        }),
+        cartService.addItem(customerId, {
+          coffeeId,
+          selection: { size: '12oz', temperature: 'hot', addOnIds: [] },
+          quantity: 1,
+        }),
       ]);
       expect(
         results.filter((result) => result.status === 'fulfilled'),
@@ -217,7 +258,11 @@ describe('Concurrent cart checkout (database e2e)', () => {
       const cart = await cartService.findOne(customerId);
       const results = await Promise.allSettled([
         cartService.updateItem(customerId, cart.items[0]!.id, { quantity: 99 }),
-        cartService.addItem(customerId, { coffeeId, quantity: 1 }),
+        cartService.addItem(customerId, {
+          coffeeId,
+          selection: { size: '12oz', temperature: 'hot', addOnIds: [] },
+          quantity: 1,
+        }),
       ]);
       expect(results[0]!.status).toBe('fulfilled');
       if (results[1]!.status === 'rejected') {
@@ -264,7 +309,11 @@ describe('Concurrent cart checkout (database e2e)', () => {
       const revision = (await cartService.findOne(customerId)).revision;
       const results = await Promise.allSettled([
         cartService.checkout(customerId, 'cash', randomUUID(), revision),
-        cartService.addItem(customerId, { coffeeId, quantity: 2 }),
+        cartService.addItem(customerId, {
+          coffeeId,
+          selection: { size: '12oz', temperature: 'hot', addOnIds: [] },
+          quantity: 2,
+        }),
       ]);
       expect(results[1]!.status).toBe('fulfilled');
       const orders = await prisma.order.findMany({
@@ -342,6 +391,7 @@ describe('Concurrent cart checkout (database e2e)', () => {
     expect(order.items).toHaveLength(1);
     expect(order.items[0]).toMatchObject({
       coffeeId,
+      drink: { size: '12oz', temperature: 'hot', addOns: [] },
       quantity: 2,
     });
 

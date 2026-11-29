@@ -12,7 +12,9 @@ const mocks = vi.hoisted(() => ({
   status: vi.fn(),
   upload: vi.fn(),
 }));
-vi.mock('@/components/auth/AuthProvider', () => ({ useAuth: () => ({ accessToken: 'admin-token' }) }));
+vi.mock('@/components/auth/AuthProvider', () => ({
+  useAuth: () => ({ accessToken: 'admin-token' }),
+}));
 vi.mock('@/lib/api/admin-coffees', () => ({
   getAdminCoffees: mocks.get,
   createAdminCoffee: mocks.create,
@@ -25,7 +27,7 @@ const coffee = {
   id: 'coffee-1',
   name: 'Latte',
   description: 'Espresso and milk',
-  category: 'latte',
+  category: 'coffee',
   price: 120,
   available: true,
 };
@@ -33,7 +35,9 @@ const createObjectURL = vi.fn(() => 'blob:photo-preview');
 const revokeObjectURL = vi.fn();
 
 function show() {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+  });
   render(
     <QueryClientProvider client={client}>
       <AdminCoffeesPage />
@@ -42,7 +46,7 @@ function show() {
 }
 async function fill() {
   const user = userEvent.setup();
-  await user.click(screen.getByRole('button', { name: 'Add Coffee' }));
+  await user.click(screen.getByRole('button', { name: 'Add Drink' }));
   await user.type(screen.getByLabelText('Name'), 'Latte');
   await user.type(screen.getByLabelText('Description'), 'Espresso and milk');
   await user.type(screen.getByLabelText('Price'), '120');
@@ -50,14 +54,25 @@ async function fill() {
 }
 beforeEach(() => {
   vi.resetAllMocks();
-  Object.defineProperty(URL, 'createObjectURL', { configurable: true, value: createObjectURL });
-  Object.defineProperty(URL, 'revokeObjectURL', { configurable: true, value: revokeObjectURL });
+  Object.defineProperty(URL, 'createObjectURL', {
+    configurable: true,
+    value: createObjectURL,
+  });
+  Object.defineProperty(URL, 'revokeObjectURL', {
+    configurable: true,
+    value: revokeObjectURL,
+  });
   createObjectURL.mockReturnValue('blob:photo-preview');
-  mocks.get.mockResolvedValue({ data: [], meta: { page: 1, pageSize: 10, total: 0, totalPages: 1 } });
+  mocks.get.mockResolvedValue({
+    data: [],
+    meta: { page: 1, pageSize: 10, total: 0, totalPages: 1 },
+  });
   mocks.create.mockResolvedValue(coffee);
   mocks.update.mockResolvedValue(coffee);
   mocks.status.mockResolvedValue({ enabled: true });
-  mocks.upload.mockResolvedValue({ imageUrl: 'https://res.cloudinary.com/photo.webp' });
+  mocks.upload.mockResolvedValue({
+    imageUrl: 'https://res.cloudinary.com/photo.webp',
+  });
 });
 afterEach(() => {
   vi.restoreAllMocks();
@@ -71,8 +86,8 @@ describe('Admin coffee photo attachment', () => {
     await user.upload(screen.getByLabelText('Attach photo'), file);
     expect(screen.getByAltText('Coffee photo preview')).toHaveAttribute('src', 'blob:photo-preview');
     expect(screen.getByLabelText('Image URL')).toBeDisabled();
-    await user.click(screen.getByRole('button', { name: 'Create Coffee' }));
-    await screen.findByText('Coffee created successfully.');
+    await user.click(screen.getByRole('button', { name: 'Create Drink' }));
+    await screen.findByText('Drink created successfully.');
     expect(mocks.upload).toHaveBeenCalledWith('admin-token', coffee.id, file);
     expect(mocks.create.mock.invocationCallOrder[0]).toBeLessThan(mocks.upload.mock.invocationCallOrder[0]);
     expect(revokeObjectURL).toHaveBeenCalledWith('blob:photo-preview');
@@ -82,12 +97,12 @@ describe('Admin coffee photo attachment', () => {
     show();
     const user = await fill();
     await user.upload(screen.getByLabelText('Attach photo'), new File(['photo'], 'latte.png', { type: 'image/png' }));
-    await user.click(screen.getByRole('button', { name: 'Create Coffee' }));
+    await user.click(screen.getByRole('button', { name: 'Create Drink' }));
     await screen.findByRole('alert');
-    expect(screen.getByRole('alert')).toHaveTextContent('Coffee saved, but photo upload failed.');
+    expect(screen.getByRole('alert')).toHaveTextContent('Drink saved, but photo upload failed.');
     expect(screen.getByAltText('Coffee photo preview')).toHaveAttribute('src', 'blob:photo-preview');
     await user.click(screen.getByRole('button', { name: 'Save Changes' }));
-    await screen.findByText('Coffee updated successfully.');
+    await screen.findByText('Drink updated successfully.');
     expect(mocks.create).toHaveBeenCalledTimes(1);
     expect(mocks.update).toHaveBeenCalledWith('admin-token', coffee.id, expect.any(Object));
     expect(mocks.upload).toHaveBeenCalledTimes(2);
@@ -97,7 +112,7 @@ describe('Admin coffee photo attachment', () => {
     show();
     const user = await fill();
     await user.upload(screen.getByLabelText('Attach photo'), new File(['photo'], 'latte.png', { type: 'image/png' }));
-    await user.click(screen.getByRole('button', { name: 'Create Coffee' }));
+    await user.click(screen.getByRole('button', { name: 'Create Drink' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Photo uploads are not configured');
     expect(mocks.create).not.toHaveBeenCalled();
     expect(mocks.upload).not.toHaveBeenCalled();
@@ -106,8 +121,8 @@ describe('Admin coffee photo attachment', () => {
     show();
     const user = await fill();
     await user.type(screen.getByLabelText('Image URL'), 'https://example.test/latte.jpg');
-    await user.click(screen.getByRole('button', { name: 'Create Coffee' }));
-    await screen.findByText('Coffee created successfully.');
+    await user.click(screen.getByRole('button', { name: 'Create Drink' }));
+    await screen.findByText('Drink created successfully.');
     expect(mocks.create).toHaveBeenCalledWith(
       'admin-token',
       expect.objectContaining({ imageUrl: 'https://example.test/latte.jpg' }),
@@ -120,7 +135,9 @@ describe('Admin coffee photo attachment', () => {
     const user = await fill();
     await user.upload(
       screen.getByLabelText('Attach photo'),
-      new File([new Uint8Array(3 * 1024 * 1024 + 1)], 'large.png', { type: 'image/png' }),
+      new File([new Uint8Array(3 * 1024 * 1024 + 1)], 'large.png', {
+        type: 'image/png',
+      }),
     );
     expect(await screen.findByRole('alert')).toHaveTextContent('3 MB or smaller');
     expect(createObjectURL).not.toHaveBeenCalled();
@@ -129,5 +146,37 @@ describe('Admin coffee photo attachment', () => {
     await waitFor(() => expect(screen.queryByAltText('Coffee photo preview')).not.toBeInTheDocument());
     expect(screen.getByLabelText('Image URL')).toBeEnabled();
     expect(revokeObjectURL).toHaveBeenCalledWith('blob:photo-preview');
+  });
+  it('saves independently configured size prices, temperatures and add-ons', async () => {
+    show();
+    const user = await fill();
+    await user.click(screen.getByRole('button', { name: 'Configure drink options' }));
+    await user.type(screen.getByLabelText('22 oz price'), '150');
+    await user.click(screen.getByRole('checkbox', { name: 'Cold' }));
+    await user.click(screen.getByRole('button', { name: 'Add an add-on' }));
+    await user.type(screen.getByLabelText('Add-on 1 name'), 'Oat milk');
+    const prices = screen.getAllByLabelText('Price');
+    await user.type(prices[prices.length - 1], '25');
+    await user.click(screen.getByRole('button', { name: 'Create Drink' }));
+    await screen.findByText('Drink created successfully.');
+    expect(mocks.create).toHaveBeenCalledWith(
+      'admin-token',
+      expect.objectContaining({
+        options: {
+          price12oz: 120,
+          price22oz: 150,
+          temperatures: ['cold'],
+          addOns: [{ id: expect.any(String), name: 'Oat milk', price: 25 }],
+        },
+      }),
+    );
+  });
+  it('requires complete options before saving a configured drink', async () => {
+    show();
+    const user = await fill();
+    await user.click(screen.getByRole('button', { name: 'Configure drink options' }));
+    await user.click(screen.getByRole('button', { name: 'Create Drink' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Set both size prices');
+    expect(mocks.create).not.toHaveBeenCalled();
   });
 });

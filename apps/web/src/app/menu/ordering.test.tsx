@@ -41,15 +41,15 @@ const coffees: Coffee[] = [
     id: 'coffee-1',
     name: 'House Espresso',
     description: 'Bold espresso.',
-    category: 'espresso',
+    category: 'coffee',
     price: 120,
     available: true,
   },
   {
     id: 'coffee-2',
-    name: 'Spanish Latte',
+    name: 'Matcha Latte',
     description: 'Smooth and sweet.',
-    category: 'latte',
+    category: 'matcha',
     price: 160,
     available: true,
   },
@@ -77,9 +77,9 @@ describe('Menu ordering notice', () => {
 
     expect(await screen.findByRole('heading', { name: 'House Espresso' })).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: 'Latte' }));
+    await user.click(screen.getByRole('button', { name: 'Matcha' }));
 
-    expect(screen.getByRole('heading', { name: 'Spanish Latte' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Matcha Latte' })).toBeInTheDocument();
 
     expect(screen.queryByRole('heading', { name: 'House Espresso' })).not.toBeInTheDocument();
 
@@ -99,9 +99,9 @@ describe('Menu ordering notice', () => {
 
     await screen.findByRole('heading', { name: 'House Espresso' });
 
-    await user.type(screen.getByRole('searchbox', { name: 'Search the menu' }), 'Spanish');
+    await user.type(screen.getByRole('searchbox', { name: 'Search the menu' }), 'Matcha');
 
-    expect(screen.getByRole('heading', { name: 'Spanish Latte' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Matcha Latte' })).toBeInTheDocument();
 
     expect(screen.queryByRole('heading', { name: 'House Espresso' })).not.toBeInTheDocument();
   });

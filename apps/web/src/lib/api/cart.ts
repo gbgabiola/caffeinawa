@@ -1,5 +1,6 @@
 import type {
   Cart,
+  DrinkSelection,
   Order,
   Payment,
   CheckoutRequestInput,
@@ -114,12 +115,14 @@ export function addCartItem(
   customerId: string,
   coffeeId: string,
   quantity = 1,
+  selection?: DrinkSelection,
 ): Promise<Cart> {
   return request<Cart>(accessToken, `/customers/${encodeURIComponent(customerId)}/cart/items`, {
     method: 'POST',
     body: JSON.stringify({
       coffeeId,
       quantity,
+      selection,
     }),
   });
 }
@@ -163,19 +166,13 @@ export function checkoutCart(
   customerId: string,
   input: CheckoutRequestInput,
 ): Promise<CartCheckoutResponse> {
-  return request<CartCheckoutResponse>(
-    accessToken,
-    `/customers/${encodeURIComponent(customerId)}/cart/checkout`,
-    {
-      method: 'POST',
-      body: JSON.stringify(input),
-    },
-  );
+  return request<CartCheckoutResponse>(accessToken, `/customers/${encodeURIComponent(customerId)}/cart/checkout`, {
+    method: 'POST',
+    body: JSON.stringify(input),
+  });
 }
 
-export function isPayMongoCheckoutResponse(
-  response: CartCheckoutResponse,
-): response is PayMongoCheckoutResponse {
+export function isPayMongoCheckoutResponse(response: CartCheckoutResponse): response is PayMongoCheckoutResponse {
   return (
     typeof response === 'object' &&
     response !== null &&

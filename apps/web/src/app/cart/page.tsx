@@ -1,4 +1,5 @@
 'use client';
+import { drinkDescription } from '@caffeinawa/types';
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
@@ -99,7 +100,9 @@ function CustomerCart({ customerId, accessToken }: CustomerCartProps) {
   const itemCount = items.reduce((total, item) => total + item.quantity, 0);
   const isBusy = busyAction !== null;
   const hasUnavailableItem = items.some(item => !item.coffee.available);
-  const hasInvalidQuantity = items.some(item => !Number.isSafeInteger(item.quantity) || item.quantity < 1 || item.quantity > MAX_CART_ITEM_QUANTITY);
+  const hasInvalidQuantity = items.some(
+    item => !Number.isSafeInteger(item.quantity) || item.quantity < 1 || item.quantity > MAX_CART_ITEM_QUANTITY,
+  );
   const cannotCheckout = isBusy || hasUnavailableItem || hasInvalidQuantity;
 
   return (
@@ -135,7 +138,10 @@ function CustomerCart({ customerId, accessToken }: CustomerCartProps) {
         </div>
 
         {error && (
-          <p role="alert" className="mt-6 rounded-xl border border-status-error-border bg-status-error-soft px-4 py-3 text-sm text-status-error">
+          <p
+            role="alert"
+            className="mt-6 rounded-xl border border-status-error-border bg-status-error-soft px-4 py-3 text-sm text-status-error"
+          >
             {error}
           </p>
         )}
@@ -183,21 +189,32 @@ function CustomerCart({ customerId, accessToken }: CustomerCartProps) {
             <section aria-label="Cart items" className="space-y-4">
               {items.map(item => {
                 const updating = busyAction === item.id;
+                const coffeeQuantity = items
+                  .filter(i => i.coffeeId === item.coffeeId)
+                  .reduce((sum, i) => sum + i.quantity, 0);
 
                 return (
                   <article key={item.id} className="rounded-2xl border border-cafe-border bg-cafe-paper p-5 sm:p-6">
                     <div className="flex items-start justify-between gap-4">
                       <div className="min-w-0">
                         <h2 className="break-words font-display text-2xl tracking-tight">{item.coffee.name}</h2>
+                        {item.drink && <p className="mt-2 text-sm text-cafe-muted">{drinkDescription(item.drink)}</p>}
+                        {item.optionsRequired && (
+                          <p className="mt-2 text-sm text-status-error">
+                            Choose this drink again from the menu with its size and temperature, then remove this old
+                            item.
+                          </p>
+                        )}
 
                         <p className="mt-2 text-sm text-cafe-muted">
-                          {currencyFormatter.format(item.coffee.price)} per drink
+                          {currencyFormatter.format(item.unitPrice ?? item.coffee.price)} per drink
                         </p>
 
                         {item.quantity >= MAX_CART_ITEM_QUANTITY && (
                           <p role="status" className="mt-3 text-sm text-cafe-muted">
                             Maximum {MAX_CART_ITEM_QUANTITY} drinks per coffee.
-                            {item.quantity > MAX_CART_ITEM_QUANTITY && ` Use minus to reduce to ${MAX_CART_ITEM_QUANTITY}, or remove this item.`}
+                            {item.quantity > MAX_CART_ITEM_QUANTITY &&
+                              ` Use minus to reduce to ${MAX_CART_ITEM_QUANTITY}, or remove this item.`}
                           </p>
                         )}
 
@@ -220,9 +237,15 @@ function CustomerCart({ customerId, accessToken }: CustomerCartProps) {
                       >
                         <button
                           type="button"
-                          aria-label={item.quantity > MAX_CART_ITEM_QUANTITY ? `Reduce quantity of ${item.coffee.name} to ${MAX_CART_ITEM_QUANTITY}` : `Decrease quantity of ${item.coffee.name}`}
+                          aria-label={
+                            item.quantity > MAX_CART_ITEM_QUANTITY
+                              ? `Reduce quantity of ${item.coffee.name} to ${MAX_CART_ITEM_QUANTITY}`
+                              : `Decrease quantity of ${item.coffee.name}`
+                          }
                           disabled={isBusy}
-                          onClick={() => void changeQuantity(item.id, Math.min(MAX_CART_ITEM_QUANTITY, item.quantity - 1))}
+                          onClick={() =>
+                            void changeQuantity(item.id, Math.min(MAX_CART_ITEM_QUANTITY, item.quantity - 1))
+                          }
                           className="flex h-11 w-11 items-center justify-center rounded-full text-xl hover:bg-cafe-soft disabled:opacity-40"
                         >
                           <span aria-hidden="true">−</span>
@@ -235,7 +258,7 @@ function CustomerCart({ customerId, accessToken }: CustomerCartProps) {
                         <button
                           type="button"
                           aria-label={`Increase quantity of ${item.coffee.name}`}
-                          disabled={isBusy || !item.coffee.available || item.quantity >= MAX_CART_ITEM_QUANTITY}
+                          disabled={isBusy || !item.coffee.available || coffeeQuantity >= MAX_CART_ITEM_QUANTITY}
                           onClick={() => void changeQuantity(item.id, item.quantity + 1)}
                           className="flex h-11 w-11 items-center justify-center rounded-full text-xl hover:bg-cafe-soft disabled:opacity-40"
                         >
@@ -276,13 +299,19 @@ function CustomerCart({ customerId, accessToken }: CustomerCartProps) {
               </div>
 
               {hasInvalidQuantity && (
-                <p role="status" className="mt-5 rounded-xl bg-status-error-soft p-3 text-sm leading-6 text-status-error">
+                <p
+                  role="status"
+                  className="mt-5 rounded-xl bg-status-error-soft p-3 text-sm leading-6 text-status-error"
+                >
                   Correct quantities to between 1 and {MAX_CART_ITEM_QUANTITY} per coffee before continuing.
                 </p>
               )}
 
               {hasUnavailableItem && (
-                <p role="status" className="mt-5 rounded-xl bg-status-error-soft p-3 text-sm leading-6 text-status-error">
+                <p
+                  role="status"
+                  className="mt-5 rounded-xl bg-status-error-soft p-3 text-sm leading-6 text-status-error"
+                >
                   Remove unavailable drinks before continuing.
                 </p>
               )}

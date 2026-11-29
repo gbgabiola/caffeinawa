@@ -1,4 +1,5 @@
 'use client';
+import { drinkDescription } from '@caffeinawa/types';
 
 import { redirectToPayMongo } from '@/lib/payment-navigation';
 
@@ -69,9 +70,7 @@ function CustomerCheckout({ customerId, accessToken }: CustomerCheckoutProps) {
       ? (ordering.data?.paymentMethods ?? NO_PAYMENT_METHODS)
       : NO_PAYMENT_METHODS;
 
-  const availablePaymentMethods = paymentMethods.filter(method =>
-    enabledPaymentMethods.includes(method.value),
-  );
+  const availablePaymentMethods = paymentMethods.filter(method => enabledPaymentMethods.includes(method.value));
 
   const checkoutInFlight = useRef(false);
   const active = useRef(true);
@@ -292,9 +291,7 @@ function CustomerCheckout({ customerId, accessToken }: CustomerCheckoutProps) {
           </Link>
         )}
 
-        <p className="mt-5 text-[11px] font-semibold uppercase tracking-[0.2em] text-cafe-accent">
-          One step closer
-        </p>
+        <p className="mt-5 text-[11px] font-semibold uppercase tracking-[0.2em] text-cafe-accent">One step closer</p>
 
         <h1 className="mt-3 font-display text-4xl tracking-[-0.04em] sm:text-5xl">Make it your moment.</h1>
 
@@ -389,9 +386,7 @@ function CustomerCheckout({ customerId, accessToken }: CustomerCheckoutProps) {
                         <label
                           key={method.value}
                           className={`flex cursor-pointer items-start gap-3 rounded-2xl border p-4 transition-colors ${
-                            selected
-                              ? 'border-cafe-accent bg-cafe-soft'
-                              : 'border-cafe-border hover:bg-cafe-cream'
+                            selected ? 'border-cafe-accent bg-cafe-soft' : 'border-cafe-border hover:bg-cafe-cream'
                           } ${submitting ? 'cursor-wait opacity-70' : ''}`}
                         >
                           <input
@@ -406,9 +401,7 @@ function CustomerCheckout({ customerId, accessToken }: CustomerCheckoutProps) {
                           <span>
                             <span className="block text-sm font-semibold">{method.title}</span>
 
-                            <span className="mt-1 block text-sm leading-6 text-cafe-muted">
-                              {method.description}
-                            </span>
+                            <span className="mt-1 block text-sm leading-6 text-cafe-muted">{method.description}</span>
                           </span>
                         </label>
                       );
@@ -436,9 +429,16 @@ function CustomerCheckout({ customerId, accessToken }: CustomerCheckoutProps) {
                     <li key={item.id} className="flex items-start justify-between gap-4 py-4">
                       <div className="min-w-0">
                         <h3 className="break-words text-sm font-semibold">{item.coffee.name}</h3>
+                        {item.drink && <p className="mt-2 text-sm text-cafe-muted">{drinkDescription(item.drink)}</p>}
+                        {item.optionsRequired && (
+                          <p className="mt-2 text-sm text-status-error">
+                            Choose this drink again from the menu with its size and temperature, then remove this old
+                            item.
+                          </p>
+                        )}
 
                         <p className="mt-2 text-sm text-cafe-muted">
-                          {item.quantity} × {currencyFormatter.format(item.coffee.price)}
+                          {item.quantity} × {currencyFormatter.format(item.unitPrice ?? item.coffee.price)}
                         </p>
 
                         {!item.coffee.available && (
@@ -471,13 +471,14 @@ function CustomerCheckout({ customerId, accessToken }: CustomerCheckoutProps) {
               <div className="mt-5 flex items-center justify-between gap-4 border-t border-cafe-border pt-5">
                 <span className="font-medium">Total</span>
 
-                <span className="text-2xl font-semibold tabular-nums">
-                  {currencyFormatter.format(cart.total)}
-                </span>
+                <span className="text-2xl font-semibold tabular-nums">{currencyFormatter.format(cart.total)}</span>
               </div>
 
               {hasUnavailableItem && (
-                <p role="status" className="mt-5 rounded-xl bg-status-error-soft p-3 text-sm leading-6 text-status-error">
+                <p
+                  role="status"
+                  className="mt-5 rounded-xl bg-status-error-soft p-3 text-sm leading-6 text-status-error"
+                >
                   Return to your cart and remove unavailable drinks before placing your order.
                 </p>
               )}
@@ -485,9 +486,7 @@ function CustomerCheckout({ customerId, accessToken }: CustomerCheckoutProps) {
               <button
                 type="button"
                 onClick={() => void handleCheckout()}
-                disabled={
-                  submitting || hasUnavailableItem || !canCheckout || !intentReady || pendingIntent !== null
-                }
+                disabled={submitting || hasUnavailableItem || !canCheckout || !intentReady || pendingIntent !== null}
                 className="mt-6 flex min-h-12 w-full items-center justify-center rounded-full bg-cafe-primary px-5 text-sm font-semibold text-cafe-on-primary hover:bg-cafe-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {submitting
@@ -541,9 +540,7 @@ export default function CheckoutPage() {
         <section className="w-full max-w-lg rounded-3xl border border-cafe-border bg-cafe-paper p-8 text-center">
           <h1 className="font-display text-3xl">Sign in to checkout</h1>
 
-          <p className="mt-4 text-sm leading-7 text-cafe-muted">
-            Sign in to review your cart and place your order.
-          </p>
+          <p className="mt-4 text-sm leading-7 text-cafe-muted">Sign in to review your cart and place your order.</p>
 
           <Link
             href="/login?next=%2Fcheckout"

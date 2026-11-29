@@ -1,4 +1,5 @@
 'use client';
+import { drinkDescription } from '@caffeinawa/types';
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
@@ -140,13 +141,24 @@ function CustomerOrders({ accessToken }: CustomerOrdersProps) {
 
                     <span
                       className={`rounded-full px-3 py-1.5 text-xs font-semibold ${
-                        order.status === 'cancelled' ? 'bg-status-error-soft text-status-error' : 'bg-cafe-soft text-cafe-brown'
+                        order.status === 'cancelled'
+                          ? 'bg-status-error-soft text-status-error'
+                          : 'bg-cafe-soft text-cafe-brown'
                       }`}
                     >
                       {statusLabels[order.status]}
                     </span>
                   </div>
 
+                  <ul className="mt-4 space-y-1 text-sm text-cafe-muted">
+                    {order.items
+                      .filter(i => i.drink)
+                      .map((item, index) => (
+                        <li key={index}>
+                          {item.quantity} × {drinkDescription(item.drink!)}
+                        </li>
+                      ))}
+                  </ul>
                   <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-t border-cafe-border pt-5">
                     <div>
                       <p className="text-sm text-cafe-muted">

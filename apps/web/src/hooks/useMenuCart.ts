@@ -3,13 +3,12 @@
 import { useIsMutating, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { useAuth } from '@/components/auth/AuthProvider';
-import { addCartItem, getCart, removeCartItem, updateCartItem } from '@/lib/api/cart';
+import { addCartItem, getCart } from '@/lib/api/cart';
 import { notifyCartChanged } from '@/lib/cart-events';
 
-import { MAX_CART_ITEM_QUANTITY } from '@caffeinawa/types';
-import type { Cart } from '@caffeinawa/types';
+import type { Cart, DrinkSelection } from '@caffeinawa/types';
 
-type CartAction = { type: 'add'; coffeeId: string } | { type: 'decrease'; coffeeId: string };
+type CartAction = { type: 'add'; coffeeId: string; selection: DrinkSelection };
 
 export function useMenuCart() {
   const queryClient = useQueryClient();
@@ -47,28 +46,7 @@ export function useMenuCart() {
         throw new Error('Authentication required.');
       }
 
-      if (action.type === 'add') {
-        return addCartItem(accessToken, customerId, action.coffeeId);
-      }
-
-      // Refresh before using an absolute quantity.
-      const currentCart = await queryClient.fetchQuery({
-        queryKey,
-        queryFn: loadCart,
-        staleTime: 0,
-      });
-
-      const currentItem = currentCart.items.find(item => item.coffeeId === action.coffeeId);
-
-      if (!currentItem) {
-        return currentCart;
-      }
-
-      if (currentItem.quantity === 1) {
-        return removeCartItem(accessToken, customerId, currentItem.id);
-      }
-
-      return updateCartItem(accessToken, customerId, currentItem.id, Math.min(MAX_CART_ITEM_QUANTITY, currentItem.quantity - 1));
+      return addCartItem(accessToken, customerId, action.coffeeId, 1, action.selection);
     },
 
     onSuccess: cart => {
@@ -97,8 +75,6 @@ export function useMenuCart() {
 
     error: enabled ? (mutation.error ?? cartQuery.error) : null,
 
-    addCoffee: (coffeeId: string) => runAction({ type: 'add', coffeeId }),
-
-    decreaseCoffee: (coffeeId: string) => runAction({ type: 'decrease', coffeeId }),
+    addCoffee: (coffeeId: string, selection: DrinkSelection) => runAction({ type: 'add', coffeeId, selection }),
   };
 }

@@ -17,11 +17,8 @@ const categories: {
   label: string;
 }[] = [
   { value: 'all', label: 'All drinks' },
-  { value: 'espresso', label: 'Espresso' },
-  { value: 'latte', label: 'Latte' },
-  { value: 'cappuccino', label: 'Cappuccino' },
-  { value: 'americano', label: 'Americano' },
-  { value: 'cold_brew', label: 'Cold brew' },
+  { value: 'coffee', label: 'Coffee' },
+  { value: 'matcha', label: 'Matcha' },
   { value: 'non_coffee', label: 'Non-coffee' },
 ];
 

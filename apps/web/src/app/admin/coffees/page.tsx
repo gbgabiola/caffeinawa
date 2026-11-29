@@ -1,4 +1,6 @@
 'use client';
+import DrinkOptionsEditor from '@/components/admin/DrinkOptionsEditor';
+import { isDrinkOptions, type DrinkOptions } from '@caffeinawa/types';
 
 import { useRef, useState } from 'react';
 
@@ -15,13 +17,21 @@ import FormField from '@/components/ui/FormField';
 import { ADMIN_PAGE_SIZE } from '@/constants/admin';
 import { useAdminListQuery } from '@/hooks/useAdminListQuery';
 import { useAdminListState } from '@/hooks/useAdminListState';
-import { createAdminCoffee, deleteAdminCoffee, getAdminCoffees, updateAdminCoffee, getCoffeeImageUploadStatus, uploadAdminCoffeeImage } from '@/lib/api/admin-coffees';
+import {
+  createAdminCoffee,
+  deleteAdminCoffee,
+  getAdminCoffees,
+  updateAdminCoffee,
+  getCoffeeImageUploadStatus,
+  uploadAdminCoffeeImage,
+} from '@/lib/api/admin-coffees';
 
 import type { Coffee, CoffeeCategory } from '@caffeinawa/types';
 
-const COFFEE_CATEGORIES: CoffeeCategory[] = ['espresso', 'latte', 'cappuccino', 'americano', 'cold_brew', 'non_coffee'];
+const COFFEE_CATEGORIES: CoffeeCategory[] = ['coffee', 'matcha', 'non_coffee'];
 
 interface CoffeeFormState {
+  options: DrinkOptions | null;
   name: string;
   description: string;
   category: CoffeeCategory;
@@ -31,9 +41,10 @@ interface CoffeeFormState {
 }
 
 const EMPTY_COFFEE_FORM: CoffeeFormState = {
+  options: null,
   name: '',
   description: '',
-  category: 'espresso',
+  category: 'coffee',
   price: '',
   available: true,
   imageUrl: '',
@@ -88,14 +99,17 @@ export default function AdminCoffeesPage() {
 
   const editingCoffee = coffees.find(coffee => coffee.id === editingCoffeeId);
 
-  const hasChanges = Boolean(imageFile) || (editingCoffee
-    ? form.name.trim() !== editingCoffee.name.trim() ||
-      form.description.trim() !== editingCoffee.description.trim() ||
-      form.category !== editingCoffee.category ||
-      Number(form.price) !== editingCoffee.price ||
-      form.available !== editingCoffee.available ||
-      form.imageUrl.trim() !== (editingCoffee.imageUrl ?? '').trim()
-    : false);
+  const hasChanges =
+    Boolean(imageFile) ||
+    (editingCoffee
+      ? JSON.stringify(form.options) !== JSON.stringify(editingCoffee.options ?? null) ||
+        form.name.trim() !== editingCoffee.name.trim() ||
+        form.description.trim() !== editingCoffee.description.trim() ||
+        form.category !== editingCoffee.category ||
+        Number(form.price) !== editingCoffee.price ||
+        form.available !== editingCoffee.available ||
+        form.imageUrl.trim() !== (editingCoffee.imageUrl ?? '').trim()
+      : false);
 
   function resetForm() {
     setImageFile(null);
@@ -120,6 +134,7 @@ export default function AdminCoffeesPage() {
     setEditorKey(value => value + 1);
     setImageFile(null);
     setForm({
+      options: coffee.options ?? null,
       name: coffee.name,
       description: coffee.description,
       category: coffee.category,
@@ -160,6 +175,10 @@ export default function AdminCoffeesPage() {
       return;
     }
 
+    if (form.options && !isDrinkOptions(form.options)) {
+      setSaveError('Set both size prices, at least one temperature, and complete add-on details.');
+      return;
+    }
     saving.current = true;
     setIsSaving(true);
     setSaveError(null);
@@ -170,7 +189,15 @@ export default function AdminCoffeesPage() {
         const status = await getCoffeeImageUploadStatus(accessToken);
         if (!status.enabled) throw new Error('Photo uploads are not configured. You can still use an image URL.');
       }
-      const input = { name, description, category: form.category, price, available: form.available, ...(imageUrl ? { imageUrl } : {}) };
+      const input = {
+        options: form.options,
+        name,
+        description,
+        category: form.category,
+        price,
+        available: form.available,
+        ...(imageUrl ? { imageUrl } : {}),
+      };
       const saved = editingCoffeeId
         ? await updateAdminCoffee(accessToken, editingCoffeeId, input)
         : await createAdminCoffee(accessToken, input);
@@ -181,13 +208,17 @@ export default function AdminCoffeesPage() {
         try {
           await uploadAdminCoffeeImage(accessToken, saved.id, imageFile);
         } catch (error) {
-          await queryClient.invalidateQueries({ queryKey: ['admin', 'coffees'] });
-          throw new Error(`Coffee saved, but photo upload failed. ${error instanceof Error ? error.message : 'Retry the photo upload.'}`);
+          await queryClient.invalidateQueries({
+            queryKey: ['admin', 'coffees'],
+          });
+          throw new Error(
+            `Drink saved, but photo upload failed. ${error instanceof Error ? error.message : 'Retry the photo upload.'}`,
+          );
         }
       }
       await queryClient.invalidateQueries({ queryKey: ['admin', 'coffees'] });
       resetForm();
-      setSaveSuccess(editingCoffeeId ? 'Coffee updated successfully.' : 'Coffee created successfully.');
+      setSaveSuccess(editingCoffeeId ? 'Drink updated successfully.' : 'Drink created successfully.');
     } catch (error) {
       setSaveError(error instanceof Error ? error.message : 'Unable to save coffee.');
     } finally {
@@ -245,7 +276,7 @@ export default function AdminCoffeesPage() {
               onClick={startCreating}
               className="rounded-lg bg-cafe-primary px-4 py-2.5 text-sm font-medium text-cafe-on-primary transition hover:bg-cafe-primary-hover"
             >
-              Add Coffee
+              Add Drink
             </button>
           )}
         </div>
@@ -257,7 +288,10 @@ export default function AdminCoffeesPage() {
         )}
 
         {saveError && (
-          <div role="alert" className="mt-6 rounded-lg border border-status-error-border bg-status-error-soft px-4 py-3 text-sm text-status-error">
+          <div
+            role="alert"
+            className="mt-6 rounded-lg border border-status-error-border bg-status-error-soft px-4 py-3 text-sm text-status-error"
+          >
             {saveError}
           </div>
         )}
@@ -267,7 +301,7 @@ export default function AdminCoffeesPage() {
             <div className="flex items-center justify-between gap-4">
               <div>
                 <h2 className="text-lg font-semibold text-cafe-espresso">
-                  {editingCoffeeId ? 'Edit Coffee' : 'Add Coffee'}
+                  {editingCoffeeId ? 'Edit Coffee' : 'Add Drink'}
                 </h2>
 
                 <p className="mt-1 text-sm text-cafe-muted">
@@ -315,6 +349,7 @@ export default function AdminCoffeesPage() {
               <FormField htmlFor="coffee-price" label="Price">
                 <input
                   id="coffee-price"
+                  disabled={!!form.options}
                   type="number"
                   min="0"
                   step="0.01"
@@ -329,7 +364,26 @@ export default function AdminCoffeesPage() {
                 />
               </FormField>
 
-              <CoffeePhotoPicker key={editorKey} file={imageFile} imageUrl={form.imageUrl} disabled={isSaving} onSelect={setImageFile} />
+              <DrinkOptionsEditor
+                value={form.options}
+                disabled={isSaving}
+                legacyPrice={Number(form.price)}
+                onChange={options =>
+                  setForm(current => ({
+                    ...current,
+                    options,
+                    price: String(options.price12oz),
+                  }))
+                }
+              />
+
+              <CoffeePhotoPicker
+                key={editorKey}
+                file={imageFile}
+                imageUrl={form.imageUrl}
+                disabled={isSaving}
+                onSelect={setImageFile}
+              />
 
               <FormField htmlFor="coffee-image-url" label="Image URL">
                 <input
@@ -389,7 +443,7 @@ export default function AdminCoffeesPage() {
                 disabled={isSaving || (Boolean(editingCoffeeId) && !hasChanges)}
                 className="rounded-lg bg-cafe-primary px-4 py-2.5 text-sm font-medium text-cafe-on-primary transition hover:bg-cafe-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
               >
-                {isSaving ? 'Saving...' : editingCoffeeId ? 'Save Changes' : 'Create Coffee'}
+                {isSaving ? 'Saving...' : editingCoffeeId ? 'Save Changes' : 'Create Drink'}
               </button>
 
               <button
