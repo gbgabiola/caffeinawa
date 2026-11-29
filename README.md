@@ -4,6 +4,8 @@
 
 Coffee ordering with customer accounts, a cart, order history and admin tools.
 Supports cash payments, optional PayMongo checkout and Cloudinary coffee photos.
+Admins can edit homepage and contact details under Site details. Opening hours
+are display-only; ordering availability is managed separately.
 
 [Visit Caffeinawa](https://caffeinawa.pages.dev/)
 
@@ -39,7 +41,6 @@ The storefront runs on `http://localhost:3000`; the API on `http://localhost:300
 - [apps/web](apps/web/README.md): Next.js/React storefront and admin screens.
 - [apps/api](apps/api/README.md): NestJS API, Prisma and PostgreSQL.
 - `packages/types`: shared API types and runtime constants.
-
 
 ## Checks
 

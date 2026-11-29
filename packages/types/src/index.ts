@@ -28,3 +28,5 @@ export type {
 export type { StoreOrderingStatus } from './store.js';
 export { MAX_CART_ITEM_QUANTITY } from './cart-limits.js';
 export { COFFEE_IMAGE_MAX_BYTES, COFFEE_IMAGE_TYPES } from './coffee.js';
+export type { SiteSettings, SiteSettingsInput } from './site.js';
+export { DEFAULT_SITE_SETTINGS } from './site.js';

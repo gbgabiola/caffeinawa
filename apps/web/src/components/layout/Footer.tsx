@@ -1,7 +1,11 @@
+'use client';
+
+import { useSiteSettings } from '@/features/site/SiteSettingsProvider';
 import Link from 'next/link';
 import Image from 'next/image';
 
 export function Footer() {
+  const { settings } = useSiteSettings();
   return (
     <footer className="border-t border-cafe-border bg-cafe-cream text-cafe-espresso">
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-8">
@@ -18,7 +22,7 @@ export function Footer() {
               />
             </Link>
             <p className="mt-3 max-w-sm text-sm leading-6 text-cafe-muted">
-              Handcrafted coffee for your everyday moments.
+              {settings.footerTagline}
             </p>
           </div>
 
@@ -41,11 +45,11 @@ export function Footer() {
                   />
                   <circle cx="12" cy="10" r="2.5" />
                 </svg>
-                <span>Pampanga, Philippines</span>
+                <span>{settings.location}</span>
               </li>
               <li>
                 <a
-                  href="mailto:caffeinawa@gmail.com"
+                  href={`mailto:${settings.contactEmail}`}
                   className="inline-flex min-h-11 items-center gap-3 underline-offset-4 hover:underline"
                 >
                   <svg
@@ -60,12 +64,12 @@ export function Footer() {
                     <rect x="3" y="5" width="18" height="14" rx="2" />
                     <path d="m3 6 9 7 9-7" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
-                  <span className="break-all">caffeinawa@gmail.com</span>
+                  <span className="break-all">{settings.contactEmail}</span>
                 </a>
               </li>
               <li>
                 <a
-                  href="tel:+639175478881"
+                  href={`tel:${settings.contactPhone}`}
                   className="inline-flex min-h-11 items-center gap-3 underline-offset-4 hover:underline"
                 >
                   <svg
@@ -83,9 +87,10 @@ export function Footer() {
                       strokeLinejoin="round"
                     />
                   </svg>
-                  <span>+63 917 547 8881</span>
+                  <span>{settings.contactPhone}</span>
                 </a>
               </li>
+              {settings.openingHours && <li className="whitespace-pre-line">{settings.openingHours}</li>}
             </ul>
           </address>
         </div>
@@ -93,7 +98,7 @@ export function Footer() {
         <div className="mt-8 flex flex-col gap-2 border-t border-cafe-border pt-5 text-xs text-cafe-muted sm:flex-row sm:items-center sm:justify-between">
           <p>© 2024–2026 Caffeinawa. All rights reserved.</p>
           <a
-            href="https://www.facebook.com/caffeinawa"
+            href={settings.facebookUrl}
             aria-label="Caffeinawa on Facebook"
             className="inline-flex h-11 w-11 items-center justify-center self-start rounded-full text-cafe-accent transition-colors hover:bg-cafe-soft hover:text-cafe-espresso sm:self-auto"
           >

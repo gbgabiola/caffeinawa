@@ -13,6 +13,7 @@ const navigation = [
     label: 'Reconciliation',
   },
   { href: '/admin/coffees', label: 'Coffee' },
+  { href: '/admin/settings', label: 'Site details' },
 ] as const;
 
 export default function AdminNav() {
