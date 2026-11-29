@@ -20,15 +20,33 @@ service with mocked Cloudinary. It never uses customer hashes or real payments.
 ## Feasibility result
 
 Local schema mapping and 23 commerce integration scenarios pass over the Neon
-WebSocket driver. Ten unit/security checks pass. A built frontend passes eight
+WebSocket driver. Twelve unit/security checks pass. A built frontend passes eight
 deep-link scenarios plus theme, keyboard, persistence and mobile layout checks.
 The current hash-wasm Argon2 implementation is unavailable in local workerd;
 retain Node authentication and Node/Sharp photo processing. This is evidence about
 this implementation, not a claim that every Workers authentication option fails.
 
-**No-go for production replacement pending hosted verification.** The configured
-test database is local. A synthetic-only Neon test database, confirmed Workers
-Free plan, restricted deployment, hosted CPU/latency and database wake-up evidence
-are still required. The current token cannot read account subscriptions. Local
-wall-clock timings are not Cloudflare CPU measurements. No hosted pass is claimed.
-Do not point this experiment at the production database or enable provider creation.
+**No-go for production replacement pending hosted verification.** The separate
+Neon `caffeinawa_feasibility_test` database passes the same 23 integration cases.
+A restricted login is used for the experiment; normal local databases are unchanged.
+The HTTP runner also passes 11 checks through local workerd against remote Neon
+(31 requests); this is not deployed edge performance evidence.
+Workers Free has been confirmed. Deployment and analytics access are still pending;
+no hosted Worker CPU, latency or database wake-up result is claimed.
+
+## Hosted checks
+
+`build:hosted` bundles the isolated `hosted.ts` entry. Its payment provider is
+synthetic, returns only `checkout.example.test` URLs and never contacts PayMongo.
+The regular entry continues to disable new provider creation by default.
+
+Store synthetic secrets and identical test-only URLs in ignored `.env.hosted`
+with owner-only permissions. Set `WORKER_URL` to the restricted feasibility Worker,
+then run `pnpm --filter api-worker test:hosted`. This sends signed synthetic events,
+checks concurrency/recovery and removes only its owned fixtures while restoring
+settings. Results stay in ignored `.hosted-results.json`.
+
+Use an account-scoped Cloudflare token with Workers Scripts Edit and Account
+Analytics Read, stored outside the repository. Keep the existing Pages token
+separate. Provider analytics, not client request duration, must establish CPU usage.
+Do not point the experiment at production or weaken password/image validation.
