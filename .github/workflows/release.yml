@@ -2,11 +2,16 @@ name: Release
 
 on:
   push:
+    branches: [main]
     tags: ["v*"]
+    paths: [".github/workflows/release.yml"]
 
 permissions:
   contents: write
   checks: read
+
+env:
+  RELEASE_REF: refs/release/annotation
 
 concurrency:
   group: release-${{ github.ref }}
@@ -24,24 +29,37 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - name: Validate release tag
-        env:
-          RELEASE_TAG: ${{ github.ref_name }}
+        id: validate
         shell: bash
         run: |
           set -euo pipefail
-          [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
-          test "$(git cat-file -t "$GITHUB_REF")" = tag
-          git merge-base --is-ancestor "$(git rev-list -n 1 "$GITHUB_REF")" origin/main
+          tag="$GITHUB_REF_NAME"
+          if [ "$GITHUB_REF_TYPE" != tag ]; then
+            tag="v$(node -p 'require("./package.json").version')"
+          fi
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          if ! git ls-remote --exit-code --tags origin "refs/tags/$tag" >/dev/null; then
+            if [ "$GITHUB_REF_TYPE" = tag ]; then exit 1; fi
+            echo "found=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # Checkout can replace its local tag with the peeled commit. Fetch
+          # the original annotation into a separate ref without rewriting it.
+          git fetch --no-tags origin "refs/tags/$tag:$RELEASE_REF"
+          test "$(git cat-file -t "$RELEASE_REF")" = tag
+          git merge-base --is-ancestor "$(git rev-list -n 1 "$RELEASE_REF")" origin/main
           node scripts/check-version.mjs
-          node -e 'if (`v${require("./package.json").version}` !== process.env.RELEASE_TAG) process.exit(1)'
+          RELEASE_TAG="$tag" node -e 'if (`v${require("./package.json").version}` !== process.env.RELEASE_TAG) process.exit(1)'
+          echo "RELEASE_TAG=$tag" >> "$GITHUB_ENV"
+          echo "found=true" >> "$GITHUB_OUTPUT"
       - name: Require successful CI and publish
+        if: steps.validate.outputs.found == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ github.ref_name }}
         shell: bash
         run: |
           set -euo pipefail
-          commit="$(git rev-list -n 1 "$GITHUB_REF")"
+          commit="$(git rev-list -n 1 "$RELEASE_REF")"
           passed=false
           for attempt in $(seq 1 60); do
             count="$(gh api "repos/$GITHUB_REPOSITORY/commits/$commit/check-runs?per_page=100" --jq '[.check_runs[] | select((.name == "API end-to-end tests" or .name == "Lint, unit tests, builds and types") and .status == "completed" and .conclusion == "success")] | unique_by(.name) | length')"
@@ -49,8 +67,8 @@ jobs:
             sleep 15
           done
           test "$passed" = true
-          title="$(git for-each-ref --format='%(contents:subject)' "$GITHUB_REF")"
-          git for-each-ref --format='%(contents:body)' "$GITHUB_REF" > "$RUNNER_TEMP/release-notes.md"
+          title="$(git for-each-ref --format='%(contents:subject)' "$RELEASE_REF")"
+          git for-each-ref --format='%(contents:body)' "$RELEASE_REF" > "$RUNNER_TEMP/release-notes.md"
           test -n "$title"
           grep -q '[^[:space:]]' "$RUNNER_TEMP/release-notes.md"
           if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then exit 0; fi
