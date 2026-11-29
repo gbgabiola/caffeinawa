@@ -2,14 +2,7 @@ import { Transform } from 'class-transformer';
 import { IsBoolean, IsIn, IsOptional } from 'class-validator';
 import type { CoffeeCategory } from '@caffeinawa/types';
 
-const coffeeCategories: CoffeeCategory[] = [
-  'espresso',
-  'latte',
-  'cappuccino',
-  'americano',
-  'cold_brew',
-  'non_coffee',
-];
+const coffeeCategories: CoffeeCategory[] = ['coffee', 'matcha', 'non_coffee'];
 
 function transformBoolean(value: unknown): unknown {
   if (value === undefined || value === null || value === '') {

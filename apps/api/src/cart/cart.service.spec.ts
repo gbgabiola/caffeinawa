@@ -29,13 +29,19 @@ function makeCoffee(overrides: Record<string, unknown> = {}) {
     id: coffeeId,
     name: 'Caffeinawa Latte',
     description: 'Espresso with steamed milk',
-    category: 'latte',
+    category: 'coffee',
     price: new Prisma.Decimal('125.50'),
     available: true,
     imageUrl: null,
     createdAt: fixedDate,
     updatedAt: fixedDate,
     ...overrides,
+    options: overrides.options ?? {
+      price12oz: Number(overrides.price ?? 125.5),
+      price22oz: 150,
+      temperatures: ['hot', 'cold'],
+      addOns: [],
+    },
   };
 }
 
@@ -56,6 +62,7 @@ function makeCartItem(overrides: Record<string, unknown> = {}) {
     cartId,
     coffeeId,
     quantity: 2,
+    selection: { size: '12oz', temperature: 'hot', addOnIds: [] },
     coffee: makeCoffee(),
     ...overrides,
   };
@@ -73,6 +80,7 @@ function makeOrder() {
         id: 'order-item-1',
         orderId,
         coffeeId,
+        selection: { size: '12oz', temperature: 'hot', addOnIds: [] },
         quantity: 2,
         unitPrice: new Prisma.Decimal('125.50'),
       },
@@ -102,6 +110,7 @@ function createHarness() {
     cart: { createMany: vi.fn(), findUniqueOrThrow: vi.fn() },
     coffee: { findUnique: vi.fn() },
     cartItem: {
+      findMany: vi.fn().mockResolvedValue([]),
       upsert: vi.fn(),
       findFirst: vi.fn(),
       update: vi.fn(),
@@ -200,6 +209,7 @@ describe('CartService', () => {
           {
             id: itemId,
             coffeeId,
+            selection: { size: '12oz', temperature: 'hot', addOnIds: [] },
             quantity: 2,
             subtotal: 251,
             coffee: {
@@ -271,20 +281,35 @@ describe('CartService', () => {
 
     it('rejects accumulated quantities above the limit without writing', async () => {
       harness.prisma.coffee.findUnique.mockResolvedValue(makeCoffee());
-      harness.prisma.cartItem.findFirst.mockResolvedValue(
+      harness.prisma.cartItem.findMany.mockResolvedValue([
         makeCartItem({ quantity: 99 }),
-      );
+      ]);
       await expect(
-        harness.service.addItem(customerId, { coffeeId, quantity: 1 }),
+        harness.service.addItem(customerId, {
+          coffeeId,
+          selection: { size: '12oz', temperature: 'hot', addOnIds: [] },
+          quantity: 1,
+        }),
       ).rejects.toBeInstanceOf(BadRequestException);
       expect(harness.prisma.cartItem.upsert).not.toHaveBeenCalled();
     });
 
     it('accepts the upper boundary for a new item', async () => {
       harness.prisma.coffee.findUnique.mockResolvedValue(makeCoffee());
-      await harness.service.addItem(customerId, { coffeeId, quantity: 99 });
+      await harness.service.addItem(customerId, {
+        coffeeId,
+        selection: { size: '12oz', temperature: 'hot', addOnIds: [] },
+        quantity: 99,
+      });
       expect(harness.prisma.cartItem.upsert).toHaveBeenCalledWith(
-        expect.objectContaining({ create: { cartId, coffeeId, quantity: 99 } }),
+        expect.objectContaining({
+          create: expect.objectContaining({
+            cartId,
+            coffeeId,
+            selection: { size: '12oz', temperature: 'hot', addOnIds: [] },
+            quantity: 99,
+          }),
+        }),
       );
     });
 
@@ -294,7 +319,11 @@ describe('CartService', () => {
         expect(harness.prisma.cartItem.findFirst).not.toHaveBeenCalled();
         return [{ id: cartId }];
       });
-      await harness.service.addItem(customerId, { coffeeId, quantity: 1 });
+      await harness.service.addItem(customerId, {
+        coffeeId,
+        selection: { size: '12oz', temperature: 'hot', addOnIds: [] },
+        quantity: 1,
+      });
       expect(harness.tx.$queryRaw).toHaveBeenCalledOnce();
     });
   });
@@ -305,16 +334,23 @@ describe('CartService', () => {
 
       await harness.service.addItem(customerId, {
         coffeeId,
+        selection: { size: '12oz', temperature: 'hot', addOnIds: [] },
         quantity: 2,
       });
 
       expect(harness.prisma.cartItem.upsert).toHaveBeenCalledWith({
         where: {
-          cartId_coffeeId: { cartId, coffeeId },
+          cartId_coffeeId_configurationKey: {
+            cartId,
+            coffeeId,
+            configurationKey: JSON.stringify(['12oz', 'hot', []]),
+          },
         },
         create: {
+          configurationKey: JSON.stringify(['12oz', 'hot', []]),
           cartId,
           coffeeId,
+          selection: { size: '12oz', temperature: 'hot', addOnIds: [] },
           quantity: 2,
         },
         update: {
@@ -329,6 +365,7 @@ describe('CartService', () => {
       await expect(
         harness.service.addItem(customerId, {
           coffeeId,
+          selection: { size: '12oz', temperature: 'hot', addOnIds: [] },
           quantity: 1,
         }),
       ).rejects.toBeInstanceOf(NotFoundException);
@@ -344,6 +381,7 @@ describe('CartService', () => {
       await expect(
         harness.service.addItem(customerId, {
           coffeeId,
+          selection: { size: '12oz', temperature: 'hot', addOnIds: [] },
           quantity: 1,
         }),
       ).rejects.toBeInstanceOf(BadRequestException);

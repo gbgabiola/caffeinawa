@@ -1,368 +1,147 @@
-import { act, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-
-import { CoffeeCard } from './CoffeeCard';
-
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Cart, Coffee } from '@caffeinawa/types';
-import type { ReactNode } from 'react';
-
+import { CoffeeCard } from './CoffeeCard';
 const mocks = vi.hoisted(() => ({
   push: vi.fn(),
   getCart: vi.fn(),
   addCartItem: vi.fn(),
-  updateCartItem: vi.fn(),
-  removeCartItem: vi.fn(),
   auth: {
-    customer: {
-      id: 'customer-1',
-      name: 'Test Customer',
-      email: 'customer@example.com',
-      role: 'CUSTOMER',
-    },
-    accessToken: 'customer-token',
+    customer: { id: 'customer-1' },
+    accessToken: 'token',
     isAuthenticated: true,
     isLoading: false,
   },
 }));
-
-vi.mock('next/navigation', () => ({
-  useRouter: () => ({
-    push: mocks.push,
-  }),
-}));
-
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push: mocks.push }) }));
 vi.mock('@/components/auth/AuthProvider', () => ({
   useAuth: () => mocks.auth,
 }));
-
 vi.mock('@/lib/api/cart', () => ({
   getCart: mocks.getCart,
   addCartItem: mocks.addCartItem,
-  updateCartItem: mocks.updateCartItem,
-  removeCartItem: mocks.removeCartItem,
 }));
-
+const addon = '00000000-0000-4000-8000-000000000001';
 const coffee: Coffee = {
   id: 'coffee-1',
   name: 'Test Latte',
-  description: 'Coffee for cart tests.',
-  category: 'latte',
-  price: 150,
+  description: 'Test drink',
+  category: 'coffee',
+  price: 99,
   available: true,
+  options: {
+    price12oz: 99,
+    price22oz: 129,
+    temperatures: ['cold'],
+    addOns: [{ id: addon, name: 'Oat milk', price: 25 }],
+  },
 };
-
-function makeCart(quantity: number): Cart {
-  return {
-    id: 'cart-1', revision: 0,
-    customerId: 'customer-1',
-    items:
-      quantity > 0
-        ? [
-            {
-              id: 'cart-item-1',
-              coffeeId: coffee.id,
-              coffee: {
-                id: coffee.id,
-                name: coffee.name,
-                price: coffee.price,
-                available: coffee.available,
-              },
-              quantity,
-              subtotal: coffee.price * quantity,
-            },
-          ]
-        : [],
-    total: coffee.price * quantity,
-  };
-}
-
-function renderWithCart(ui: ReactNode) {
-  const queryClient = new QueryClient({
+const cart: Cart = {
+  id: 'cart-1',
+  customerId: 'customer-1',
+  revision: 0,
+  items: [],
+  total: 0,
+};
+function renderCard(value = coffee) {
+  const client = new QueryClient({
     defaultOptions: {
-      queries: {
-        retry: false,
-        gcTime: 0,
-      },
-      mutations: {
-        retry: false,
-      },
+      queries: { retry: false, gcTime: 0 },
+      mutations: { retry: false },
     },
   });
-
   return {
     user: userEvent.setup(),
-    ...render(<QueryClientProvider client={queryClient}>{ui}</QueryClientProvider>),
+    ...render(
+      <QueryClientProvider client={client}>
+        <CoffeeCard coffee={value} />
+      </QueryClientProvider>,
+    ),
   };
 }
-
-async function renderLoadedCard(quantity: number) {
-  mocks.getCart.mockResolvedValue(makeCart(quantity));
-
-  const { user } = renderWithCart(<CoffeeCard coffee={coffee} />);
-
-  await screen.findByRole('button', {
-    name: 'Decrease quantity',
-  });
-
-  expect(screen.getByText(String(quantity))).toBeInTheDocument();
-
-  return user;
+async function choose() {
+  await screen.findByRole('combobox', { name: 'Size for Test Latte' });
+  fireEvent.change(screen.getByRole('combobox', { name: 'Size for Test Latte' }), { target: { value: '22oz' } });
+  fireEvent.change(screen.getByRole('combobox', { name: 'Temperature for Test Latte' }), { target: { value: 'cold' } });
 }
-
-describe('CoffeeCard decrement', () => {
-  beforeEach(() => {
-    mocks.getCart.mockReset();
-    mocks.addCartItem.mockReset();
-    mocks.updateCartItem.mockReset();
-    mocks.removeCartItem.mockReset();
-    mocks.push.mockReset();
-  });
-
-  it('updates the cart item using its ID and displays the server quantity', async () => {
-    mocks.updateCartItem.mockResolvedValueOnce(makeCart(1));
-
-    const user = await renderLoadedCard(2);
-
-    await user.click(
-      screen.getByRole('button', {
-        name: 'Decrease quantity',
+beforeEach(() => {
+  mocks.auth.isAuthenticated = true;
+  mocks.getCart.mockReset().mockResolvedValue(cart);
+  mocks.addCartItem.mockReset().mockResolvedValue(cart);
+  mocks.push.mockReset();
+});
+describe('Configured drink card', () => {
+  it('requires size and temperature and sends only the chosen IDs', async () => {
+    const { user } = renderCard();
+    const button = await screen.findByRole('button', { name: 'Add to cart' });
+    expect(button).toBeDisabled();
+    await choose();
+    await user.click(screen.getByRole('checkbox', { name: /Oat milk/ }));
+    await user.click(button);
+    await waitFor(() =>
+      expect(mocks.addCartItem).toHaveBeenCalledWith('token', 'customer-1', 'coffee-1', 1, {
+        size: '22oz',
+        temperature: 'cold',
+        addOnIds: [addon],
       }),
     );
-
-    await waitFor(() => {
-      expect(mocks.updateCartItem).toHaveBeenCalledExactlyOnceWith('customer-token', 'customer-1', 'cart-item-1', 1);
-
-      expect(screen.getByText('1')).toBeInTheDocument();
+  });
+  it('offers only temperatures enabled for this drink', async () => {
+    renderCard();
+    await choose();
+    expect(screen.queryByRole('option', { name: 'Hot' })).not.toBeInTheDocument();
+  });
+  it('keeps legacy drinks visible without permitting an unconfigured addition', async () => {
+    renderCard({ ...coffee, options: null });
+    expect(await screen.findByText(/Drink options are being updated/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Add to cart' })).not.toBeInTheDocument();
+  });
+  it('uses the total across configurations to enforce the 99-drink boundary', async () => {
+    const line = {
+      id: 'line',
+      coffeeId: coffee.id,
+      coffee: { id: coffee.id, name: coffee.name, price: 99, available: true },
+      quantity: 50,
+      subtotal: 4950,
+    };
+    mocks.getCart.mockResolvedValue({
+      ...cart,
+      items: [line, { ...line, id: 'line-2', quantity: 49 }],
     });
-
-    expect(mocks.removeCartItem).not.toHaveBeenCalled();
+    renderCard();
+    await choose();
+    expect(screen.getByRole('button', { name: 'Add to cart' })).toBeDisabled();
+    expect(screen.getByRole('link', { name: /99 in cart/ })).toBeInTheDocument();
+  });
+  it('does not repeat a pending addition', async () => {
+    let resolve!: (v: Cart) => void;
+    mocks.addCartItem.mockImplementation(
+      () =>
+        new Promise(done => {
+          resolve = done;
+        }),
+    );
+    renderCard();
+    await choose();
+    const button = screen.getByRole('button', { name: 'Add to cart' });
+    fireEvent.click(button);
+    fireEvent.click(button);
+    await waitFor(() => expect(mocks.addCartItem).toHaveBeenCalledTimes(1));
+    await act(async () => resolve(cart));
+  });
+  it('redirects signed-out visitors without adding a drink', async () => {
+    mocks.auth.isAuthenticated = false;
+    const { user } = renderCard();
+    await user.click(await screen.findByRole('button', { name: 'Sign In' }));
+    expect(mocks.push).toHaveBeenCalledWith('/login?next=%2Fmenu');
     expect(mocks.addCartItem).not.toHaveBeenCalled();
   });
-
-  it('removes the last item instead of PATCHing quantity zero', async () => {
-    mocks.removeCartItem.mockResolvedValueOnce(makeCart(0));
-
-    const user = await renderLoadedCard(1);
-
-    await user.click(
-      screen.getByRole('button', {
-        name: 'Decrease quantity',
-      }),
-    );
-
-    expect(
-      await screen.findByRole('button', {
-        name: 'Add to cart',
-      }),
-    ).toBeInTheDocument();
-
-    expect(mocks.removeCartItem).toHaveBeenCalledExactlyOnceWith('customer-token', 'customer-1', 'cart-item-1');
-
-    expect(mocks.updateCartItem).not.toHaveBeenCalled();
-  });
-
-  it('keeps the quantity unchanged when the update fails', async () => {
-    mocks.updateCartItem.mockRejectedValueOnce(new Error('Unable to update cart'));
-
-    const user = await renderLoadedCard(2);
-
-    await user.click(
-      screen.getByRole('button', {
-        name: 'Decrease quantity',
-      }),
-    );
-
-    expect(await screen.findByRole('alert')).toHaveTextContent('Unable to update cart');
-
-    expect(screen.getByText('2')).toBeInTheDocument();
-
-    expect(
-      screen.getByRole('button', {
-        name: 'Decrease quantity',
-      }),
-    ).toBeEnabled();
-  });
-
-  it('clears the displayed quantity when the item was already removed', async () => {
-    const user = await renderLoadedCard(2);
-
-    mocks.getCart.mockResolvedValueOnce(makeCart(0));
-
-    await user.click(
-      screen.getByRole('button', {
-        name: 'Decrease quantity',
-      }),
-    );
-
-    expect(
-      await screen.findByRole('button', {
-        name: 'Add to cart',
-      }),
-    ).toBeInTheDocument();
-
-    expect(mocks.updateCartItem).not.toHaveBeenCalled();
-    expect(mocks.removeCartItem).not.toHaveBeenCalled();
-  });
-
-  it('decrements the latest server quantity rather than stale local state', async () => {
-    mocks.updateCartItem.mockResolvedValueOnce(makeCart(3));
-
-    const user = await renderLoadedCard(2);
-
-    mocks.getCart.mockResolvedValueOnce(makeCart(4));
-
-    await user.click(
-      screen.getByRole('button', {
-        name: 'Decrease quantity',
-      }),
-    );
-
-    await waitFor(() => {
-      expect(mocks.updateCartItem).toHaveBeenCalledExactlyOnceWith('customer-token', 'customer-1', 'cart-item-1', 3);
-
-      expect(screen.getByText('3')).toBeInTheDocument();
-    });
-  });
-});
-
-describe('CoffeeCard shared cart', () => {
-  beforeEach(() => {
-    mocks.getCart.mockReset();
-    mocks.addCartItem.mockReset();
-    mocks.updateCartItem.mockReset();
-    mocks.removeCartItem.mockReset();
-    mocks.push.mockReset();
-  });
-
-  it('loads one cart for multiple menu cards', async () => {
-    mocks.getCart.mockResolvedValue(makeCart(2));
-
-    const otherCoffee: Coffee = {
-      ...coffee,
-      id: 'coffee-2',
-      name: 'Cold Brew',
-      category: 'cold_brew',
-    };
-
-    renderWithCart(
-      <>
-        <CoffeeCard coffee={coffee} />
-        <CoffeeCard coffee={otherCoffee} />
-      </>,
-    );
-
-    await screen.findByRole('button', {
-      name: 'Decrease quantity',
-    });
-
-    await screen.findByRole('button', {
-      name: 'Add to cart',
-    });
-
-    expect(mocks.getCart).toHaveBeenCalledExactlyOnceWith('customer-token', 'customer-1');
-  });
-
-  it('updates every view of a coffee from the returned cart', async () => {
-    mocks.getCart.mockResolvedValue(makeCart(2));
-    mocks.updateCartItem.mockResolvedValue(makeCart(1));
-
-    const { user } = renderWithCart(
-      <>
-        <CoffeeCard coffee={coffee} />
-        <CoffeeCard coffee={coffee} />
-      </>,
-    );
-
-    const decreaseButtons = await screen.findAllByRole('button', { name: 'Decrease quantity' });
-
-    await user.click(decreaseButtons[0]);
-
-    await waitFor(() => {
-      const cards = screen.getAllByRole('article');
-
-      expect(within(cards[0]).getByText('1')).toBeInTheDocument();
-
-      expect(within(cards[1]).getByText('1')).toBeInTheDocument();
-    });
-
-    expect(mocks.updateCartItem).toHaveBeenCalledExactlyOnceWith('customer-token', 'customer-1', 'cart-item-1', 1);
-  });
-
-  it('disables controls across cards while an update is pending', async () => {
-    mocks.getCart.mockResolvedValue(makeCart(2));
-
-    let finishUpdate: (cart: Cart) => void = () => {
-      throw new Error('Update resolver was not initialized.');
-    };
-
-    mocks.updateCartItem.mockReturnValueOnce(
-      new Promise<Cart>(resolve => {
-        finishUpdate = resolve;
-      }),
-    );
-
-    const { user } = renderWithCart(
-      <>
-        <CoffeeCard coffee={coffee} />
-        <CoffeeCard coffee={coffee} />
-      </>,
-    );
-
-    const decreaseButtons = await screen.findAllByRole('button', { name: 'Decrease quantity' });
-
-    await user.click(decreaseButtons[0]);
-
-    await waitFor(() => {
-      expect(mocks.updateCartItem).toHaveBeenCalledTimes(1);
-    });
-
-    for (const button of screen.getAllByRole('button', {
-      name: 'Decrease quantity',
-    })) {
-      expect(button).toBeDisabled();
-    }
-
-    for (const button of screen.getAllByRole('button', {
-      name: 'Increase quantity',
-    })) {
-      expect(button).toBeDisabled();
-    }
-
-    await act(async () => {
-      finishUpdate(makeCart(1));
-    });
-
-    await waitFor(() => {
-      for (const button of screen.getAllByRole('button', {
-        name: 'Decrease quantity',
-      })) {
-        expect(button).toBeEnabled();
-      }
-    });
-  });
-});
-
-describe('CoffeeCard quantity limits', () => {
-  beforeEach(() => { vi.resetAllMocks(); });
-  it('allows adding the 99th drink and disables further increments', async () => {
-    mocks.addCartItem.mockResolvedValueOnce(makeCart(99));
-    const user = await renderLoadedCard(98);
-    await user.click(screen.getByRole('button', { name: 'Increase quantity' }));
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Increase quantity' })).toBeDisabled());
-    expect(screen.getByText('Maximum 99 drinks per coffee.')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Decrease quantity' })).toBeEnabled();
-  });
-
-  it('explicitly corrects a legacy quantity above 99', async () => {
-    mocks.updateCartItem.mockResolvedValueOnce(makeCart(99));
-    mocks.getCart.mockResolvedValue(makeCart(101));
-    const { user } = renderWithCart(<CoffeeCard coffee={coffee} />);
-    const reduce = await screen.findByRole('button', { name: 'Reduce quantity to 99' });
-    expect(screen.getByRole('button', { name: 'Increase quantity' })).toBeDisabled();
-    expect(screen.getByRole('status')).toHaveTextContent('Use minus to reduce to 99');
-    await user.click(reduce);
-    await waitFor(() => expect(mocks.updateCartItem).toHaveBeenCalledWith('customer-token', 'customer-1', 'cart-item-1', 99));
+  it('retains the photo fallback when an image cannot load', async () => {
+    renderCard({ ...coffee, imageUrl: 'https://example.test/coffee.jpg' });
+    fireEvent.error(screen.getByRole('img', { name: 'Test Latte' }));
+    expect(screen.getByText('Photo unavailable')).toBeInTheDocument();
+    await choose();
   });
 });

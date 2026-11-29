@@ -69,7 +69,13 @@ describe('Coffee image persistence (isolated database)', () => {
       data: {
         name: 'Image test coffee',
         description: 'Isolated fixture',
-        category: 'latte',
+        category: 'coffee',
+        options: {
+          price12oz: 125.5,
+          price22oz: 150,
+          temperatures: ['hot', 'cold'],
+          addOns: [],
+        },
         price: 120,
       },
     });

@@ -38,15 +38,15 @@ const coffees: Coffee[] = [
     id: 'coffee-espresso',
     name: 'House Espresso',
     description: 'A bold coffee with cocoa notes.',
-    category: 'espresso',
+    category: 'coffee',
     price: 120,
     available: true,
   },
   {
     id: 'coffee-latte',
-    name: 'Spanish Latte',
+    name: 'Matcha Latte',
     description: 'Milk and caramel sweetness.',
-    category: 'latte',
+    category: 'matcha',
     price: 160,
     available: true,
   },
@@ -54,7 +54,7 @@ const coffees: Coffee[] = [
     id: 'coffee-cold-brew',
     name: 'Cold Brew',
     description: 'Slow-steeped and served chilled.',
-    category: 'cold_brew',
+    category: 'coffee',
     price: 150,
     available: true,
   },
@@ -91,7 +91,7 @@ describe('MenuPage browsing', () => {
 
     expect(
       screen.getByRole('heading', {
-        name: 'Spanish Latte',
+        name: 'Matcha Latte',
       }),
     ).toBeInTheDocument();
 
@@ -118,7 +118,7 @@ describe('MenuPage browsing', () => {
 
     expect(
       screen.getByRole('heading', {
-        name: 'Spanish Latte',
+        name: 'Matcha Latte',
       }),
     ).toBeInTheDocument();
 
@@ -141,7 +141,7 @@ describe('MenuPage browsing', () => {
     const user = await renderLoadedMenu();
 
     const latteFilter = screen.getByRole('button', {
-      name: 'Latte',
+      name: 'Matcha',
     });
 
     await user.click(latteFilter);
@@ -152,7 +152,7 @@ describe('MenuPage browsing', () => {
 
     expect(
       screen.getByRole('heading', {
-        name: 'Spanish Latte',
+        name: 'Matcha Latte',
       }),
     ).toBeInTheDocument();
 
@@ -176,7 +176,7 @@ describe('MenuPage browsing', () => {
       name: 'Search the menu',
     });
 
-    await user.click(screen.getByRole('button', { name: 'Latte' }));
+    await user.click(screen.getByRole('button', { name: 'Matcha' }));
 
     await user.type(search, 'cold');
 
@@ -204,7 +204,7 @@ describe('MenuPage browsing', () => {
 
     expect(
       screen.getByRole('heading', {
-        name: 'Spanish Latte',
+        name: 'Matcha Latte',
       }),
     ).toBeInTheDocument();
 

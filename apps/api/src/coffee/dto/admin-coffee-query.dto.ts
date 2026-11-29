@@ -3,14 +3,7 @@ import { IsBoolean, IsIn, IsOptional } from 'class-validator';
 
 import { PaginationQueryDto } from '../../common/dto/pagination-query.dto.js';
 
-const COFFEE_CATEGORIES = [
-  'espresso',
-  'latte',
-  'cappuccino',
-  'americano',
-  'cold_brew',
-  'non_coffee',
-] as const;
+const COFFEE_CATEGORIES = ['coffee', 'matcha', 'non_coffee'] as const;
 
 export class AdminCoffeeQueryDto extends PaginationQueryDto {
   @IsOptional()

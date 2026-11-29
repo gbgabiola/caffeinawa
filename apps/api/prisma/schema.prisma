@@ -14,6 +14,8 @@ model Coffee {
   price         Decimal
   available     Boolean        @default(true)
   imageUrl      String?
+  // Bounded per-drink configuration, validated at the API boundary.
+  options       Json?
   imagePublicId String?
   createdAt     DateTime       @default(now())
   updatedAt     DateTime       @updatedAt
@@ -60,6 +62,8 @@ model OrderItem {
   id        String  @id @default(uuid())
   quantity  Int
   unitPrice Decimal
+  // Immutable preparation details; null for existing historical orders.
+  drink     Json?
   orderId   String
   coffeeId  String
 
@@ -86,11 +90,13 @@ model CartItem {
   cartId   String
   coffeeId String
   quantity Int
+  selection Json?
+  configurationKey String @default("legacy")
 
   cart   Cart   @relation(fields: [cartId], references: [id], onDelete: Cascade)
   coffee Coffee @relation(fields: [coffeeId], references: [id], onDelete: Restrict)
 
-  @@unique([cartId, coffeeId])
+  @@unique([cartId, coffeeId, configurationKey])
 }
 
 model Payment {
@@ -117,6 +123,8 @@ model Payment {
 }
 
 enum CoffeeCategory {
+  coffee
+  matcha
   espresso
   latte
   cappuccino

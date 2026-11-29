@@ -1,4 +1,5 @@
 'use client';
+import { drinkDescription } from '@caffeinawa/types';
 
 import { useState } from 'react';
 
@@ -59,7 +60,12 @@ export default function AdminOrdersPage() {
     queryKey: [
       'admin',
       'orders',
-      { page: currentPage, pageSize: ADMIN_PAGE_SIZE, search: deferredSearch, status: statusFilter },
+      {
+        page: currentPage,
+        pageSize: ADMIN_PAGE_SIZE,
+        search: deferredSearch,
+        status: statusFilter,
+      },
     ],
     queryFn: token =>
       getAdminOrders(token, {
@@ -103,7 +109,10 @@ export default function AdminOrdersPage() {
         </div>
 
         {updateError && (
-          <div role="alert" className="mt-4 rounded-lg border border-status-error-border bg-status-error-soft px-4 py-3 text-sm text-status-error">
+          <div
+            role="alert"
+            className="mt-4 rounded-lg border border-status-error-border bg-status-error-soft px-4 py-3 text-sm text-status-error"
+          >
             {updateError}
           </div>
         )}
@@ -190,6 +199,13 @@ export default function AdminOrdersPage() {
 
                         <td className="whitespace-nowrap px-6 py-4 text-sm text-cafe-muted">
                           {itemCount} {itemCount === 1 ? 'item' : 'items'}
+                          <ul className="mt-2 max-w-xs whitespace-normal space-y-1">
+                            {order.items.map((item, index) => (
+                              <li key={index}>
+                                {item.quantity} × {item.drink ? drinkDescription(item.drink) : 'Drink (legacy order)'}
+                              </li>
+                            ))}
+                          </ul>
                         </td>
 
                         <td className="whitespace-nowrap px-6 py-4 text-sm font-medium text-cafe-espresso">

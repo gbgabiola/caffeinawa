@@ -8,7 +8,7 @@ import { useAuth } from '@/components/auth/AuthProvider';
 import { useMenuCart } from '@/hooks/useMenuCart';
 
 import { MAX_CART_ITEM_QUANTITY } from '@caffeinawa/types';
-import type { Coffee } from '@caffeinawa/types';
+import type { Coffee, DrinkSelection } from '@caffeinawa/types';
 
 interface CoffeeCardProps {
   coffee: Coffee;
@@ -61,59 +61,46 @@ function CoffeePhoto({ source, name }: CoffeePhotoProps) {
   );
 }
 
-export function CoffeeCard({ coffee }: CoffeeCardProps) {
+function CoffeeCardContent({ coffee }: CoffeeCardProps) {
   const router = useRouter();
   const { customer, accessToken, isAuthenticated } = useAuth();
 
-  const {
-    cart,
-    isLoading: loadingCart,
-    isUpdating: updating,
-    error: cartError,
-    addCoffee,
-    decreaseCoffee,
-  } = useMenuCart();
+  const { cart, isLoading: loadingCart, isUpdating: updating, error: cartError, addCoffee } = useMenuCart();
 
-  const quantity = cart?.items.find(item => item.coffeeId === coffee.id)?.quantity ?? 0;
-
+  const quantity =
+    cart?.items.filter(item => item.coffeeId === coffee.id).reduce((sum, item) => sum + item.quantity, 0) ?? 0;
+  const [size, setSize] = useState<DrinkSelection['size'] | ''>('');
+  const [temperature, setTemperature] = useState<DrinkSelection['temperature'] | ''>('');
+  const [addOnIds, setAddOnIds] = useState<string[]>([]);
+  const options = coffee.options;
   const error = cartError?.message ?? null;
-
   async function handleIncrement() {
     if (!isAuthenticated || !customer || !accessToken) {
       router.push('/login?next=%2Fmenu');
       return;
     }
-
-    if (loadingCart || updating || !coffee.available || quantity >= MAX_CART_ITEM_QUANTITY) {
+    if (
+      !size ||
+      !temperature ||
+      !options ||
+      loadingCart ||
+      updating ||
+      !coffee.available ||
+      quantity >= MAX_CART_ITEM_QUANTITY
+    )
       return;
-    }
-
     try {
-      await addCoffee(coffee.id);
+      await addCoffee(coffee.id, { size, temperature, addOnIds });
     } catch {
-      // The mutation error is displayed through useMenuCart.
-    }
-  }
-
-  async function handleDecrement() {
-    if (!isAuthenticated || !customer || !accessToken) {
-      router.push('/login?next=%2Fmenu');
-      return;
-    }
-
-    if (loadingCart || updating || quantity < 1) {
-      return;
-    }
-
-    try {
-      await decreaseCoffee(coffee.id);
-    } catch {
-      // The mutation error is displayed through useMenuCart.
+      /* The shared cart mutation displays failures. */
     }
   }
 
   return (
-    <article className="grid grid-cols-[104px_minmax(0,1fr)] overflow-hidden rounded-2xl border border-cafe-border bg-cafe-paper transition-shadow hover:shadow-md hover:shadow-cafe-espresso/5 sm:flex sm:flex-col">
+    <article
+      id={`drink-${coffee.id}`}
+      className="grid grid-cols-[104px_minmax(0,1fr)] overflow-hidden rounded-2xl border border-cafe-border bg-cafe-paper transition-shadow hover:shadow-md hover:shadow-cafe-espresso/5 sm:flex sm:flex-col"
+    >
       <div className="relative min-h-48 overflow-hidden bg-cafe-soft sm:aspect-[16/10] sm:min-h-0">
         <CoffeePhoto source={coffee.imageUrl} name={coffee.name} />
 
@@ -136,78 +123,101 @@ export function CoffeeCard({ coffee }: CoffeeCardProps) {
         <p className="mt-2 flex-1 text-xs leading-5 text-cafe-muted sm:text-sm sm:leading-6">{coffee.description}</p>
 
         <p className="mb-3 mt-3 text-base font-semibold tabular-nums text-cafe-espresso sm:text-lg">
-          {currencyFormatter.format(coffee.price)}
+          {options
+            ? `12 oz ${currencyFormatter.format(options.price12oz)} · 22 oz ${currencyFormatter.format(options.price22oz)}`
+            : currencyFormatter.format(coffee.price)}
         </p>
 
         {loadingCart ? (
-          <div
-            role="status"
-            className="flex min-h-11 items-center justify-center rounded-xl bg-cafe-soft px-2 text-xs text-cafe-muted"
-          >
-            Loading your cart...
-          </div>
+          <p role="status">Loading your cart...</p>
         ) : !coffee.available ? (
-          <div className="flex min-h-11 items-center justify-center rounded-xl bg-cafe-soft px-2 text-xs font-medium text-cafe-muted">
-            Currently unavailable
-          </div>
-        ) : quantity > 0 ? (
-          <div
-            role="group"
-            aria-label={`Quantity for ${coffee.name}`}
-            aria-busy={updating}
-            className="flex items-center justify-between rounded-full border border-cafe-border bg-cafe-cream"
-          >
-            <button
-              type="button"
-              aria-label={quantity > MAX_CART_ITEM_QUANTITY ? `Reduce quantity to ${MAX_CART_ITEM_QUANTITY}` : 'Decrease quantity'}
-              disabled={updating}
-              onClick={() => void handleDecrement()}
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-xl text-cafe-espresso hover:bg-cafe-soft disabled:opacity-40"
-            >
-              <span aria-hidden="true">−</span>
-            </button>
-
-            <span
-              aria-live="polite"
-              className="min-w-6 text-center text-sm font-semibold tabular-nums text-cafe-espresso"
-            >
-              {updating ? '…' : quantity}
-            </span>
-
-            <button
-              type="button"
-              aria-label="Increase quantity"
-              disabled={updating || quantity >= MAX_CART_ITEM_QUANTITY}
-              onClick={() => void handleIncrement()}
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-xl text-cafe-espresso hover:bg-cafe-soft disabled:opacity-40"
-            >
-              <span aria-hidden="true">+</span>
-            </button>
-          </div>
+          <p>Currently unavailable</p>
+        ) : !options ? (
+          <p className="text-sm text-cafe-muted">Drink options are being updated. Please check back.</p>
         ) : (
-          <button
-            type="button"
-            disabled={updating}
-            onClick={() => void handleIncrement()}
-            className="flex min-h-11 w-full items-center justify-center rounded-xl bg-cafe-primary px-3 text-sm font-medium text-cafe-on-primary transition-colors hover:bg-cafe-primary-hover disabled:opacity-50"
-          >
-            {updating ? 'Adding...' : isAuthenticated ? 'Add to cart' : 'Sign In'}
-          </button>
+          <div className="space-y-3">
+            <label className="block text-sm">
+              Size
+              <select
+                aria-label={`Size for ${coffee.name}`}
+                value={size}
+                onChange={e => setSize(e.target.value as DrinkSelection['size'] | '')}
+                className="mt-1 min-h-11 w-full rounded-lg border border-cafe-border bg-cafe-paper p-2"
+              >
+                <option value="">Choose a size</option>
+                <option value="12oz">12 oz — {currencyFormatter.format(options.price12oz)}</option>
+                <option value="22oz">22 oz — {currencyFormatter.format(options.price22oz)}</option>
+              </select>
+            </label>
+            <label className="block text-sm">
+              Temperature
+              <select
+                aria-label={`Temperature for ${coffee.name}`}
+                value={temperature}
+                onChange={e => setTemperature(e.target.value as DrinkSelection['temperature'] | '')}
+                className="mt-1 min-h-11 w-full rounded-lg border border-cafe-border bg-cafe-paper p-2"
+              >
+                <option value="">Choose a temperature</option>
+                {options.temperatures.map(t => (
+                  <option key={t} value={t}>
+                    {t === 'hot' ? 'Hot' : 'Cold'}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {options.addOns.length > 0 && (
+              <fieldset>
+                <legend className="text-sm">Optional add-ons (per drink)</legend>
+                {options.addOns.map(a => (
+                  <label key={a.id} className="flex min-h-11 items-center gap-2 text-sm">
+                    <input
+                      type="checkbox"
+                      checked={addOnIds.includes(a.id)}
+                      onChange={e =>
+                        setAddOnIds(ids => (e.target.checked ? [...ids, a.id] : ids.filter(id => id !== a.id)))
+                      }
+                    />
+                    {a.name} +{currencyFormatter.format(a.price)}
+                  </label>
+                ))}
+              </fieldset>
+            )}
+            <button
+              type="button"
+              disabled={updating || quantity >= MAX_CART_ITEM_QUANTITY || (isAuthenticated && (!size || !temperature))}
+              onClick={() => void handleIncrement()}
+              className="flex min-h-11 w-full items-center justify-center rounded-xl bg-cafe-primary px-3 text-sm font-medium text-cafe-on-primary disabled:opacity-50"
+            >
+              {updating ? 'Adding...' : isAuthenticated ? 'Add to cart' : 'Sign In'}
+            </button>
+            {quantity > 0 && (
+              <a href="/cart/" className="block min-h-11 py-2 text-center text-sm underline">
+                {quantity} in cart · View cart
+              </a>
+            )}
+          </div>
         )}
 
         {quantity >= MAX_CART_ITEM_QUANTITY && (
           <p role="status" className="mt-3 text-xs leading-5 text-cafe-muted">
             Maximum {MAX_CART_ITEM_QUANTITY} drinks per coffee.
-            {quantity > MAX_CART_ITEM_QUANTITY && ` Use minus to reduce to ${MAX_CART_ITEM_QUANTITY}, or remove it from your cart.`}
+            {quantity > MAX_CART_ITEM_QUANTITY && ' Reduce quantities or remove drinks from your cart.'}
           </p>
         )}
 
         {error && (
-          <p role="alert" className="mt-3 rounded-lg bg-status-error-soft px-3 py-2 text-xs leading-5 text-status-error">
+          <p
+            role="alert"
+            className="mt-3 rounded-lg bg-status-error-soft px-3 py-2 text-xs leading-5 text-status-error"
+          >
             {error}
           </p>
         )}
       </div>
     </article>
   );
+}
+
+export function CoffeeCard({ coffee }: CoffeeCardProps) {
+  return <CoffeeCardContent key={JSON.stringify(coffee.options)} coffee={coffee} />;
 }

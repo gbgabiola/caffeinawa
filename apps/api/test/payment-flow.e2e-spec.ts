@@ -100,7 +100,13 @@ describe('Cash checkout and payment flow (database e2e)', () => {
         name: `Payment Flow Latte ${suffix}`,
         description:
           'Coffee created exclusively for payment integration testing',
-        category: 'latte',
+        category: 'coffee',
+        options: {
+          price12oz: 125.5,
+          price22oz: 150,
+          temperatures: ['hot', 'cold'],
+          addOns: [],
+        },
         price: '125.50',
         available: true,
       },
@@ -230,6 +236,7 @@ describe('Cash checkout and payment flow (database e2e)', () => {
       .set('Authorization', `Bearer ${customerToken}`)
       .send({
         coffeeId,
+        selection: { size: '12oz', temperature: 'hot', addOnIds: [] },
         quantity: 2,
       })
       .expect(201);
@@ -240,6 +247,7 @@ describe('Cash checkout and payment flow (database e2e)', () => {
       items: [
         {
           coffeeId,
+          selection: { size: '12oz', temperature: 'hot', addOnIds: [] },
           quantity: 2,
           subtotal: 251,
         },
@@ -291,7 +299,13 @@ describe('Cash checkout and payment flow (database e2e)', () => {
       .post('/api/orders')
       .set('Authorization', `Bearer ${customerToken}`)
       .send({
-        items: [{ coffeeId, quantity: 1 }],
+        items: [
+          {
+            coffeeId,
+            selection: { size: '12oz', temperature: 'hot', addOnIds: [] },
+            quantity: 1,
+          },
+        ],
       })
       .expect(404);
 
@@ -360,6 +374,7 @@ describe('Cash checkout and payment flow (database e2e)', () => {
 
     expect(persistedOrder?.items[0]).toMatchObject({
       coffeeId,
+      drink: { size: '12oz', temperature: 'hot', addOns: [] },
       quantity: 2,
     });
 

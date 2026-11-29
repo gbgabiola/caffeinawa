@@ -1,8 +1,9 @@
 import { adminRequest, buildQueryString, type AdminListQuery } from './admin-client';
 
-import type { Coffee, CoffeeCategory, PaginatedResponse } from '@caffeinawa/types';
+import type { Coffee, CoffeeCategory, DrinkOptions, PaginatedResponse } from '@caffeinawa/types';
 
 export interface CreateAdminCoffeeInput {
+  options?: DrinkOptions | null;
   name: string;
   description: string;
   category: CoffeeCategory;
@@ -22,7 +23,10 @@ export function getAdminCoffees(accessToken: string, query: AdminCoffeeQuery): P
 }
 
 export function createAdminCoffee(accessToken: string, input: CreateAdminCoffeeInput): Promise<Coffee> {
-  return adminRequest<Coffee>(accessToken, '/admin/coffees', { method: 'POST', body: JSON.stringify(input) });
+  return adminRequest<Coffee>(accessToken, '/admin/coffees', {
+    method: 'POST',
+    body: JSON.stringify(input),
+  });
 }
 
 export function updateAdminCoffee(
@@ -44,8 +48,15 @@ export function getCoffeeImageUploadStatus(accessToken: string): Promise<{ enabl
   return adminRequest(accessToken, '/admin/coffee-images/status');
 }
 
-export function uploadAdminCoffeeImage(accessToken: string, coffeeId: string, file: File): Promise<{ imageUrl: string }> {
+export function uploadAdminCoffeeImage(
+  accessToken: string,
+  coffeeId: string,
+  file: File,
+): Promise<{ imageUrl: string }> {
   return adminRequest(accessToken, `/admin/coffee-images/${encodeURIComponent(coffeeId)}`, {
-    method: 'POST', body: file, headers: { 'Content-Type': file.type }, signal: AbortSignal.timeout(30_000),
+    method: 'POST',
+    body: file,
+    headers: { 'Content-Type': file.type },
+    signal: AbortSignal.timeout(30_000),
   });
 }

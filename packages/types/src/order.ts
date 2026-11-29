@@ -1,7 +1,10 @@
-export type OrderStatus = 'pending' | 'confirmed' | 'preparing' | 'ready' | 'completed' | 'cancelled';
+import type { OrderedDrink } from './drink.js';
+export type OrderStatus =
+  'pending' | 'confirmed' | 'preparing' | 'ready' | 'completed' | 'cancelled';
 
 export interface OrderItem {
   coffeeId: string;
+  drink?: OrderedDrink;
   quantity: number;
   unitPrice: number;
 }

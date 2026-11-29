@@ -1,3 +1,4 @@
+import { type OrderedDrink } from '@caffeinawa/types';
 import {
   ConflictException,
   Injectable,
@@ -124,7 +125,9 @@ export class PayMongoCheckoutService {
       customerName: customer.name,
       customerEmail: customer.email,
       items: items.map((item) => ({
-        name: item.coffee.name,
+        name: item.drink
+          ? (item.drink as unknown as OrderedDrink).name
+          : item.coffee.name,
         quantity: item.quantity,
         unitPrice: item.unitPrice.toNumber(),
       })),

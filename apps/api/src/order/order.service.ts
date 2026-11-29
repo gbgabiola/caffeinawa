@@ -44,6 +44,10 @@ export class OrderService {
         coffeeId: item.coffeeId,
         quantity: item.quantity,
         unitPrice: item.unitPrice.toNumber(),
+        ...(item.drink && {
+          drink:
+            item.drink as unknown as import('@caffeinawa/types').OrderedDrink,
+        }),
       })),
       status: order.status.toLowerCase() as OrderStatus,
       total: order.total.toNumber(),

@@ -1,4 +1,6 @@
+import { isDrinkOptions } from '@caffeinawa/types';
 import {
+  BadRequestException,
   ConflictException,
   Injectable,
   NotFoundException,
@@ -18,6 +20,7 @@ import type { UpdateCoffeeDto } from './dto/update-coffee.dto.js';
 export class CoffeeService {
   constructor(private readonly prisma: PrismaService) {}
   private toEntity(coffee: {
+    options?: Prisma.JsonValue;
     id: string;
     name: string;
     description: string;
@@ -30,9 +33,12 @@ export class CoffeeService {
       id: coffee.id,
       name: coffee.name,
       description: coffee.description,
-      category: coffee.category as Coffee['category'],
+      category: (['coffee', 'matcha', 'non_coffee'].includes(coffee.category)
+        ? coffee.category
+        : 'coffee') as Coffee['category'],
       price: coffee.price.toNumber(),
       available: coffee.available,
+      options: isDrinkOptions(coffee.options) ? coffee.options : null,
       imageUrl: coffee.imageUrl ?? undefined,
     });
   }
@@ -86,12 +92,17 @@ export class CoffeeService {
   }
 
   async create(dto: CreateCoffeeDto): Promise<Coffee> {
+    if (dto.options != null && !isDrinkOptions(dto.options))
+      throw new BadRequestException('Invalid drink options');
     const coffee = await this.prisma.coffee.create({
       data: {
         name: dto.name,
         description: dto.description,
         category: dto.category as PrismaCoffeeCategory,
-        price: dto.price,
+        price: dto.options?.price12oz ?? dto.price,
+        ...(dto.options && {
+          options: dto.options as unknown as Prisma.InputJsonValue,
+        }),
         available: dto.available ?? true,
         imageUrl: dto.imageUrl,
       },
@@ -101,6 +112,8 @@ export class CoffeeService {
   }
 
   async update(id: string, dto: UpdateCoffeeDto): Promise<Coffee> {
+    if (dto.options != null && !isDrinkOptions(dto.options))
+      throw new BadRequestException('Invalid drink options');
     const existing = await this.findOne(id);
     const coffee = await this.prisma.coffee.update({
       where: { id },
@@ -111,6 +124,13 @@ export class CoffeeService {
           category: dto.category as PrismaCoffeeCategory,
         }),
         ...(dto.price !== undefined && { price: dto.price }),
+        ...(dto.options !== undefined && {
+          options:
+            dto.options === null
+              ? Prisma.DbNull
+              : (dto.options as unknown as Prisma.InputJsonValue),
+          ...(dto.options && { price: dto.options.price12oz }),
+        }),
         ...(dto.available !== undefined && { available: dto.available }),
         ...(dto.imageUrl !== undefined &&
           dto.imageUrl !== existing.imageUrl && {

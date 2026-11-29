@@ -1,3 +1,6 @@
+import { Validate } from 'class-validator';
+import { DrinkOptionsConstraint } from './drink-options.dto.js';
+import type { DrinkOptions } from '@caffeinawa/types';
 import type { CoffeeCategory } from '@caffeinawa/types';
 import {
   IsBoolean,
@@ -11,16 +14,12 @@ import {
   MinLength,
 } from 'class-validator';
 
-const coffeeCategories: CoffeeCategory[] = [
-  'espresso',
-  'latte',
-  'cappuccino',
-  'americano',
-  'cold_brew',
-  'non_coffee',
-];
+const coffeeCategories: CoffeeCategory[] = ['coffee', 'matcha', 'non_coffee'];
 
 export class UpdateCoffeeDto {
+  @IsOptional()
+  @Validate(DrinkOptionsConstraint)
+  options?: DrinkOptions | null;
   @IsOptional()
   @IsString()
   @MinLength(2)

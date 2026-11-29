@@ -1,3 +1,4 @@
+import { resolveDrink } from './drink-selection.js';
 import {
   BadGatewayException,
   BadRequestException,
@@ -51,8 +52,17 @@ export class CartService {
       };
     }>,
   ): Cart {
+    let total = new Prisma.Decimal(0);
     const items: CartItem[] = cart.items.map((item) => {
-      const price = item.coffee.price.toNumber();
+      let resolved: ReturnType<typeof resolveDrink> | undefined;
+      try {
+        resolved = resolveDrink(item.coffee, item.selection);
+      } catch {
+        /* Legacy/unavailable choices remain editable. */
+      }
+      const unitPrice = resolved?.unitPrice ?? item.coffee.price;
+      const price = unitPrice.toNumber();
+      total = total.add(unitPrice.mul(item.quantity));
 
       return {
         id: item.id,
@@ -60,28 +70,25 @@ export class CartService {
         coffee: {
           id: item.coffee.id,
           name: item.coffee.name,
-          price,
-          available: item.coffee.available,
+          price: item.coffee.price.toNumber(),
+          available: item.coffee.available && !!resolved,
           imageUrl: item.coffee.imageUrl ?? undefined,
         },
         quantity: item.quantity,
-        subtotal: item.coffee.price.mul(item.quantity).toNumber(),
+        unitPrice: price,
+        subtotal: unitPrice.mul(item.quantity).toNumber(),
+        ...(resolved
+          ? { selection: resolved.selection, drink: resolved.drink }
+          : { optionsRequired: true }),
       };
     });
-
-    const total = cart.items
-      .reduce(
-        (sum, item) => sum.add(item.coffee.price.mul(item.quantity)),
-        new Prisma.Decimal(0),
-      )
-      .toNumber();
 
     return new CartEntity({
       id: cart.id,
       customerId: cart.customerId,
       revision: cart.revision,
       items,
-      total,
+      total: total.toNumber(),
     });
   }
 
@@ -171,18 +178,29 @@ export class CartService {
         );
       }
 
-      const item = await tx.cartItem.findFirst({
+      const resolved = resolveDrink(coffee, dto.selection);
+      const siblings = await tx.cartItem.findMany({
         where: { cartId, coffeeId: dto.coffeeId },
       });
-      this.assertQuantity((item?.quantity ?? 0) + dto.quantity);
-      if (item) {
-        // Invalid legacy data must be corrected explicitly, never on add.
-        this.assertQuantity(item.quantity);
-      }
-
+      for (const sibling of siblings) this.assertQuantity(sibling.quantity);
+      this.assertQuantity(
+        siblings.reduce((sum, i) => sum + i.quantity, 0) + dto.quantity,
+      );
       await tx.cartItem.upsert({
-        where: { cartId_coffeeId: { cartId, coffeeId: dto.coffeeId } },
-        create: { cartId, coffeeId: dto.coffeeId, quantity: dto.quantity },
+        where: {
+          cartId_coffeeId_configurationKey: {
+            cartId,
+            coffeeId: dto.coffeeId,
+            configurationKey: resolved.configurationKey,
+          },
+        },
+        create: {
+          cartId,
+          coffeeId: dto.coffeeId,
+          quantity: dto.quantity,
+          configurationKey: resolved.configurationKey,
+          selection: resolved.selection,
+        },
         update: { quantity: { increment: dto.quantity } },
       });
     });
@@ -202,6 +220,12 @@ export class CartService {
       if (!item) {
         throw new NotFoundException(`Cart item "${itemId}" not found`);
       }
+      const siblings = await tx.cartItem.findMany({
+        where: { cartId, coffeeId: item.coffeeId, id: { not: itemId } },
+      });
+      this.assertQuantity(
+        siblings.reduce((sum, i) => sum + i.quantity, 0) + dto.quantity,
+      );
       await tx.cartItem.update({
         where: { id: itemId },
         data: { quantity: dto.quantity },
@@ -323,6 +347,10 @@ export class CartService {
         coffeeId: item.coffeeId,
         quantity: item.quantity,
         unitPrice: item.unitPrice.toNumber(),
+        ...(item.drink && {
+          drink:
+            item.drink as unknown as import('@caffeinawa/types').OrderedDrink,
+        }),
       })),
     };
   }
@@ -423,11 +451,21 @@ export class CartService {
             `Coffee "${item.coffee.name}" is no longer available`,
           );
       }
-      const orderItems = cart.items.map((item) => ({
-        coffeeId: item.coffeeId,
-        quantity: item.quantity,
-        unitPrice: item.coffee.price,
-      }));
+      const quantities = new Map<string, number>();
+      for (const item of cart.items) {
+        const quantity = (quantities.get(item.coffeeId) ?? 0) + item.quantity;
+        this.assertQuantity(quantity);
+        quantities.set(item.coffeeId, quantity);
+      }
+      const orderItems = cart.items.map((item) => {
+        const resolved = resolveDrink(item.coffee, item.selection);
+        return {
+          coffeeId: item.coffeeId,
+          quantity: item.quantity,
+          unitPrice: resolved.unitPrice,
+          drink: resolved.drink as unknown as Prisma.InputJsonValue,
+        };
+      });
       const total = orderItems.reduce(
         (sum, item) => sum.add(item.unitPrice.mul(item.quantity)),
         new Prisma.Decimal(0),

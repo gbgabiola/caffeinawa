@@ -74,7 +74,13 @@ describe('PayMongo recovery (isolated database, non-idempotent simulated provide
         data: {
           name: 'Recovery Latte',
           description: 'Test only',
-          category: 'latte',
+          category: 'coffee',
+          options: {
+            price12oz: 125.5,
+            price22oz: 150,
+            temperatures: ['hot', 'cold'],
+            addOns: [],
+          },
           price: '125.50',
         },
       })
@@ -106,7 +112,11 @@ describe('PayMongo recovery (isolated database, non-idempotent simulated provide
       where: { id: 'main' },
       data: { acceptingOrders: true },
     });
-    await cart.addItem(customerId, { coffeeId, quantity: 2 });
+    await cart.addItem(customerId, {
+      coffeeId,
+      selection: { size: '12oz', temperature: 'hot', addOnIds: [] },
+      quantity: 2,
+    });
     vi.stubGlobal(
       'fetch',
       vi.fn<typeof fetch>().mockImplementation(async (url, options) => {
@@ -235,7 +245,11 @@ describe('PayMongo recovery (isolated database, non-idempotent simulated provide
 
   it('never repeats an ambiguous creation after profile changes and a refilled cart', async () => {
     const orderId = await checkout(true);
-    const refilled = await cart.addItem(customerId, { coffeeId, quantity: 3 });
+    const refilled = await cart.addItem(customerId, {
+      coffeeId,
+      selection: { size: '12oz', temperature: 'hot', addOnIds: [] },
+      quantity: 3,
+    });
     await prisma.customer.update({
       where: { id: customerId },
       data: { name: 'Changed profile' },
@@ -463,7 +477,11 @@ describe('PayMongo recovery (isolated database, non-idempotent simulated provide
       status: 503,
     });
     expect(calls).toHaveLength(1);
-    const current = await cart.addItem(customerId, { coffeeId, quantity: 1 });
+    const current = await cart.addItem(customerId, {
+      coffeeId,
+      selection: { size: '12oz', temperature: 'hot', addOnIds: [] },
+      quantity: 1,
+    });
     await cart.checkout(customerId, 'cash', randomUUID(), current.revision);
     expect(await prisma.order.count({ where: { customerId } })).toBe(2);
   });
