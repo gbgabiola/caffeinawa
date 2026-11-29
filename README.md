@@ -8,8 +8,8 @@ Admins can edit homepage and contact details under Site details. Opening hours
 are display-only; ordering availability is managed separately.
 
 Drinks are grouped as Coffee, Matcha and Non-coffee. Admins configure both size
-prices, temperatures and optional add-ons per drink. Existing products need this
-setup before checkout; old orders and prices are retained. Add-ons are charged
+prices, temperatures and optional add-ons per drink. The menu seed includes both sizes,
+hot/cold availability and all three add-ons. Add-ons are charged
 once per drink.
 
 [Visit Caffeinawa](https://caffeinawa.pages.dev/)

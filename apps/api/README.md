@@ -98,3 +98,22 @@ and `/api/health/ready`. Liveness is `/api/health/live`.
 Keep ordering closed during incompatible rollouts. Verify deployments with read-only
 checks, without production test orders. Retain encrypted backups separately from
 the database and verify restores in an isolated database.
+
+## Catalog and database setup
+
+`pnpm --filter api db:seed` loads the official 13-drink catalog with stable IDs.
+Repeating it updates those products without duplicates. Licensed illustrative photo
+sources and Cloudinary references are recorded in `prisma/catalog.json`.
+
+New databases use one migration baseline. Never apply it over an old migration
+history without a coordinated backup and reset. The guarded local reset preserves
+admin accounts and site settings, removes other application data and closes ordering:
+
+```sh
+DATABASE_URL="$TEST_DATABASE_URL" pnpm --filter api db:reset:local --confirm-reset caffeinawa_test --backup /absolute/path/caffeinawa_test.dump.gpg
+```
+
+The local reset rejects remote hosts. Production resets require a separate reviewed
+operation and a verified recovery point. Restore an older database backup only
+with its matching migration history and application revision. Keep backup encryption
+keys separately.

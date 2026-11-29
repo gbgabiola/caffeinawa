@@ -82,7 +82,7 @@ function MenuContent() {
             </h1>
 
             <p className="mt-6 max-w-sm text-sm leading-7 text-cafe-brown sm:text-base">
-              Something bold, something smooth, or something chilled. Find your favorite and make it yours.
+              Something bold, something smooth, or something chilled. Find your favorite and make it yours. Photos are illustrative.
             </p>
 
             <a

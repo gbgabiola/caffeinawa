@@ -86,11 +86,11 @@ model Cart {
 }
 
 model CartItem {
-  id       String @id @default(uuid())
-  cartId   String
-  coffeeId String
-  quantity Int
-  selection Json?
+  id               String @id @default(uuid())
+  cartId           String
+  coffeeId         String
+  quantity         Int
+  selection        Json?
   configurationKey String @default("legacy")
 
   cart   Cart   @relation(fields: [cartId], references: [id], onDelete: Cascade)
@@ -125,11 +125,6 @@ model Payment {
 enum CoffeeCategory {
   coffee
   matcha
-  espresso
-  latte
-  cappuccino
-  americano
-  cold_brew
   non_coffee
 }
 
@@ -229,16 +224,16 @@ model PayMongoCheckoutAttempt {
 }
 
 model SiteSettings {
-  id String @id @default("main")
-  homeTitle String
+  id              String   @id @default("main")
+  homeTitle       String
   homeDescription String
-  heroImageUrl String
-  footerTagline String
-  location String
-  contactEmail String
-  contactPhone String
-  openingHours String
-  facebookUrl String
-  revision Int @default(0)
-  updatedAt DateTime @default(now()) @updatedAt
+  heroImageUrl    String
+  footerTagline   String
+  location        String
+  contactEmail    String
+  contactPhone    String
+  openingHours    String
+  facebookUrl     String
+  revision        Int      @default(0)
+  updatedAt       DateTime @default(now()) @updatedAt
 }

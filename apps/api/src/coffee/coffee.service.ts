@@ -33,9 +33,7 @@ export class CoffeeService {
       id: coffee.id,
       name: coffee.name,
       description: coffee.description,
-      category: (['coffee', 'matcha', 'non_coffee'].includes(coffee.category)
-        ? coffee.category
-        : 'coffee') as Coffee['category'],
+      category: coffee.category as Coffee['category'],
       price: coffee.price.toNumber(),
       available: coffee.available,
       options: isDrinkOptions(coffee.options) ? coffee.options : null,
@@ -48,7 +46,7 @@ export class CoffeeService {
   async findAll(query?: AdminCoffeeQueryDto) {
     if (!query) {
       const coffees = await this.prisma.coffee.findMany({
-        orderBy: { createdAt: 'asc' },
+        orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
       });
 
       return coffees.map((coffee) => this.toEntity(coffee));
@@ -69,7 +67,7 @@ export class CoffeeService {
     const normalizedPage = Math.min(page, totalPages);
     const coffees = await this.prisma.coffee.findMany({
       where,
-      orderBy: { createdAt: 'asc' },
+      orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
       skip: (normalizedPage - 1) * pageSize,
       take: pageSize,
     });
