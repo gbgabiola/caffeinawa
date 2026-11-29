@@ -219,3 +219,18 @@ model PayMongoCheckoutAttempt {
   createdAt   DateTime  @default(now())
   payment     Payment   @relation(fields: [paymentId], references: [id], onDelete: Cascade)
 }
+
+model SiteSettings {
+  id String @id @default("main")
+  homeTitle String
+  homeDescription String
+  heroImageUrl String
+  footerTagline String
+  location String
+  contactEmail String
+  contactPhone String
+  openingHours String
+  facebookUrl String
+  revision Int @default(0)
+  updatedAt DateTime @default(now()) @updatedAt
+}

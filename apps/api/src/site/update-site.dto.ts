@@ -1,0 +1,58 @@
+import { Transform } from 'class-transformer';
+import {
+  IsEmail,
+  IsInt,
+  IsString,
+  IsUrl,
+  Matches,
+  Max,
+  MaxLength,
+  Min,
+  ValidateIf,
+} from 'class-validator';
+export class UpdateSiteDto {
+  @IsInt() @Min(0) @Max(2147483646) revision!: number;
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @IsString()
+  @Matches(/\S/)
+  @MaxLength(120)
+  homeTitle!: string;
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @IsString()
+  @Matches(/\S/)
+  @MaxLength(600)
+  homeDescription!: string;
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @IsString()
+  @MaxLength(1000)
+  @ValidateIf((_o, value) => value !== '/images/menu-hero.png')
+  @IsUrl({ protocols: ['https'], require_protocol: true, disallow_auth: true })
+  heroImageUrl!: string;
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @IsString()
+  @Matches(/\S/)
+  @MaxLength(250)
+  footerTagline!: string;
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @IsString()
+  @Matches(/\S/)
+  @MaxLength(200)
+  location!: string;
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @IsEmail()
+  @MaxLength(254)
+  contactEmail!: string;
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @IsString()
+  @Matches(/^\+[1-9]\d{7,14}$/)
+  contactPhone!: string;
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @IsString()
+  @MaxLength(300)
+  openingHours!: string;
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @IsString()
+  @MaxLength(500)
+  @Matches(/^https:\/\/(www\.)?facebook\.com\/[^\s]*$/)
+  facebookUrl!: string;
+}

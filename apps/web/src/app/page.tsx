@@ -1,4 +1,4 @@
-import Image from 'next/image';
+import { HomeHeroImage, HomeTitle, HomeDescription } from '@/features/site/HomeIntro';
 import Link from 'next/link';
 
 import HomeAccountPrompt from '@/components/auth/HomeAccountPrompt';
@@ -26,15 +26,7 @@ export default function HomePage() {
     <main className="flex-1 bg-cafe-cream text-cafe-espresso">
       <section aria-labelledby="home-heading" className="relative isolate overflow-hidden border-b border-cafe-border">
         <div className="absolute inset-0 -z-10">
-          <Image
-            src="/images/menu-hero.png"
-            alt=""
-            fill
-            unoptimized
-            loading="eager"
-            sizes="100vw"
-            className="object-cover object-[68%_center] md:object-center"
-          />
+          <HomeHeroImage />
 
           <div className="absolute inset-0 bg-linear-to-r from-cafe-cream via-cafe-cream/95 to-cafe-cream/30 md:via-cafe-cream/70 md:to-transparent" />
         </div>
@@ -45,19 +37,9 @@ export default function HomePage() {
               Welcome to Caffeinawa
             </p>
 
-            <h1
-              id="home-heading"
-              className="mt-6 font-display text-[clamp(3rem,6.2vw,5.75rem)] leading-[1.02] tracking-[-0.055em]"
-            >
-              Good coffee.
-              <br />
-              Better moments.
-            </h1>
+            <HomeTitle />
 
-            <p className="mt-6 max-w-md text-base leading-8 text-cafe-brown">
-              A little pause. A familiar favorite. Something new to look forward to. Find your next coffee moment with
-              Caffeinawa.
-            </p>
+            <HomeDescription />
 
             <div className="mt-8 flex flex-col gap-3 min-[400px]:flex-row">
               <Link

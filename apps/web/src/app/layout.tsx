@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Geist, Geist_Mono } from 'next/font/google';
 
 import { ThemeProvider } from '@/components/theme/ThemeProvider';
+import { SiteSettingsProvider } from '@/features/site/SiteSettingsProvider';
 import { AuthProvider } from '@/components/auth/AuthProvider';
 import SessionNotice from '@/components/auth/SessionNotice';
 import { Header } from '@/components/layout/Header';
@@ -37,6 +38,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
       <body className="flex min-h-full flex-col">
         <ThemeProvider>
           <AuthProvider>
+            <SiteSettingsProvider>
             <a
               href="#page-content"
               className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-cafe-primary focus:px-5 focus:py-3 focus:text-sm focus:font-semibold focus:text-cafe-on-primary"
@@ -55,6 +57,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
               {children}
             </div>
             <Footer />
+            </SiteSettingsProvider>
           </AuthProvider>
         </ThemeProvider>
       </body>
