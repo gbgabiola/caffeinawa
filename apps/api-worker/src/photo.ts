@@ -24,10 +24,14 @@ export async function forwardPhoto(
             request.headers.get("content-type") ?? "application/octet-stream",
         },
         body: bytes,
-        redirect: "error",
+        redirect: "manual",
         signal: AbortSignal.timeout(15000),
       },
     );
+    if (response.status >= 300 && response.status < 400) {
+      await response.body?.cancel();
+      throw new Error("Redirect refused");
+    }
     const output = await readBounded(
       new Request("http://response", {
         method: "POST",

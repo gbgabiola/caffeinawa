@@ -70,6 +70,17 @@ jobs:
           NEXT_PUBLIC_API_URL: https://api.example.test/api
         run: pnpm --filter web build
 
+      - name: Verify experimental Worker runtime and retained Node photo decoding
+        env:
+          WRANGLER_SEND_METRICS: 'false'
+        run: pnpm --filter api-worker test:runtime
+
+      - name: Install experimental browser test runtime
+        run: pnpm --filter web-next exec playwright install --with-deps chromium
+
+      - name: Verify experimental frontend production build
+        run: pnpm --filter web-next test:browser
+
       - name: Verify exported storefront routes
         shell: bash
         run: |

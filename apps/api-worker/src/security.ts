@@ -45,7 +45,6 @@ export async function gate(
     false,
     ["sign", "verify"],
   );
-  const expected = await crypto.subtle.sign("HMAC", key, bytes("lab-access"));
   const other = await crypto.subtle.importKey(
     "raw",
     bytes(header),
@@ -54,10 +53,7 @@ export async function gate(
     ["sign"],
   );
   const received = await crypto.subtle.sign("HMAC", other, bytes("lab-access"));
-  if (
-    !(await crypto.subtle.verify("HMAC", key, received, bytes("lab-access"))) ||
-    new Uint8Array(expected).length !== 32
-  )
+  if (!(await crypto.subtle.verify("HMAC", key, received, bytes("lab-access"))))
     throw new Failure(401, "LAB_ACCESS_REQUIRED");
 }
 export async function readBounded(

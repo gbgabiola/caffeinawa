@@ -8,7 +8,8 @@
     "build": "vite build",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint src",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:browser": "node scripts/browser.mjs"
   },
   "dependencies": {
     "@caffeinawa/types": "workspace:*",
@@ -27,6 +28,7 @@
     "@types/react-dom": "19.3.0",
     "vitest": "4.1.11",
     "oxlint": "1.58.0",
-    "@types/node": "24.13.4"
+    "@types/node": "24.13.4",
+    "playwright": "1.65.1"
   }
 }

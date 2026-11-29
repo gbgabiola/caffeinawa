@@ -247,3 +247,23 @@ test("uncertain photo upload is attempted once and never mutates local data", as
     ),
   ).rejects.toMatchObject({ code: "NODE_PHOTO_UNAVAILABLE" });
 });
+
+test("photo redirects never forward credentials to another origin", async () => {
+  let calls = 0;
+  await expect(
+    forwardPhoto(
+      new Request("http://lab", { method: "POST", body: "fixture" }),
+      crypto.randomUUID(),
+      "http://127.0.0.1:1234",
+      async (_url, init) => {
+        calls++;
+        expect(init?.redirect).toBe("manual");
+        return new Response(null, {
+          status: 302,
+          headers: { location: "https://untrusted.example.test" },
+        });
+      },
+    ),
+  ).rejects.toMatchObject({ code: "PHOTO_UPLOAD_UNCERTAIN" });
+  expect(calls).toBe(1);
+});

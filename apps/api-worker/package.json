@@ -9,7 +9,8 @@
     "typecheck": "tsc --noEmit",
     "lint": "oxlint src test scripts",
     "test": "vitest run --exclude **/*.integration.test.ts",
-    "test:db": "vitest run test/commerce.integration.test.ts"
+    "test:db": "vitest run test/commerce.integration.test.ts",
+    "test:runtime": "node scripts/runtime.mjs"
   },
   "dependencies": {
     "@caffeinawa/types": "workspace:*",
