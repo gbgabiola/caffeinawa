@@ -1,0 +1,561 @@
+[
+  {
+    "id": "caff0000-0000-4000-8000-000000000001",
+    "slug": "americano",
+    "name": "Americano",
+    "description": "A bold, smooth coffee with a clean finish.",
+    "category": "coffee",
+    "price": 69,
+    "available": true,
+    "options": {
+      "price12oz": 69,
+      "price22oz": 89,
+      "temperatures": [
+        "hot",
+        "cold"
+      ],
+      "addOns": [
+        {
+          "id": "caff1000-0000-4000-8000-000000000001",
+          "name": "Oat milk",
+          "price": 45
+        },
+        {
+          "id": "caff1000-0000-4000-8000-000000000002",
+          "name": "Syrup",
+          "price": 25
+        },
+        {
+          "id": "caff1000-0000-4000-8000-000000000003",
+          "name": "Espresso shot",
+          "price": 30
+        }
+      ]
+    },
+    "photo": {
+      "source": "https://www.pexels.com/photo/iced-americano-with-layered-espresso-in-glass-34932738/",
+      "download": "https://images.pexels.com/photos/34932738/pexels-photo-34932738.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      "photographer": "Nguyễn Tiến Thịnh",
+      "license": "https://www.pexels.com/license/",
+      "illustrative": true
+    },
+    "imageUrl": "https://res.cloudinary.com/gbgabiola/image/upload/v1795995185/caffeinawa/catalog/americano-34932738.webp",
+    "imagePublicId": "caffeinawa/catalog/americano-34932738"
+  },
+  {
+    "id": "caff0000-0000-4000-8000-000000000002",
+    "slug": "latte",
+    "name": "Latte",
+    "description": "Smooth coffee with a creamy, balanced finish.",
+    "category": "coffee",
+    "price": 89,
+    "available": true,
+    "options": {
+      "price12oz": 89,
+      "price22oz": 99,
+      "temperatures": [
+        "hot",
+        "cold"
+      ],
+      "addOns": [
+        {
+          "id": "caff1000-0000-4000-8000-000000000001",
+          "name": "Oat milk",
+          "price": 45
+        },
+        {
+          "id": "caff1000-0000-4000-8000-000000000002",
+          "name": "Syrup",
+          "price": 25
+        },
+        {
+          "id": "caff1000-0000-4000-8000-000000000003",
+          "name": "Espresso shot",
+          "price": 30
+        }
+      ]
+    },
+    "photo": {
+      "source": "https://www.pexels.com/photo/latte-on-ceramic-cup-9501606/",
+      "download": "https://images.pexels.com/photos/9501606/pexels-photo-9501606.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      "photographer": "Gustavo Peres",
+      "license": "https://www.pexels.com/license/",
+      "illustrative": true
+    },
+    "imageUrl": "https://res.cloudinary.com/gbgabiola/image/upload/v1795995187/caffeinawa/catalog/latte-9501606.webp",
+    "imagePublicId": "caffeinawa/catalog/latte-9501606"
+  },
+  {
+    "id": "caff0000-0000-4000-8000-000000000003",
+    "slug": "cappuccino",
+    "name": "Cappuccino",
+    "description": "Rich coffee with a light, foamy finish.",
+    "category": "coffee",
+    "price": 89,
+    "available": true,
+    "options": {
+      "price12oz": 89,
+      "price22oz": 99,
+      "temperatures": [
+        "hot",
+        "cold"
+      ],
+      "addOns": [
+        {
+          "id": "caff1000-0000-4000-8000-000000000001",
+          "name": "Oat milk",
+          "price": 45
+        },
+        {
+          "id": "caff1000-0000-4000-8000-000000000002",
+          "name": "Syrup",
+          "price": 25
+        },
+        {
+          "id": "caff1000-0000-4000-8000-000000000003",
+          "name": "Espresso shot",
+          "price": 30
+        }
+      ]
+    },
+    "photo": {
+      "source": "https://www.pexels.com/photo/top-view-of-cappuccino-with-latte-art-and-spoon-36964583/",
+      "download": "https://images.pexels.com/photos/36964583/pexels-photo-36964583.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      "photographer": "Zulfugar Karimov",
+      "license": "https://www.pexels.com/license/",
+      "illustrative": true
+    },
+    "imageUrl": "https://res.cloudinary.com/gbgabiola/image/upload/v1795995189/caffeinawa/catalog/cappuccino-36964583.webp",
+    "imagePublicId": "caffeinawa/catalog/cappuccino-36964583"
+  },
+  {
+    "id": "caff0000-0000-4000-8000-000000000004",
+    "slug": "spanish-latte",
+    "name": "Spanish Latte",
+    "description": "A sweet, creamy coffee with a smooth espresso finish.",
+    "category": "coffee",
+    "price": 99,
+    "available": true,
+    "options": {
+      "price12oz": 99,
+      "price22oz": 129,
+      "temperatures": [
+        "hot",
+        "cold"
+      ],
+      "addOns": [
+        {
+          "id": "caff1000-0000-4000-8000-000000000001",
+          "name": "Oat milk",
+          "price": 45
+        },
+        {
+          "id": "caff1000-0000-4000-8000-000000000002",
+          "name": "Syrup",
+          "price": 25
+        },
+        {
+          "id": "caff1000-0000-4000-8000-000000000003",
+          "name": "Espresso shot",
+          "price": 30
+        }
+      ]
+    },
+    "photo": {
+      "source": "https://www.pexels.com/photo/iced-latte-in-glass-11136849/",
+      "download": "https://images.pexels.com/photos/11136849/pexels-photo-11136849.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      "photographer": "Federica Gioia",
+      "license": "https://www.pexels.com/license/",
+      "illustrative": true
+    },
+    "imageUrl": "https://res.cloudinary.com/gbgabiola/image/upload/v1795995191/caffeinawa/catalog/spanish-latte-11136849.webp",
+    "imagePublicId": "caffeinawa/catalog/spanish-latte-11136849"
+  },
+  {
+    "id": "caff0000-0000-4000-8000-000000000005",
+    "slug": "caramel-macchiato",
+    "name": "Caramel Macchiato",
+    "description": "Bold coffee with creamy layers and caramel sweetness.",
+    "category": "coffee",
+    "price": 99,
+    "available": true,
+    "options": {
+      "price12oz": 99,
+      "price22oz": 129,
+      "temperatures": [
+        "hot",
+        "cold"
+      ],
+      "addOns": [
+        {
+          "id": "caff1000-0000-4000-8000-000000000001",
+          "name": "Oat milk",
+          "price": 45
+        },
+        {
+          "id": "caff1000-0000-4000-8000-000000000002",
+          "name": "Syrup",
+          "price": 25
+        },
+        {
+          "id": "caff1000-0000-4000-8000-000000000003",
+          "name": "Espresso shot",
+          "price": 30
+        }
+      ]
+    },
+    "photo": {
+      "source": "https://www.pexels.com/photo/photograph-of-a-drink-with-caramel-11234324/",
+      "download": "https://images.pexels.com/photos/11234324/pexels-photo-11234324.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      "photographer": "vii wolves",
+      "license": "https://www.pexels.com/license/",
+      "illustrative": true
+    },
+    "imageUrl": "https://res.cloudinary.com/gbgabiola/image/upload/v1795995193/caffeinawa/catalog/caramel-macchiato-11234324.webp",
+    "imagePublicId": "caffeinawa/catalog/caramel-macchiato-11234324"
+  },
+  {
+    "id": "caff0000-0000-4000-8000-000000000006",
+    "slug": "caramel-latte",
+    "name": "Caramel Latte",
+    "description": "Smooth, creamy coffee with a sweet caramel finish.",
+    "category": "coffee",
+    "price": 99,
+    "available": true,
+    "options": {
+      "price12oz": 99,
+      "price22oz": 129,
+      "temperatures": [
+        "hot",
+        "cold"
+      ],
+      "addOns": [
+        {
+          "id": "caff1000-0000-4000-8000-000000000001",
+          "name": "Oat milk",
+          "price": 45
+        },
+        {
+          "id": "caff1000-0000-4000-8000-000000000002",
+          "name": "Syrup",
+          "price": 25
+        },
+        {
+          "id": "caff1000-0000-4000-8000-000000000003",
+          "name": "Espresso shot",
+          "price": 30
+        }
+      ]
+    },
+    "photo": {
+      "source": "https://www.pexels.com/photo/close-up-of-milk-being-poured-into-a-glass-with-coffee-17497896/",
+      "download": "https://images.pexels.com/photos/17497896/pexels-photo-17497896.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      "photographer": "Khadijah Karaca",
+      "license": "https://www.pexels.com/license/",
+      "illustrative": true
+    },
+    "imageUrl": "https://res.cloudinary.com/gbgabiola/image/upload/v1795995194/caffeinawa/catalog/caramel-latte-17497896.webp",
+    "imagePublicId": "caffeinawa/catalog/caramel-latte-17497896"
+  },
+  {
+    "id": "caff0000-0000-4000-8000-000000000007",
+    "slug": "mocha",
+    "name": "Mocha",
+    "description": "Coffee and chocolate in a rich, creamy blend.",
+    "category": "coffee",
+    "price": 99,
+    "available": true,
+    "options": {
+      "price12oz": 99,
+      "price22oz": 129,
+      "temperatures": [
+        "hot",
+        "cold"
+      ],
+      "addOns": [
+        {
+          "id": "caff1000-0000-4000-8000-000000000001",
+          "name": "Oat milk",
+          "price": 45
+        },
+        {
+          "id": "caff1000-0000-4000-8000-000000000002",
+          "name": "Syrup",
+          "price": 25
+        },
+        {
+          "id": "caff1000-0000-4000-8000-000000000003",
+          "name": "Espresso shot",
+          "price": 30
+        }
+      ]
+    },
+    "photo": {
+      "source": "https://www.pexels.com/photo/clear-glass-with-iced-mocha-11512983/",
+      "download": "https://images.pexels.com/photos/11512983/pexels-photo-11512983.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      "photographer": "Luis Espinoza",
+      "license": "https://www.pexels.com/license/",
+      "illustrative": true
+    },
+    "imageUrl": "https://res.cloudinary.com/gbgabiola/image/upload/v1795995197/caffeinawa/catalog/mocha-11512983.webp",
+    "imagePublicId": "caffeinawa/catalog/mocha-11512983"
+  },
+  {
+    "id": "caff0000-0000-4000-8000-000000000008",
+    "slug": "matcha-latte",
+    "name": "Matcha Latte",
+    "description": "Smooth matcha with a mellow, creamy finish.",
+    "category": "matcha",
+    "price": 99,
+    "available": true,
+    "options": {
+      "price12oz": 99,
+      "price22oz": 119,
+      "temperatures": [
+        "hot",
+        "cold"
+      ],
+      "addOns": [
+        {
+          "id": "caff1000-0000-4000-8000-000000000001",
+          "name": "Oat milk",
+          "price": 45
+        },
+        {
+          "id": "caff1000-0000-4000-8000-000000000002",
+          "name": "Syrup",
+          "price": 25
+        },
+        {
+          "id": "caff1000-0000-4000-8000-000000000003",
+          "name": "Espresso shot",
+          "price": 30
+        }
+      ]
+    },
+    "photo": {
+      "source": "https://www.pexels.com/photo/iced-matcha-latte-with-whisk-and-greenery-32695045/",
+      "download": "https://images.pexels.com/photos/32695045/pexels-photo-32695045.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      "photographer": "Pexels contributor",
+      "license": "https://www.pexels.com/license/",
+      "illustrative": true
+    },
+    "imageUrl": "https://res.cloudinary.com/gbgabiola/image/upload/v1795995199/caffeinawa/catalog/matcha-latte-32695045.webp",
+    "imagePublicId": "caffeinawa/catalog/matcha-latte-32695045"
+  },
+  {
+    "id": "caff0000-0000-4000-8000-000000000009",
+    "slug": "strawberry-matcha",
+    "name": "Strawberry Matcha",
+    "description": "Smooth matcha paired with bright strawberry sweetness.",
+    "category": "matcha",
+    "price": 99,
+    "available": true,
+    "options": {
+      "price12oz": 99,
+      "price22oz": 129,
+      "temperatures": [
+        "hot",
+        "cold"
+      ],
+      "addOns": [
+        {
+          "id": "caff1000-0000-4000-8000-000000000001",
+          "name": "Oat milk",
+          "price": 45
+        },
+        {
+          "id": "caff1000-0000-4000-8000-000000000002",
+          "name": "Syrup",
+          "price": 25
+        },
+        {
+          "id": "caff1000-0000-4000-8000-000000000003",
+          "name": "Espresso shot",
+          "price": 30
+        }
+      ]
+    },
+    "photo": {
+      "source": "https://www.pexels.com/photo/refreshing-matcha-latte-with-strawberry-topping-40865373/",
+      "download": "https://images.pexels.com/photos/40865373/pexels-photo-40865373.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      "photographer": "Zubeyir K",
+      "license": "https://www.pexels.com/license/",
+      "illustrative": true
+    },
+    "imageUrl": "https://res.cloudinary.com/gbgabiola/image/upload/v1795995201/caffeinawa/catalog/strawberry-matcha-40865373.webp",
+    "imagePublicId": "caffeinawa/catalog/strawberry-matcha-40865373"
+  },
+  {
+    "id": "caff0000-0000-4000-8000-000000000010",
+    "slug": "dirty-matcha",
+    "name": "Dirty Matcha",
+    "description": "Earthy matcha with a bold espresso twist.",
+    "category": "matcha",
+    "price": 99,
+    "available": true,
+    "options": {
+      "price12oz": 99,
+      "price22oz": 129,
+      "temperatures": [
+        "hot",
+        "cold"
+      ],
+      "addOns": [
+        {
+          "id": "caff1000-0000-4000-8000-000000000001",
+          "name": "Oat milk",
+          "price": 45
+        },
+        {
+          "id": "caff1000-0000-4000-8000-000000000002",
+          "name": "Syrup",
+          "price": 25
+        },
+        {
+          "id": "caff1000-0000-4000-8000-000000000003",
+          "name": "Espresso shot",
+          "price": 30
+        }
+      ]
+    },
+    "photo": {
+      "source": "https://www.pexels.com/photo/refreshing-iced-matcha-latte-and-espresso-duo-32499821/",
+      "download": "https://images.pexels.com/photos/32499821/pexels-photo-32499821.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      "photographer": "Sóc Năng Động",
+      "license": "https://www.pexels.com/license/",
+      "illustrative": true
+    },
+    "imageUrl": "https://res.cloudinary.com/gbgabiola/image/upload/v1795995203/caffeinawa/catalog/dirty-matcha-32499821.webp",
+    "imagePublicId": "caffeinawa/catalog/dirty-matcha-32499821"
+  },
+  {
+    "id": "caff0000-0000-4000-8000-000000000011",
+    "slug": "strawberry-delight",
+    "name": "Strawberry Delight",
+    "description": "A sweet strawberry drink for a fruity coffee-free treat.",
+    "category": "non_coffee",
+    "price": 99,
+    "available": true,
+    "options": {
+      "price12oz": 99,
+      "price22oz": 129,
+      "temperatures": [
+        "hot",
+        "cold"
+      ],
+      "addOns": [
+        {
+          "id": "caff1000-0000-4000-8000-000000000001",
+          "name": "Oat milk",
+          "price": 45
+        },
+        {
+          "id": "caff1000-0000-4000-8000-000000000002",
+          "name": "Syrup",
+          "price": 25
+        },
+        {
+          "id": "caff1000-0000-4000-8000-000000000003",
+          "name": "Espresso shot",
+          "price": 30
+        }
+      ]
+    },
+    "photo": {
+      "source": "https://www.pexels.com/photo/strawberry-milkshake-in-glass-mug-with-metal-straw-8387180/",
+      "download": "https://images.pexels.com/photos/8387180/pexels-photo-8387180.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      "photographer": "Amine",
+      "license": "https://www.pexels.com/license/",
+      "illustrative": true
+    },
+    "imageUrl": "https://res.cloudinary.com/gbgabiola/image/upload/v1795995205/caffeinawa/catalog/strawberry-delight-8387180.webp",
+    "imagePublicId": "caffeinawa/catalog/strawberry-delight-8387180"
+  },
+  {
+    "id": "caff0000-0000-4000-8000-000000000012",
+    "slug": "mango-delight",
+    "name": "Mango Delight",
+    "description": "A bright, sweet mango drink with a refreshing finish.",
+    "category": "non_coffee",
+    "price": 99,
+    "available": true,
+    "options": {
+      "price12oz": 99,
+      "price22oz": 129,
+      "temperatures": [
+        "hot",
+        "cold"
+      ],
+      "addOns": [
+        {
+          "id": "caff1000-0000-4000-8000-000000000001",
+          "name": "Oat milk",
+          "price": 45
+        },
+        {
+          "id": "caff1000-0000-4000-8000-000000000002",
+          "name": "Syrup",
+          "price": 25
+        },
+        {
+          "id": "caff1000-0000-4000-8000-000000000003",
+          "name": "Espresso shot",
+          "price": 30
+        }
+      ]
+    },
+    "photo": {
+      "source": "https://www.pexels.com/photo/refreshing-mango-smoothie-in-sunlit-cafe-setting-40867462/",
+      "download": "https://images.pexels.com/photos/40867462/pexels-photo-40867462.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      "photographer": "Henny Wiyanti",
+      "license": "https://www.pexels.com/license/",
+      "illustrative": true
+    },
+    "imageUrl": "https://res.cloudinary.com/gbgabiola/image/upload/v1795995207/caffeinawa/catalog/mango-delight-40867462.webp",
+    "imagePublicId": "caffeinawa/catalog/mango-delight-40867462"
+  },
+  {
+    "id": "caff0000-0000-4000-8000-000000000013",
+    "slug": "cho-kulit",
+    "name": "Cho-kulit",
+    "description": "A rich, creamy chocolate drink without coffee.",
+    "category": "non_coffee",
+    "price": 99,
+    "available": true,
+    "options": {
+      "price12oz": 99,
+      "price22oz": 119,
+      "temperatures": [
+        "hot",
+        "cold"
+      ],
+      "addOns": [
+        {
+          "id": "caff1000-0000-4000-8000-000000000001",
+          "name": "Oat milk",
+          "price": 45
+        },
+        {
+          "id": "caff1000-0000-4000-8000-000000000002",
+          "name": "Syrup",
+          "price": 25
+        },
+        {
+          "id": "caff1000-0000-4000-8000-000000000003",
+          "name": "Espresso shot",
+          "price": 30
+        }
+      ]
+    },
+    "photo": {
+      "source": "https://www.pexels.com/photo/a-glass-of-milk-shake-with-a-dash-of-chocolate-8161428/",
+      "download": "https://images.pexels.com/photos/8161428/pexels-photo-8161428.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      "photographer": "Tere Dámazo",
+      "license": "https://www.pexels.com/license/",
+      "illustrative": true
+    },
+    "imageUrl": "https://res.cloudinary.com/gbgabiola/image/upload/v1795995209/caffeinawa/catalog/cho-kulit-8161428.webp",
+    "imagePublicId": "caffeinawa/catalog/cho-kulit-8161428"
+  }
+]
