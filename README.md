@@ -40,6 +40,10 @@ The storefront runs on `http://localhost:3000`; the API on `http://localhost:300
 - [apps/api](apps/api/README.md): NestJS API, Prisma and PostgreSQL.
 - `packages/types`: shared API types and runtime constants.
 
+Experimental `apps/web-next` and `apps/api-worker` are isolated feasibility apps.
+They do not replace the deployed applications; see their READMEs for checks and
+remaining hosted verification gates.
+
 ## Checks
 
 ```sh

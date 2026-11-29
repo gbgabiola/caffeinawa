@@ -13,6 +13,6 @@
     "version:check": "node scripts/check-version.mjs"
   },
   "devDependencies": {
-    "turbo": "latest"
+    "turbo": "2.11.10"
   }
 }
