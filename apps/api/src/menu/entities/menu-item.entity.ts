@@ -8,6 +8,7 @@ export class MenuItemEntity implements Coffee {
   price: number;
   available: boolean;
   imageUrl?: string;
+  options: Coffee['options'];
 
   constructor(coffee: Coffee) {
     this.id = coffee.id;
@@ -17,5 +18,6 @@ export class MenuItemEntity implements Coffee {
     this.price = coffee.price;
     this.available = coffee.available;
     this.imageUrl = coffee.imageUrl;
+    this.options = coffee.options;
   }
 }
