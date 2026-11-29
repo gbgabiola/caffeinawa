@@ -35,7 +35,10 @@ const unavailable: Provider = {
     throw new Failure(503, "PROVIDER_DISABLED_IN_LAB");
   },
 };
-export function createApp(provider: Provider = unavailable) {
+export function createApp(
+  provider: Provider = unavailable,
+  syntheticPaymongo = false,
+) {
   const app = new Hono<{ Bindings: Bindings }>();
   app.use("*", async (c, next) => {
     await gate(c.req.header("x-lab-access"), c.env.LAB_ACCESS_TOKEN);
@@ -103,7 +106,7 @@ export function createApp(provider: Provider = unavailable) {
         c.env.DATABASE_URL,
         c.env.TEST_DATABASE_URL,
         async (db) => {
-          const service = new Commerce(db, provider, false),
+          const service = new Commerce(db, provider, syntheticPaymongo),
             op = c.req.path.endsWith("/recover") ? "recover" : "checkout";
           if (op === "checkout") {
             const result = await service.checkout(u.sub, x);

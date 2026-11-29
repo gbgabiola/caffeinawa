@@ -10,7 +10,10 @@
     "lint": "oxlint src test scripts",
     "test": "vitest run --exclude **/*.integration.test.ts",
     "test:db": "vitest run test/commerce.integration.test.ts",
-    "test:runtime": "node scripts/runtime.mjs"
+    "test:runtime": "node scripts/runtime.mjs",
+    "build:hosted": "wrangler deploy --config wrangler.hosted.jsonc --dry-run --outdir .wrangler/hosted-build",
+    "test:hosted": "node scripts/hosted.mjs",
+    "test:metrics": "node scripts/metrics.mjs"
   },
   "dependencies": {
     "@caffeinawa/types": "workspace:*",
