@@ -15,6 +15,8 @@ assert.equal(project.private, true, "The project must remain private");
 for (const path of [
   "apps/api/package.json",
   "apps/web/package.json",
+  "apps/web-next/package.json",
+  "apps/api-worker/package.json",
   "packages/types/package.json",
 ]) {
   const workspace = await manifest(path);
