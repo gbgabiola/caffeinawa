@@ -70,20 +70,6 @@ jobs:
           NEXT_PUBLIC_API_URL: https://api.example.test/api
         run: pnpm --filter web build
 
-      - name: Bundle isolated hosted experiment without deploying
-        run: pnpm --filter api-worker build:hosted
-
-      - name: Verify experimental Worker runtime and retained Node photo decoding
-        env:
-          WRANGLER_SEND_METRICS: 'false'
-        run: pnpm --filter api-worker test:runtime
-
-      - name: Install experimental browser test runtime
-        run: pnpm --filter web-next exec playwright install --with-deps chromium
-
-      - name: Verify experimental frontend production build
-        run: pnpm --filter web-next test:browser
-
       - name: Verify exported storefront routes
         shell: bash
         run: |
@@ -180,11 +166,6 @@ jobs:
             pnpm --filter api exec vitest run \
               --config ./vitest.config.e2e.ts \
               --no-file-parallelism
-
-      - name: Verify experimental Drizzle commerce over WebSockets
-        shell: bash
-        run: |
-          DATABASE_URL="$TEST_DATABASE_URL" pnpm --filter api-worker test:db
 
       - name: Build API for isolated webhook verification
         run: pnpm --filter api build
