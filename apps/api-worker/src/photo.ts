@@ -15,7 +15,7 @@ export async function forwardPhoto(
   const bytes = await readBounded(request, COFFEE_IMAGE_MAX_BYTES);
   try {
     const response = await fetcher(
-      `${origin}/api/admin/coffees/${encodeURIComponent(coffeeId)}/image`,
+      `${origin}/api/admin/coffee-images/${encodeURIComponent(coffeeId)}`,
       {
         method: "POST",
         headers: {

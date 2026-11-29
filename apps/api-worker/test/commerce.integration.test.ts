@@ -8,6 +8,8 @@ import {
   vi,
 } from "vitest";
 import pg from "pg";
+import { SignJWT } from "jose";
+import { createApp } from "../src/index";
 import net from "node:net";
 import { WebSocket, WebSocketServer } from "ws";
 import { neonConfig } from "@neondatabase/serverless";
@@ -572,28 +574,148 @@ describe("Drizzle commerce over Neon WebSocket transport", () => {
       checkoutReplayed: true,
     });
   });
-  test('resume retrieves an existing session, rejects a wrong owner and never recreates it', async () => {
+  test("resume retrieves an existing session, rejects a wrong owner and never recreates it", async () => {
     const p = await paymongo();
-    vi.mocked(provider.retrieve).mockResolvedValue({id:p.checkoutSessionId,orderId:p.orderId,amount:'0.30',currency:'PHP',state:'unpaid',active:true,url:'https://checkout.example.test/session'});
-    await expect(run(c=>c.resume(uuid(),p.orderId))).rejects.toMatchObject({code:'ORDER_MISSING'});
-    expect(await run(c=>c.resume(customerId,p.orderId))).toMatchObject({status:'ready'});
-    vi.mocked(provider.retrieve).mockResolvedValue({id:p.checkoutSessionId,orderId:p.orderId,amount:'0.30',currency:'PHP',state:'paid',active:true,url:'https://checkout.example.test/session'});
-    expect(await run(c=>c.resume(customerId,p.orderId))).toMatchObject({status:'awaiting_confirmation'});
-    vi.mocked(provider.retrieve).mockResolvedValue({id:p.checkoutSessionId,orderId:p.orderId,amount:'0.30',currency:'PHP',state:'unpaid',active:false,url:'https://checkout.example.test/session'});
-    expect(await run(c=>c.resume(customerId,p.orderId))).toMatchObject({status:'unavailable'});
+    vi.mocked(provider.retrieve).mockResolvedValue({
+      id: p.checkoutSessionId,
+      orderId: p.orderId,
+      amount: "0.30",
+      currency: "PHP",
+      state: "unpaid",
+      active: true,
+      url: "https://checkout.example.test/session",
+    });
+    await expect(run((c) => c.resume(uuid(), p.orderId))).rejects.toMatchObject(
+      { code: "ORDER_MISSING" },
+    );
+    expect(await run((c) => c.resume(customerId, p.orderId))).toMatchObject({
+      status: "ready",
+    });
+    vi.mocked(provider.retrieve).mockResolvedValue({
+      id: p.checkoutSessionId,
+      orderId: p.orderId,
+      amount: "0.30",
+      currency: "PHP",
+      state: "paid",
+      active: true,
+      url: "https://checkout.example.test/session",
+    });
+    expect(await run((c) => c.resume(customerId, p.orderId))).toMatchObject({
+      status: "awaiting_confirmation",
+    });
+    vi.mocked(provider.retrieve).mockResolvedValue({
+      id: p.checkoutSessionId,
+      orderId: p.orderId,
+      amount: "0.30",
+      currency: "PHP",
+      state: "unpaid",
+      active: false,
+      url: "https://checkout.example.test/session",
+    });
+    expect(await run((c) => c.resume(customerId, p.orderId))).toMatchObject({
+      status: "unavailable",
+    });
     expect(provider.create).toHaveBeenCalledTimes(1);
   });
-  test('concurrent resumes claim a never-started creation once', async () => {
+  test("concurrent resumes claim a never-started creation once", async () => {
     await add();
     // Model a process stopping after commit, before the first provider POST.
-    const orderId=uuid(),paymentId=uuid();
-    await query('INSERT INTO "Order" (id,"customerId",total) VALUES ($1,$2,$3)',[orderId,customerId,'0.30']);
-    await query('INSERT INTO "Payment" (id,"orderId",provider,amount,"updatedAt") VALUES ($1,$2,$3,$4,NOW())',[paymentId,orderId,'PAYMONGO','0.30']);
-    await query('INSERT INTO "PayMongoCheckoutAttempt" ("paymentId","requestBody","scopeHash") VALUES ($1,$2,$3)',[paymentId,JSON.stringify({orderId,amount:'0.30'}),'synthetic']);
-    vi.mocked(provider.retrieve).mockResolvedValue({id:'cs_'+orderId,orderId,amount:'0.30',currency:'PHP',state:'unpaid',active:true,url:'https://checkout.example.test/session'});
-    const results=await Promise.allSettled([run(c=>c.resume(customerId,orderId)),run(c=>c.resume(customerId,orderId))]);
-    expect(results.filter(r=>r.status==='fulfilled')).toHaveLength(1);
+    const orderId = uuid(),
+      paymentId = uuid();
+    await query(
+      'INSERT INTO "Order" (id,"customerId",total) VALUES ($1,$2,$3)',
+      [orderId, customerId, "0.30"],
+    );
+    await query(
+      'INSERT INTO "Payment" (id,"orderId",provider,amount,"updatedAt") VALUES ($1,$2,$3,$4,NOW())',
+      [paymentId, orderId, "PAYMONGO", "0.30"],
+    );
+    await query(
+      'INSERT INTO "PayMongoCheckoutAttempt" ("paymentId","requestBody","scopeHash") VALUES ($1,$2,$3)',
+      [paymentId, JSON.stringify({ orderId, amount: "0.30" }), "synthetic"],
+    );
+    vi.mocked(provider.retrieve).mockResolvedValue({
+      id: "cs_" + orderId,
+      orderId,
+      amount: "0.30",
+      currency: "PHP",
+      state: "unpaid",
+      active: true,
+      url: "https://checkout.example.test/session",
+    });
+    const results = await Promise.allSettled([
+      run((c) => c.resume(customerId, orderId)),
+      run((c) => c.resume(customerId, orderId)),
+    ]);
+    expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(1);
     expect(provider.create).toHaveBeenCalledTimes(1);
   });
 
+  test("HTTP order and cash-payment responses preserve current public contracts", async () => {
+    await add();
+    const o = (await run((c) => c.checkout(customerId, input(1)))) as {
+      id: string;
+    };
+    const secret =
+      "synthetic-contract-secret-1234567890123456789012345678901234567890";
+    const jwt = await new SignJWT({
+      sub: customerId,
+      email: "fixture@example.test",
+      role: "ADMIN",
+    })
+      .setProtectedHeader({ alg: "HS256" })
+      .setExpirationTime("15m")
+      .sign(new TextEncoder().encode(secret));
+    const env = {
+      LAB_ACCESS_TOKEN: secret,
+      JWT_SECRET: secret,
+      DATABASE_URL: url,
+      TEST_DATABASE_URL: url,
+      PAYMONGO_WEBHOOK_SECRET: secret,
+    };
+    const headers = { "x-lab-access": secret, authorization: "Bearer " + jwt };
+    const app = createApp(provider);
+    const response = await app.request("/api/orders/" + o.id, { headers }, env);
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({
+      id: o.id,
+      customerId,
+      status: "pending",
+      total: 0.3,
+      items: [{ coffeeId, quantity: 3, unitPrice: 0.1 }],
+    });
+    const payment = (
+      await query('SELECT id FROM "Payment" WHERE "orderId"=$1', [o.id])
+    ).rows[0];
+    const paid = await app.request(
+      "/api/admin/payments/" + payment.id + "/mark-paid",
+      { method: "PATCH", headers },
+      env,
+    );
+    expect(paid.status).toBe(200);
+    expect(await paid.json()).toMatchObject({
+      id: payment.id,
+      orderId: o.id,
+      provider: "cash",
+      status: "paid",
+      amount: 0.3,
+      currency: "PHP",
+    });
+  });
+  test("PayMongo creation returns the existing public payment shape", async () => {
+    await add();
+    const result = await run((c) =>
+      c.checkout(customerId, input(1, uuid(), "paymongo")),
+    );
+    expect(result).toMatchObject({
+      order: { customerId, total: 0.3, status: "pending" },
+      payment: {
+        provider: "paymongo",
+        amount: 0.3,
+        currency: "PHP",
+        status: "pending",
+      },
+      checkoutUrl: "https://checkout.example.test/session",
+    });
+  });
 });

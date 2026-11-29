@@ -2,6 +2,8 @@ import { Hono } from "hono";
 import { eq } from "drizzle-orm";
 import {
   Commerce,
+  orderEntity,
+  paymentEntity,
   Failure,
   type Provider,
   type CheckoutInput,
@@ -72,7 +74,9 @@ export function createApp(provider: Provider = unavailable) {
           .where(eq(order.id, c.req.param("orderId")));
         if (!o) throw new Failure(404, "ORDER_MISSING");
         owner(u.sub, o.customerId);
-        return c.json(o);
+        return c.json(
+          await db.transaction((tx) => orderEntity(tx, c.req.param("orderId"))),
+        );
       },
     );
   });
@@ -111,7 +115,7 @@ export function createApp(provider: Provider = unavailable) {
       );
     },
   );
-  app.post("/api/admin/payments/:paymentId/paid", async (c) => {
+  app.patch("/api/admin/payments/:paymentId/mark-paid", async (c) => {
     const u = await authenticated(
       c.req.header("authorization"),
       c.env.JWT_SECRET,
@@ -122,11 +126,13 @@ export function createApp(provider: Provider = unavailable) {
       c.env.TEST_DATABASE_URL,
       async (db) =>
         c.json(
-          await new Commerce(db, provider).cashPaid(c.req.param("paymentId")),
+          paymentEntity(
+            await new Commerce(db, provider).cashPaid(c.req.param("paymentId")),
+          ),
         ),
     );
   });
-  app.post("/api/admin/coffees/:coffeeId/image", async (c) => {
+  app.post("/api/admin/coffee-images/:coffeeId", async (c) => {
     const u = await authenticated(
       c.req.header("authorization"),
       c.env.JWT_SECRET,

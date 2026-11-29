@@ -19,7 +19,7 @@ service with mocked Cloudinary. It never uses customer hashes or real payments.
 
 ## Feasibility result
 
-Local schema mapping and 21 commerce integration scenarios pass over the Neon
+Local schema mapping and 23 commerce integration scenarios pass over the Neon
 WebSocket driver. Ten unit/security checks pass. A built frontend passes eight
 deep-link scenarios plus theme, keyboard, persistence and mobile layout checks.
 The current hash-wasm Argon2 implementation is unavailable in local workerd;

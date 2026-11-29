@@ -80,8 +80,8 @@ test("ownership and admin rejections precede DB and photo forwarding", async () 
   expect(
     (
       await app.request(
-        "/api/admin/payments/synthetic/paid",
-        { method: "POST", headers },
+        "/api/admin/payments/synthetic/mark-paid",
+        { method: "PATCH", headers },
         env,
       )
     ).status,
@@ -89,7 +89,7 @@ test("ownership and admin rejections precede DB and photo forwarding", async () 
   expect(
     (
       await app.request(
-        "/api/admin/coffees/synthetic/image",
+        "/api/admin/coffee-images/synthetic",
         { method: "POST", headers },
         env,
       )

@@ -98,6 +98,7 @@ globalThis.fetch = async (input, init) => {
   return realFetch(input, init);
 };
 const receiver = createServer(async (req, res) => {
+  assert.equal(req.url, "/api/admin/coffee-images/" + coffeeId);
   const chunks = [];
   for await (const chunk of req) chunks.push(chunk);
   try {
@@ -150,7 +151,7 @@ try {
   };
   assert.equal(
     (
-      await api.fetch("/api/admin/coffees/" + coffeeId + "/image", {
+      await api.fetch("/api/admin/coffee-images/" + coffeeId, {
         method: "POST",
         headers: customer,
         body: "bad",
@@ -173,7 +174,7 @@ try {
     authorization: "Bearer " + (await jwt("ADMIN")),
     "content-type": "image/jpeg",
   };
-  const path = "/api/admin/coffees/" + coffeeId + "/image";
+  const path = "/api/admin/coffee-images/" + coffeeId;
   const image = await sharp({
     create: { width: 32, height: 48, channels: 3, background: "#54392b" },
   })

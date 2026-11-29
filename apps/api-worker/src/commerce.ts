@@ -1,6 +1,7 @@
 import { and, eq, sql } from "drizzle-orm";
 import Decimal from "decimal.js";
 import { MAX_CART_ITEM_QUANTITY } from "@caffeinawa/types";
+import type { Payment, Order } from "@caffeinawa/types";
 import type { Database, Transaction } from "./database";
 import * as s from "./schema";
 
@@ -24,9 +25,7 @@ export interface CheckoutInput {
 }
 export interface Provider {
   create(body: string): Promise<{ id: string; url: string }>;
-  retrieve(
-    sessionId: string,
-  ): Promise<{
+  retrieve(sessionId: string): Promise<{
     id: string;
     orderId: string;
     amount: string;
@@ -61,7 +60,10 @@ function input(x: CheckoutInput) {
   )
     fail(400, "INVALID_CHECKOUT");
 }
-async function orderEntity(tx: Transaction, orderId: string) {
+export async function orderEntity(
+  tx: Transaction,
+  orderId: string,
+): Promise<Order> {
   const [o] = await tx.select().from(s.order).where(eq(s.order.id, orderId));
   if (!o) return fail(409, "ORDER_MISSING");
   const items = await tx
@@ -71,7 +73,7 @@ async function orderEntity(tx: Transaction, orderId: string) {
   return {
     id: o.id,
     customerId: o.customerId,
-    status: o.status.toLowerCase(),
+    status: o.status.toLowerCase() as Order["status"],
     total: new Decimal(o.total).toNumber(),
     createdAt: o.createdAt.toISOString(),
     items: items.map((i) => ({
@@ -113,6 +115,22 @@ async function request(tx: Transaction, customerId: string, x: CheckoutInput) {
   )
     return fail(409, "CHECKOUT_KEY_REUSED");
   return r;
+}
+export function paymentEntity(p: typeof s.payment.$inferSelect): Payment {
+  return {
+    id: p.id,
+    orderId: p.orderId,
+    provider: p.provider.toLowerCase() as Payment["provider"],
+    checkoutSessionId: p.checkoutSessionId ?? undefined,
+    paymentIntentId: p.paymentIntentId ?? undefined,
+    providerEventId: p.providerEventId ?? undefined,
+    amount: new Decimal(p.amount).toNumber(),
+    currency: p.currency,
+    status: p.status.toLowerCase() as Payment["status"],
+    paidAt: p.paidAt?.toISOString(),
+    createdAt: p.createdAt.toISOString(),
+    updatedAt: p.updatedAt.toISOString(),
+  };
 }
 export class Commerce {
   constructor(
@@ -243,26 +261,22 @@ export class Commerce {
       await tx
         .insert(s.order)
         .values({ id: orderId, customerId, total: total.toFixed() });
-      await tx
-        .insert(s.orderItem)
-        .values(
-          items.map(({ item, coffee }) => ({
-            id: id(),
-            orderId,
-            coffeeId: coffee.id,
-            quantity: item.quantity,
-            unitPrice: coffee.price,
-          })),
-        );
-      await tx
-        .insert(s.payment)
-        .values({
-          id: paymentId,
+      await tx.insert(s.orderItem).values(
+        items.map(({ item, coffee }) => ({
+          id: id(),
           orderId,
-          provider: x.paymentProvider === "cash" ? "CASH" : "PAYMONGO",
-          amount: total.toFixed(),
-          updatedAt: new Date(),
-        });
+          coffeeId: coffee.id,
+          quantity: item.quantity,
+          unitPrice: coffee.price,
+        })),
+      );
+      await tx.insert(s.payment).values({
+        id: paymentId,
+        orderId,
+        provider: x.paymentProvider === "cash" ? "CASH" : "PAYMONGO",
+        amount: total.toFixed(),
+        updatedAt: new Date(),
+      });
       if (x.paymentProvider === "paymongo") {
         const body = JSON.stringify({
           orderId,
@@ -278,15 +292,13 @@ export class Commerce {
           "SHA-256",
           new TextEncoder().encode(body),
         );
-        await tx
-          .insert(s.payMongoCheckoutAttempt)
-          .values({
-            paymentId,
-            requestBody: body,
-            scopeHash: Array.from(new Uint8Array(hash), (b) =>
-              b.toString(16).padStart(2, "0"),
-            ).join(""),
-          });
+        await tx.insert(s.payMongoCheckoutAttempt).values({
+          paymentId,
+          requestBody: body,
+          scopeHash: Array.from(new Uint8Array(hash), (b) =>
+            b.toString(16).padStart(2, "0"),
+          ).join(""),
+        });
       }
       await tx.delete(s.cartItem).where(eq(s.cartItem.cartId, cart.id));
       await tx
@@ -308,7 +320,11 @@ export class Commerce {
     if (x.paymentProvider === "cash") return result.created;
     try {
       const session = await this.createOnce(result.paymentId);
-      return { order: result.created, checkoutUrl: session.url };
+      return {
+        order: result.created,
+        payment: session.payment,
+        checkoutUrl: session.url,
+      };
     } catch {
       throw new Failure(502, "PAYMENT_CHECKOUT_UNAVAILABLE", result.created.id);
     }
@@ -338,7 +354,7 @@ export class Commerce {
       )
       .returning();
     if (!attached) return fail(409, "PAYMENT_REVIEW_REQUIRED");
-    return session;
+    return { ...session, payment: paymentEntity(attached) };
   }
   async resume(customerId: string, orderId: string) {
     if (!this.enabled) return fail(503, "PAYMONGO_DISABLED");
