@@ -58,6 +58,9 @@ pnpm typecheck
 STATIC_EXPORT=true pnpm --filter web build
 ```
 
+Annotated `v*` tags publish GitHub Releases after CI passes. The tag message
+supplies the release title and notes; all workspace versions must match.
+
 Database-backed tests need a separate test database; follow the
 [API test instructions](apps/api/README.md#tests).
 
