@@ -173,31 +173,13 @@ input[type='file']::file-selector-button {
   cursor: inherit;
 }
 
-/* Shared feedback covers customer and admin actions without changing layout. */
-:where(
-  a[href],
-  button,
-  summary,
-  select,
-  input[type='button'],
-  input[type='submit'],
-  input[type='reset'],
-  [role='button']
-) {
+/* Keep action feedback subtle; keyboard focus remains clearly visible. */
+:where(a[href], button, summary, select, input, textarea, [role='button'], label:has(input), .cafe-card) {
   transition:
     background-color 140ms ease,
     border-color 140ms ease,
     color 140ms ease,
-    box-shadow 140ms ease,
-    filter 140ms ease,
-    scale 100ms ease;
-}
-
-:where(label:has(input[type='radio']), label:has(input[type='checkbox']), .cafe-card) {
-  transition:
-    background-color 140ms ease,
-    border-color 140ms ease,
-    box-shadow 140ms ease;
+    filter 140ms ease;
 }
 
 @media (hover: hover) {
@@ -205,49 +187,43 @@ input[type='file']::file-selector-button {
       a[href],
       button,
       summary,
-      select,
       input[type='button'],
       input[type='submit'],
       input[type='reset'],
       [role='button']
     ):not(:disabled):not([aria-disabled='true']):not(fieldset:disabled *):hover {
-    filter: brightness(0.92);
-    box-shadow: 0 0 0 1px var(--cafe-accent);
+    filter: brightness(0.97);
   }
 
-  :where(a[href]):not([aria-disabled='true']):hover {
+  a[href]:not([aria-disabled='true']):hover {
     text-decoration-line: underline;
     text-underline-offset: 0.2em;
   }
 
+  :where(input:not([type='checkbox']):not([type='radio']):not([type='hidden']), textarea, select):enabled:not(
+      [readonly]
+    ):not([aria-invalid='true']):hover,
   :where(label:has(input[type='radio']:enabled), label:has(input[type='checkbox']:enabled)):hover {
     border-color: var(--cafe-accent);
-    box-shadow: 0 0 0 1px var(--cafe-accent);
   }
 
   .cafe-card:has(:where(a[href], button:enabled)):hover {
-    border-color: var(--cafe-accent);
-    box-shadow: 0 4px 16px color-mix(in srgb, var(--cafe-espresso) 12%, transparent);
+    border-color: color-mix(in srgb, var(--cafe-accent) 35%, var(--cafe-border));
   }
 }
 
 .cafe-card:focus-within {
+  border-color: color-mix(in srgb, var(--cafe-accent) 35%, var(--cafe-border));
+}
+
+:where(input, textarea, select):enabled:not([readonly]):not([aria-invalid='true']):focus-visible {
   border-color: var(--cafe-accent);
-  box-shadow: 0 0 0 1px var(--cafe-accent);
 }
 
 :where(a[href], button, summary, input[type='button'], input[type='submit'], input[type='reset'], [role='button']):not(
     :disabled
   ):not([aria-disabled='true']):not(fieldset:disabled *):active {
-  filter: brightness(0.82);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  :where(button, input[type='button'], input[type='submit'], input[type='reset'], [role='button']):not(:disabled):not(
-      [aria-disabled='true']
-    ):not(fieldset:disabled *):active {
-    scale: 0.98;
-  }
+  filter: brightness(0.94);
 }
 
 input[type='file']::file-selector-button {
@@ -258,7 +234,7 @@ input[type='file']:enabled::file-selector-button:hover {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :where(a[href], button, summary, select, input, [role='button'], label:has(input), .cafe-card),
+  :where(a[href], button, summary, select, input, textarea, [role='button'], label:has(input), .cafe-card),
   input[type='file']::file-selector-button {
     transition-duration: 0s !important;
     transition-delay: 0s !important;

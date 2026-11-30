@@ -214,13 +214,14 @@ test('shows action feedback without moving disabled controls or passive cards', 
   const trigger = card.getByRole('button', { name: 'Customize' });
   await trigger.focus();
   await expect(trigger).toHaveCSS('outline-style', 'solid');
-  await expect(card).not.toHaveCSS('box-shadow', 'none');
+  await expect(card).toHaveCSS('box-shadow', 'none');
   await expect(card).toHaveCSS('cursor', 'auto');
   if (!testInfo.project.use.isMobile) {
     await trigger.hover();
-    await expect(trigger).toHaveCSS('filter', 'brightness(0.92)');
+    await expect(trigger).toHaveCSS('filter', 'brightness(0.97)');
     await page.mouse.down();
-    await expect(trigger).toHaveCSS('scale', '0.98');
+    await expect(trigger).toHaveCSS('filter', 'brightness(0.94)');
+    await expect(trigger).toHaveCSS('scale', 'none');
     await page.mouse.up();
   } else {
     await trigger.click();
@@ -234,8 +235,10 @@ test('shows action feedback without moving disabled controls or passive cards', 
   await expect(disabled).toHaveCSS('scale', 'none');
   if (!testInfo.project.use.isMobile) {
     const label = dialog.locator('label').filter({ has: page.getByRole('radio', { name: /12 oz/ }) });
+    const border = await label.evaluate(element => getComputedStyle(element).borderTopColor);
     await label.hover();
-    await expect(label).not.toHaveCSS('box-shadow', 'none');
+    await expect(label).toHaveCSS('box-shadow', 'none');
+    await expect(label).not.toHaveCSS('border-top-color', border);
   }
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await expect(dialog.getByRole('button', { name: 'Close' })).toHaveCSS('transition-duration', '0s');
@@ -250,12 +253,30 @@ test('gives admin links and buttons the same interaction feedback', async ({ pag
   await expect(link).toHaveCSS('outline-style', 'solid');
   if (!testInfo.project.use.isMobile) {
     await link.hover();
-    await expect(link).toHaveCSS('filter', 'brightness(0.92)');
-    await expect(link).not.toHaveCSS('box-shadow', 'none');
+    await expect(link).toHaveCSS('filter', 'brightness(0.97)');
+    await expect(link).toHaveCSS('box-shadow', 'none');
     const button = page.getByRole('button', { name: /Open ordering/ });
     await button.hover();
-    await expect(button).toHaveCSS('filter', 'brightness(0.92)');
+    await expect(button).toHaveCSS('filter', 'brightness(0.97)');
   }
   const passive = page.getByText('Customer management', { exact: true }).locator('..');
   await expect(passive).toHaveCSS('cursor', 'auto');
+});
+
+test('gives inputs subtle border feedback and preserves keyboard focus', async ({ page }, testInfo) => {
+  await setup(page);
+  const input = page.getByRole('searchbox', { name: /Search/ });
+  await input.blur();
+  const originalBorder = await input.evaluate(element => getComputedStyle(element).borderTopColor);
+  if (!testInfo.project.use.isMobile) {
+    await input.hover();
+    await expect(input).not.toHaveCSS('border-top-color', originalBorder);
+  }
+  await input.focus();
+  await expect(input).toHaveCSS('outline-style', 'solid');
+  await expect(input).not.toHaveCSS('border-top-color', originalBorder);
+  await input.fill('Spanish');
+  await expect(page.getByRole('heading', { name: 'Spanish Latte', exact: true })).toBeVisible();
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(input).toHaveCSS('transition-duration', '0s');
 });

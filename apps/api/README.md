@@ -53,30 +53,15 @@ Never permanently replace the normal `DATABASE_URL` or run these against product
 
 ## Payments and recovery
 
-Checkout requires the cart owner, a UUID v4 `idempotencyKey`, reviewed integer
-`cartRevision` and `paymentProvider` (`cash` or `paymongo`). Stale carts or key reuse
-with a different payload return 409. The same request creates once (201) or replays
-(200). Owner recovery at `POST /api/customers/:customerId/cart/checkout/recover`
-accepts the same payload and returns the order or `checkoutNotCreated`.
-Never retry an unknown outcome with a new key or prune keys independently of orders.
+Checkout uses an owner-bound `idempotencyKey` and reviewed `cartRevision`.
+Recover unknown outcomes with the same request; never generate a new key to retry
+or prune checkout keys independently of orders.
 
-PayMongo session creation happens after the order commits. Ambiguous creation
-requires provider review, not another creation attempt. Resume retrieves a known
-session or starts a never-attempted creation once. Webhooks at
-`/api/webhooks/paymongo` verify the raw-body signature, mode, amount and currency;
-duplicate settlement is idempotent. Inspect reconciliation issues for conflicts.
-Paid cancellation does not automatically refund.
-
-For isolated signed-webhook checks:
-
-```sh
-pnpm --filter api build
-DATABASE_URL="$TEST_DATABASE_URL" pnpm --filter api webhook:verify --self-test
-```
-
-Interactive verification also needs `cloudflared` and test-mode credentials.
-Use only the provider simulator, never a real bank or wallet transfer. Check cleanup
-of temporary fixtures, webhooks and tunnels after interruption.
+PayMongo calls happen outside database transactions. Ambiguous session creation
+requires provider review; it must not trigger another creation attempt. Signed
+webhooks at `/api/webhooks/paymongo` validate mode, amount and currency before
+idempotent settlement. Paid cancellation does not automatically refund.
+Use synthetic data and the provider simulator for payment checks, never real transfers.
 
 ## Coffee photos
 
@@ -96,24 +81,15 @@ Store secrets in Render, preserve existing values and verify the deployed commit
 and `/api/health/ready`. Liveness is `/api/health/live`.
 
 Keep ordering closed during incompatible rollouts. Verify deployments with read-only
-checks, without production test orders. Retain encrypted backups separately from
-the database and verify restores in an isolated database.
+checks, without production test orders.
 
-## Catalog and database setup
+## Catalog and database
 
-`pnpm --filter api db:seed` loads the official 13-drink catalog with stable IDs.
-Repeating it updates those products without duplicates. Licensed illustrative photo
-sources and Cloudinary references are recorded in `prisma/catalog.json`.
+`pnpm --filter api db:seed` upserts the catalog with stable IDs from
+`prisma/catalog.json`, which also records photo sources and Cloudinary references.
 
-New databases use one migration baseline. Never apply it over an old migration
-history without a coordinated backup and reset. The guarded local reset preserves
-admin accounts and site settings, removes other application data and closes ordering:
-
-```sh
-DATABASE_URL="$TEST_DATABASE_URL" pnpm --filter api db:reset:local --confirm-reset caffeinawa_test --backup /absolute/path/caffeinawa_test.dump.gpg
-```
-
-The local reset rejects remote hosts. Production resets require a separate reviewed
-operation and a verified recovery point. Restore an older database backup only
-with its matching migration history and application revision. Keep backup encryption
-keys separately.
+Preserve applied migration history. Never apply the baseline over an older history
+or reset production without a separately reviewed operation and verified backup.
+Restore backups with their matching migration history and application revision.
+Keep encrypted backups independently of the database and encryption keys separately.
+Verify restores in an isolated database.
