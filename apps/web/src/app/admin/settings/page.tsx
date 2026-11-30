@@ -172,9 +172,9 @@ export default function SiteSettingsPage() {
                 )}
                 {postFields.includes(name) && (
                   <p className="mt-1 text-sm text-cafe-muted">
-                    Optional. Copy a public post link from its publishing time
-                    on Facebook, not a shortened share link. Keep the newest
-                    first; leave blank to hide a post.
+                    Optional. Copy a public post or reel link from its
+                    publishing time on Facebook, not a shortened share link.
+                    Keep the newest first; leave blank to hide a post.
                   </p>
                 )}
                 {socialFields.includes(name) && (

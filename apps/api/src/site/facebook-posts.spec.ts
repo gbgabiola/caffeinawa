@@ -7,6 +7,10 @@ import { UpdateSiteDto } from './update-site.dto.js';
 describe('Facebook post URLs', () => {
   it.each([
     'https://www.facebook.com/caffeinawa/posts/pfbidExample123',
+    'https://www.facebook.com/caffeinawa/posts/a-caption/122189614640425303/',
+    'https://www.facebook.com/reel/2782273368802207/',
+    'https://www.facebook.com/caffeinawa/videos/a-caption/2782273368802207/',
+    'https://www.facebook.com/video.php?v=2782273368802207',
     'https://facebook.com/123456789/posts/987654321/',
     'https://www.facebook.com/photo.php?fbid=123456789&set=a.987654321',
     'https://www.facebook.com/permalink.php?story_fbid=pfbidExample123&id=123456789',

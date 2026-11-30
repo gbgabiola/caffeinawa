@@ -32,7 +32,7 @@ server routes and server API fetching during builds are unsupported.
 
 The navbar cart and menu shortcut share a drink quantity count. Social icons appear
 only for configured profiles. Home Facebook posts are selected manually in Site
-details; public post permalinks are required. Their SDK loads after the page, and
+details; public post or reel permalinks are required. Their SDK loads after the page, and
 direct post links remain available when Facebook is blocked. Menu starts with
 browsing controls instead of another hero. Admin Payment checks records manual reviews without
 changing payment or refund status.

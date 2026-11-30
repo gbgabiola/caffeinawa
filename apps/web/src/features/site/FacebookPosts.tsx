@@ -68,28 +68,38 @@ export default function FacebookPosts() {
             ? "Facebook posts could not load here. Open a post below to view it on Facebook."
             : "If a post does not load, you can open it directly on Facebook."}
         </p>
-        <div ref={container} className="grid gap-6 lg:grid-cols-2 xl:grid-cols-3">
-          {posts.map((url, index) => (
-            <article
-              key={url}
-              aria-label={`Facebook post ${index + 1}`}
-              className="min-w-0 rounded-2xl border border-cafe-border bg-cafe-cream p-3"
-            >
-              <div
-                className="fb-post"
-                data-href={url}
-                data-lazy="true"
-                data-show-text="true"
-              />
-              <a
-                href={url}
-                className="mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-cafe-accent underline underline-offset-4"
+        <div
+          ref={container}
+          className="grid gap-6 lg:grid-cols-2 xl:grid-cols-3"
+        >
+          {posts.map((url, index) => {
+            const video = /^(?:\/reel\/|\/[^/]+\/videos\/|\/video\.php$)/.test(
+              new URL(url).pathname,
+            );
+            return (
+              <article
+                key={url}
+                aria-label={`Facebook post ${index + 1}`}
+                className="min-w-0 rounded-2xl border border-cafe-border bg-cafe-cream p-3"
               >
-                View post {index + 1} on Facebook{" "}
-                <span aria-hidden="true">↗</span>
-              </a>
-            </article>
-          ))}
+                <div
+                  className={video ? "fb-video" : "fb-post"}
+                  data-href={url}
+                  data-lazy="true"
+                  data-show-text="true"
+                  data-allowfullscreen={video ? "true" : undefined}
+                  data-autoplay={video ? "false" : undefined}
+                />
+                <a
+                  href={url}
+                  className="mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-cafe-accent underline underline-offset-4"
+                >
+                  {video ? "Watch video" : "View post"} {index + 1} on Facebook{" "}
+                  <span aria-hidden="true">↗</span>
+                </a>
+              </article>
+            );
+          })}
         </div>
         <div id="fb-root" />
         <Script

@@ -1,4 +1,4 @@
-/** Public post permalinks only; page links and shortened share links are not posts. */
+/** Public post and video permalinks only; page links and shortened share links are not posts. */
 export function isFacebookPostUrl(value: unknown): value is string {
   if (
     typeof value !== "string" ||
@@ -20,7 +20,15 @@ export function isFacebookPostUrl(value: unknown): value is string {
       url.hash
     )
       return false;
-    if (/^\/[^/]+\/posts\/[a-zA-Z0-9._-]+\/?$/.test(url.pathname)) return true;
+    if (/^\/[^/]+\/posts\/(?:[^/]+\/)?[a-zA-Z0-9._-]+\/?$/.test(url.pathname))
+      return true;
+    if (
+      /^\/reel\/\d+\/?$/.test(url.pathname) ||
+      /^\/[^/]+\/videos\/(?:[^/]+\/)?\d+\/?$/.test(url.pathname)
+    )
+      return true;
+    if (url.pathname === "/video.php")
+      return /^\d+$/.test(url.searchParams.get("v") ?? "");
     if (["/photo.php", "/photo", "/photo/"].includes(url.pathname))
       return /^\d+$/.test(url.searchParams.get("fbid") ?? "");
     return (

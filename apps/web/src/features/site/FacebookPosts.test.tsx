@@ -5,8 +5,17 @@ import FacebookPosts from "./FacebookPosts";
 const mocks = vi.hoisted(() => ({ settings: {} }));
 vi.mock("./SiteSettingsProvider", () => ({ useSiteSettings: () => mocks }));
 vi.mock("next/script", () => ({
-  default: ({ onError, onReady }: { onError: () => void; onReady: () => void }) => (
-    <><button onClick={onError}>Simulate SDK failure</button><button onClick={onReady}>Simulate SDK ready</button></>
+  default: ({
+    onError,
+    onReady,
+  }: {
+    onError: () => void;
+    onReady: () => void;
+  }) => (
+    <>
+      <button onClick={onError}>Simulate SDK failure</button>
+      <button onClick={onReady}>Simulate SDK ready</button>
+    </>
   ),
 }));
 const urls = [1, 2, 3].map(
@@ -17,6 +26,27 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllGlobals());
 describe("Home Facebook posts", () => {
+  it("uses the video plugin for a reel without autoplay and keeps its direct link", () => {
+    const url = "https://www.facebook.com/reel/2782273368802207/";
+    mocks.settings = { ...DEFAULT_SITE_SETTINGS, facebookPostUrl1: url };
+    render(<FacebookPosts />);
+    const article = screen.getByRole("article", { name: "Facebook post 1" });
+    expect(article.querySelector(".fb-video")).toHaveAttribute(
+      "data-href",
+      url,
+    );
+    expect(article.querySelector(".fb-video")).toHaveAttribute(
+      "data-autoplay",
+      "false",
+    );
+    expect(article.querySelector(".fb-video")).toHaveAttribute(
+      "data-allowfullscreen",
+      "true",
+    );
+    expect(
+      screen.getByRole("link", { name: /Watch video 1 on Facebook/ }),
+    ).toHaveAttribute("href", url);
+  });
   it("parses posts after SDK readiness and again when the configured posts change", () => {
     const parse = vi.fn();
     vi.stubGlobal("FB", { XFBML: { parse } });
