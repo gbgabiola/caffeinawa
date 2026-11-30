@@ -233,6 +233,9 @@ model SiteSettings {
   contactEmail    String
   contactPhone    String
   openingHours    String
+  instagramUrl    String   @default("")
+  tiktokUrl       String   @default("")
+  xUrl            String   @default("")
   facebookUrl     String
   revision        Int      @default(0)
   updatedAt       DateTime @default(now()) @updatedAt

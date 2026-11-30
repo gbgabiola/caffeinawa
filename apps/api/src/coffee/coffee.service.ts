@@ -92,6 +92,10 @@ export class CoffeeService {
   async create(dto: CreateCoffeeDto): Promise<Coffee> {
     if (dto.options != null && !isDrinkOptions(dto.options))
       throw new BadRequestException('Invalid drink options');
+    if (dto.category === 'non_coffee' && dto.options?.addOns.length)
+      throw new BadRequestException(
+        'Add-ons are not available for Non-coffee drinks',
+      );
     const coffee = await this.prisma.coffee.create({
       data: {
         name: dto.name,
@@ -113,6 +117,14 @@ export class CoffeeService {
     if (dto.options != null && !isDrinkOptions(dto.options))
       throw new BadRequestException('Invalid drink options');
     const existing = await this.findOne(id);
+    const options = dto.options === undefined ? existing.options : dto.options;
+    if (
+      (dto.category ?? existing.category) === 'non_coffee' &&
+      options?.addOns.length
+    )
+      throw new BadRequestException(
+        'Remove add-ons before saving a Non-coffee drink',
+      );
     const coffee = await this.prisma.coffee.update({
       where: { id },
       data: {

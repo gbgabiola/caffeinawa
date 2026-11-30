@@ -61,6 +61,37 @@ describe('Site settings', () => {
     );
     expect(store.findUniqueOrThrow).not.toHaveBeenCalled();
   });
+  it('preserves social links when an older client omits them', async () => {
+    const { store, service } = harness();
+    const {
+      instagramUrl: _i,
+      tiktokUrl: _t,
+      xUrl: _x,
+      ...legacy
+    } = DEFAULT_SITE_SETTINGS;
+    await service.update(legacy);
+    expect(store.updateMany.mock.calls[0][0].data).not.toHaveProperty(
+      'instagramUrl',
+    );
+    expect(store.updateMany.mock.calls[0][0].data).not.toHaveProperty(
+      'tiktokUrl',
+    );
+    expect(store.updateMany.mock.calls[0][0].data).not.toHaveProperty('xUrl');
+  });
+  it.each([
+    { facebookUrl: '', instagramUrl: '', tiktokUrl: '', xUrl: '' },
+    {
+      instagramUrl: 'https://www.instagram.com/caffeinawa',
+      tiktokUrl: 'https://www.tiktok.com/@caffeinawa',
+      xUrl: 'https://x.com/caffeinawa',
+    },
+  ])('accepts optional social profiles %j', async (patch) => {
+    expect(
+      await validate(
+        plainToInstance(UpdateSiteDto, { ...DEFAULT_SITE_SETTINGS, ...patch }),
+      ),
+    ).toHaveLength(0);
+  });
   it('accepts existing public defaults', async () => {
     expect(
       await validate(plainToInstance(UpdateSiteDto, DEFAULT_SITE_SETTINGS)),
@@ -70,6 +101,10 @@ describe('Site settings', () => {
     { heroImageUrl: 'javascript:alert(1)' },
     { heroImageUrl: 'https://user:password@example.com/image.jpg' },
     { facebookUrl: 'https://facebook.com.evil.example/page' },
+    { instagramUrl: 'https://instagram.com.evil.example/profile' },
+    { tiktokUrl: 'javascript:alert(1)' },
+    { xUrl: 'https://user:password@x.com/profile' },
+    { instagramUrl: null },
     { homeTitle: '   ' },
     { revision: -1 },
     { contactPhone: '123' },

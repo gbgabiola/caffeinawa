@@ -13,6 +13,9 @@ const CONTENT_FIELDS = [
   'contactPhone',
   'openingHours',
   'facebookUrl',
+  'instagramUrl',
+  'tiktokUrl',
+  'xUrl',
 ] as const;
 @Injectable()
 export class SiteService {
@@ -33,6 +36,9 @@ export class SiteService {
       contactPhone: row.contactPhone,
       openingHours: row.openingHours,
       facebookUrl: row.facebookUrl,
+      instagramUrl: row.instagramUrl,
+      tiktokUrl: row.tiktokUrl,
+      xUrl: row.xUrl,
       revision: row.revision,
       updatedAt: row.updatedAt.toISOString(),
     };
@@ -45,7 +51,10 @@ export class SiteService {
   }
   async update(dto: UpdateSiteDto): Promise<SiteSettings> {
     const content = Object.fromEntries(
-      CONTENT_FIELDS.map((k) => [k, dto[k]]),
+      CONTENT_FIELDS.filter((k) => dto[k] !== undefined).map((k) => [
+        k,
+        dto[k],
+      ]),
     ) as Record<(typeof CONTENT_FIELDS)[number], string>;
     return this.prisma.$transaction(async (tx) => {
       const {

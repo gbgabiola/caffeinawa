@@ -11,6 +11,20 @@ const coffee = {
   },
 };
 describe('Drink selections', () => {
+  it('rejects non-coffee add-ons even when legacy options still list them', () => {
+    expect(() =>
+      resolveDrink(
+        { ...coffee, category: 'non_coffee' },
+        { size: '12oz', temperature: 'cold', addOnIds: [id] },
+      ),
+    ).toThrow();
+    expect(
+      resolveDrink(
+        { ...coffee, category: 'non_coffee' },
+        { size: '12oz', temperature: 'cold', addOnIds: [] },
+      ).unitPrice.toFixed(2),
+    ).toBe('99.10');
+  });
   it('prices the chosen size and charges each add-on once per drink with decimal arithmetic', () => {
     const result = resolveDrink(coffee, {
       size: '22oz',

@@ -26,12 +26,20 @@ describe('Official menu reference', () => {
   });
   it('includes the approved availability, add-on prices and licensed Cloudinary photos', () => {
     for (const p of readCatalog()) {
-      expect(p.options.temperatures).toEqual(['hot', 'cold']);
-      expect(p.options.addOns.map((a) => [a.name, a.price])).toEqual([
-        ['Oat milk', 45],
-        ['Syrup', 25],
-        ['Espresso shot', 30],
-      ]);
+      expect(p.options.temperatures).toEqual(
+        ['Strawberry Delight', 'Mango Delight'].includes(p.name)
+          ? ['cold']
+          : ['hot', 'cold'],
+      );
+      expect(p.options.addOns.map((a) => [a.name, a.price])).toEqual(
+        p.category === 'non_coffee'
+          ? []
+          : [
+              ['Oat milk', 45],
+              ['Syrup', 25],
+              ['Espresso shot', 30],
+            ],
+      );
       expect(p.photo.source).toMatch(/^https:\/\/www\.pexels\.com\/photo\//);
       expect(p.photo.license).toBe('https://www.pexels.com/license/');
       expect(p.imageUrl).toContain(
