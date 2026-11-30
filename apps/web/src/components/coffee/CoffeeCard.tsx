@@ -73,6 +73,7 @@ function CoffeeCardContent({ coffee }: CoffeeCardProps) {
   const [temperature, setTemperature] = useState<DrinkSelection['temperature'] | ''>('');
   const [addOnIds, setAddOnIds] = useState<string[]>([]);
   const options = coffee.options;
+  const selectedTemperature = options?.temperatures.length === 1 ? options.temperatures[0] : temperature;
   const error = cartError?.message ?? null;
   async function handleIncrement() {
     if (!isAuthenticated || !customer || !accessToken) {
@@ -81,7 +82,7 @@ function CoffeeCardContent({ coffee }: CoffeeCardProps) {
     }
     if (
       !size ||
-      !temperature ||
+      !selectedTemperature ||
       !options ||
       loadingCart ||
       updating ||
@@ -90,7 +91,11 @@ function CoffeeCardContent({ coffee }: CoffeeCardProps) {
     )
       return;
     try {
-      await addCoffee(coffee.id, { size, temperature, addOnIds });
+      await addCoffee(coffee.id, {
+        size,
+        temperature: selectedTemperature,
+        addOnIds: coffee.category === 'non_coffee' ? [] : addOnIds,
+      });
     } catch {
       /* The shared cart mutation displays failures. */
     }
@@ -149,23 +154,27 @@ function CoffeeCardContent({ coffee }: CoffeeCardProps) {
                 <option value="22oz">22 oz — {currencyFormatter.format(options.price22oz)}</option>
               </select>
             </label>
-            <label className="block text-sm">
-              Temperature
-              <select
-                aria-label={`Temperature for ${coffee.name}`}
-                value={temperature}
-                onChange={e => setTemperature(e.target.value as DrinkSelection['temperature'] | '')}
-                className="mt-1 min-h-11 w-full rounded-lg border border-cafe-border bg-cafe-paper p-2"
-              >
-                <option value="">Choose a temperature</option>
-                {options.temperatures.map(t => (
-                  <option key={t} value={t}>
-                    {t === 'hot' ? 'Hot' : 'Cold'}
-                  </option>
-                ))}
-              </select>
-            </label>
-            {options.addOns.length > 0 && (
+            {options.temperatures.length === 1 ? (
+              <p className="text-sm">{selectedTemperature === 'hot' ? 'Hot' : 'Cold'} only</p>
+            ) : (
+              <label className="block text-sm">
+                Temperature
+                <select
+                  aria-label={`Temperature for ${coffee.name}`}
+                  value={temperature}
+                  onChange={e => setTemperature(e.target.value as DrinkSelection['temperature'] | '')}
+                  className="mt-1 min-h-11 w-full rounded-lg border border-cafe-border bg-cafe-paper p-2"
+                >
+                  <option value="">Choose a temperature</option>
+                  {options.temperatures.map(t => (
+                    <option key={t} value={t}>
+                      {t === 'hot' ? 'Hot' : 'Cold'}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+            {coffee.category !== 'non_coffee' && options.addOns.length > 0 && (
               <fieldset>
                 <legend className="text-sm">Optional add-ons (per drink)</legend>
                 {options.addOns.map(a => (
@@ -184,7 +193,9 @@ function CoffeeCardContent({ coffee }: CoffeeCardProps) {
             )}
             <button
               type="button"
-              disabled={updating || quantity >= MAX_CART_ITEM_QUANTITY || (isAuthenticated && (!size || !temperature))}
+              disabled={
+                updating || quantity >= MAX_CART_ITEM_QUANTITY || (isAuthenticated && (!size || !selectedTemperature))
+              }
               onClick={() => void handleIncrement()}
               className="flex min-h-11 w-full items-center justify-center rounded-xl bg-cafe-primary px-3 text-sm font-medium text-cafe-on-primary disabled:opacity-50"
             >

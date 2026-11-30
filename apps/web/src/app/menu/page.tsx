@@ -7,6 +7,7 @@ import { useQuery } from '@tanstack/react-query';
 import type { CoffeeCategory } from '@caffeinawa/types';
 
 import { CoffeeGrid } from '@/components/coffee/CoffeeGrid';
+import FloatingCart from '@/components/coffee/FloatingCart';
 import MenuCartSync from '@/components/coffee/MenuCartSync';
 import QueryProvider from '@/components/providers/QueryProvider';
 import StoreOrderingNotice from '@/features/store/StoreOrderingNotice';
@@ -53,7 +54,7 @@ function MenuContent() {
   }
 
   return (
-    <main className="flex-1 bg-cafe-cream text-cafe-espresso">
+    <main className="flex-1 bg-cafe-cream pb-20 text-cafe-espresso">
       <section className="relative isolate overflow-hidden border-b border-cafe-border">
         <div className="absolute inset-0 -z-10">
           <Image
@@ -82,7 +83,8 @@ function MenuContent() {
             </h1>
 
             <p className="mt-6 max-w-sm text-sm leading-7 text-cafe-brown sm:text-base">
-              Something bold, something smooth, or something chilled. Find your favorite and make it yours. Photos are illustrative.
+              Something bold, something smooth, or something chilled. Find your favorite and make it yours. Photos are
+              illustrative.
             </p>
 
             <a
@@ -236,6 +238,7 @@ export default function MenuPage() {
     <QueryProvider>
       <MenuCartSync />
       <MenuContent />
+      <FloatingCart />
     </QueryProvider>
   );
 }

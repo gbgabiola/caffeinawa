@@ -50,12 +50,12 @@ export default function AdminPage() {
             href="/admin/payments/reconciliation"
             className="block rounded-xl border border-cafe-border bg-cafe-paper p-6 transition hover:border-cafe-input-border hover:shadow-sm"
           >
-            <p className="text-sm font-medium text-cafe-muted">Payment Reconciliation</p>
+            <p className="text-sm font-medium text-cafe-muted">Payment checks</p>
 
             <p className="mt-2 text-2xl font-semibold text-cafe-espresso">Review</p>
 
             <p className="mt-2 text-sm text-cafe-muted">
-              Investigate rejected PayMongo payment events and review reconciliation issues.
+              Check payments that could not be matched to an order.
             </p>
           </Link>
         </div>

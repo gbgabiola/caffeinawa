@@ -10,7 +10,7 @@ const navigation = [
   { href: '/admin/payments', label: 'Payments' },
   {
     href: '/admin/payments/reconciliation',
-    label: 'Reconciliation',
+    label: 'Payment checks',
   },
   { href: '/admin/coffees', label: 'Coffee' },
   { href: '/admin/settings', label: 'Site details' },

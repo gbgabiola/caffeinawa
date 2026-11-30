@@ -4,13 +4,13 @@
 
 Coffee ordering with customer accounts, a cart, order history and admin tools.
 Supports cash payments, optional PayMongo checkout and Cloudinary coffee photos.
-Admins can edit homepage and contact details under Site details. Opening hours
+Admins can edit homepage, contact details and optional social profiles under Site details. Opening hours
 are display-only; ordering availability is managed separately.
 
 Drinks are grouped as Coffee, Matcha and Non-coffee. Admins configure both size
 prices, temperatures and optional add-ons per drink. The menu seed includes both sizes,
-hot/cold availability and all three add-ons. Add-ons are charged
-once per drink.
+per-drink temperature availability and add-ons. Non-coffee drinks have no add-ons;
+Strawberry Delight and Mango Delight are cold-only. Add-ons are charged once per drink.
 
 [Visit Caffeinawa](https://caffeinawa.pages.dev/)
 

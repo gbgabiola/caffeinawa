@@ -8,6 +8,12 @@ import {
   getAdminSiteSettings,
   updateSiteSettings,
 } from "@/features/site/site.api";
+const socialFields: readonly string[] = [
+  "facebookUrl",
+  "instagramUrl",
+  "tiktokUrl",
+  "xUrl",
+];
 const fields = [
   ["homeTitle", "Homepage heading", 120],
   ["homeDescription", "Homepage introduction", 600],
@@ -18,6 +24,9 @@ const fields = [
   ["contactPhone", "Phone number", 16],
   ["openingHours", "Opening hours", 300],
   ["facebookUrl", "Facebook page URL", 500],
+  ["instagramUrl", "Instagram profile URL", 500],
+  ["tiktokUrl", "TikTok profile URL", 500],
+  ["xUrl", "X (Twitter) profile URL", 500],
 ] as const;
 export default function SiteSettingsPage() {
   const { accessToken } = useAuth();
@@ -132,13 +141,13 @@ export default function SiteSettingsPage() {
                   <input
                     id={name}
                     maxLength={max}
-                    required
+                    required={!socialFields.includes(name)}
                     type={
                       name === "contactEmail"
                         ? "email"
                         : name === "contactPhone"
                           ? "tel"
-                          : name === "facebookUrl"
+                          : socialFields.includes(name)
                             ? "url"
                             : "text"
                     }
@@ -149,6 +158,12 @@ export default function SiteSettingsPage() {
                     }}
                     className="mt-2 w-full rounded-lg border border-cafe-input-border bg-cafe-paper p-3 text-cafe-espresso"
                   />
+                )}
+                {socialFields.includes(name) && (
+                  <p className="mt-1 text-sm text-cafe-muted">
+                    Optional. Leave blank to hide the icon. Use the full HTTPS
+                    profile URL.
+                  </p>
                 )}
                 {name === "heroImageUrl" && (
                   <p className="mt-1 text-sm text-cafe-muted">

@@ -35,7 +35,7 @@
     "photo": {
       "source": "https://www.pexels.com/photo/iced-americano-with-layered-espresso-in-glass-34932738/",
       "download": "https://images.pexels.com/photos/34932738/pexels-photo-34932738.jpeg?auto=compress&cs=tinysrgb&w=1200",
-      "photographer": "Nguyễn Tiến Thịnh",
+      "photographer": "Nguy\u1ec5n Ti\u1ebfn Th\u1ecbnh",
       "license": "https://www.pexels.com/license/",
       "illustrative": true
     },
@@ -422,7 +422,7 @@
     "photo": {
       "source": "https://www.pexels.com/photo/refreshing-iced-matcha-latte-and-espresso-duo-32499821/",
       "download": "https://images.pexels.com/photos/32499821/pexels-photo-32499821.jpeg?auto=compress&cs=tinysrgb&w=1200",
-      "photographer": "Sóc Năng Động",
+      "photographer": "S\u00f3c N\u0103ng \u0110\u1ed9ng",
       "license": "https://www.pexels.com/license/",
       "illustrative": true
     },
@@ -441,26 +441,9 @@
       "price12oz": 99,
       "price22oz": 129,
       "temperatures": [
-        "hot",
         "cold"
       ],
-      "addOns": [
-        {
-          "id": "caff1000-0000-4000-8000-000000000001",
-          "name": "Oat milk",
-          "price": 45
-        },
-        {
-          "id": "caff1000-0000-4000-8000-000000000002",
-          "name": "Syrup",
-          "price": 25
-        },
-        {
-          "id": "caff1000-0000-4000-8000-000000000003",
-          "name": "Espresso shot",
-          "price": 30
-        }
-      ]
+      "addOns": []
     },
     "photo": {
       "source": "https://www.pexels.com/photo/strawberry-milkshake-in-glass-mug-with-metal-straw-8387180/",
@@ -484,26 +467,9 @@
       "price12oz": 99,
       "price22oz": 129,
       "temperatures": [
-        "hot",
         "cold"
       ],
-      "addOns": [
-        {
-          "id": "caff1000-0000-4000-8000-000000000001",
-          "name": "Oat milk",
-          "price": 45
-        },
-        {
-          "id": "caff1000-0000-4000-8000-000000000002",
-          "name": "Syrup",
-          "price": 25
-        },
-        {
-          "id": "caff1000-0000-4000-8000-000000000003",
-          "name": "Espresso shot",
-          "price": 30
-        }
-      ]
+      "addOns": []
     },
     "photo": {
       "source": "https://www.pexels.com/photo/refreshing-mango-smoothie-in-sunlit-cafe-setting-40867462/",
@@ -530,28 +496,12 @@
         "hot",
         "cold"
       ],
-      "addOns": [
-        {
-          "id": "caff1000-0000-4000-8000-000000000001",
-          "name": "Oat milk",
-          "price": 45
-        },
-        {
-          "id": "caff1000-0000-4000-8000-000000000002",
-          "name": "Syrup",
-          "price": 25
-        },
-        {
-          "id": "caff1000-0000-4000-8000-000000000003",
-          "name": "Espresso shot",
-          "price": 30
-        }
-      ]
+      "addOns": []
     },
     "photo": {
       "source": "https://www.pexels.com/photo/a-glass-of-milk-shake-with-a-dash-of-chocolate-8161428/",
       "download": "https://images.pexels.com/photos/8161428/pexels-photo-8161428.jpeg?auto=compress&cs=tinysrgb&w=1200",
-      "photographer": "Tere Dámazo",
+      "photographer": "Tere D\u00e1mazo",
       "license": "https://www.pexels.com/license/",
       "illustrative": true
     },

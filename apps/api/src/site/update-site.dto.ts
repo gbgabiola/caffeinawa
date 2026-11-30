@@ -53,6 +53,27 @@ export class UpdateSiteDto {
   @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
   @IsString()
   @MaxLength(500)
-  @Matches(/^https:\/\/(www\.)?facebook\.com\/[^\s]*$/)
+  @Matches(/^(?:https:\/\/(www\.)?facebook\.com\/[^\s]+)?$/)
   facebookUrl!: string;
+
+  @ValidateIf((_o, value) => value !== undefined)
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @IsString()
+  @MaxLength(500)
+  @Matches(/^(?:https:\/\/(www\.)?instagram\.com\/[^\s]+)?$/)
+  instagramUrl?: string;
+
+  @ValidateIf((_o, value) => value !== undefined)
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @IsString()
+  @MaxLength(500)
+  @Matches(/^(?:https:\/\/(www\.)?tiktok\.com\/[^\s]+)?$/)
+  tiktokUrl?: string;
+
+  @ValidateIf((_o, value) => value !== undefined)
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @IsString()
+  @MaxLength(500)
+  @Matches(/^(?:https:\/\/(www\.)?(?:x\.com|twitter\.com)\/[^\s]+)?$/)
+  xUrl?: string;
 }

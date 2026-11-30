@@ -73,7 +73,7 @@ function makeResponse(
 }
 
 function getOpenCountCard() {
-  const card = screen.getByText('Open reconciliation issues').parentElement;
+  const card = screen.getByText('Checks needing review').parentElement;
 
   if (!card) {
     throw new Error('Open reconciliation count card was not found.');
@@ -143,9 +143,9 @@ describe('AdminPaymentReconciliationPage', () => {
   it('loads open issues and displays the global open count', async () => {
     renderPage();
 
-    expect(screen.getByText('Loading reconciliation issues...')).toBeInTheDocument();
+    expect(screen.getByText('Loading payment checks...')).toBeInTheDocument();
 
-    expect(await screen.findByText('Invalid order status')).toBeInTheDocument();
+    expect(await screen.findByText('Order cannot accept this payment')).toBeInTheDocument();
 
     expect(screen.getByText('cs_test_123')).toBeInTheDocument();
 
@@ -309,7 +309,7 @@ describe('AdminPaymentReconciliationPage', () => {
 
     await user.click(
       screen.getByRole('button', {
-        name: 'Mark Reviewed',
+        name: 'Record review',
       }),
     );
 
@@ -318,11 +318,12 @@ describe('AdminPaymentReconciliationPage', () => {
     });
 
     await waitFor(() => {
-      expect(screen.getByText('No reconciliation issues found.')).toBeInTheDocument();
+      expect(screen.getByText('No payment checks found.')).toBeInTheDocument();
     });
 
     expect(window.confirm).toHaveBeenCalledExactlyOnceWith(
-      'Mark this reconciliation issue as reviewed? ' + 'This does not refund, settle, or update the payment.',
+      'Have you checked this payment against PayMongo and the order? ' +
+        'This does not refund, settle, or update the payment.',
     );
 
     await waitFor(() => {
@@ -339,7 +340,7 @@ describe('AdminPaymentReconciliationPage', () => {
 
     await user.click(
       screen.getByRole('button', {
-        name: 'Mark Reviewed',
+        name: 'Record review',
       }),
     );
 
@@ -363,7 +364,7 @@ describe('AdminPaymentReconciliationPage', () => {
 
     await user.click(
       screen.getByRole('button', {
-        name: 'Mark Reviewed',
+        name: 'Record review',
       }),
     );
 
@@ -375,6 +376,6 @@ describe('AdminPaymentReconciliationPage', () => {
 
     renderPage();
 
-    expect(await screen.findByText('No reconciliation issues found.')).toBeInTheDocument();
+    expect(await screen.findByText('No payment checks found.')).toBeInTheDocument();
   });
 });

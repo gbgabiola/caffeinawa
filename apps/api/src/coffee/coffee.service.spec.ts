@@ -51,3 +51,54 @@ describe('Coffee image metadata during detail updates', () => {
     });
   });
 });
+
+describe('Non-coffee add-on configuration', () => {
+  const options = {
+    price12oz: 99,
+    price22oz: 129,
+    temperatures: ['cold'],
+    addOns: [
+      { id: '00000000-0000-4000-8000-000000000001', name: 'Syrup', price: 25 },
+    ],
+  } as const;
+  it('rejects direct creation with add-ons for Non-coffee', async () => {
+    const create = vi.fn();
+    const service = new CoffeeService({
+      coffee: { create },
+    } as unknown as PrismaService);
+    await expect(
+      service.create({
+        name: 'Fruit',
+        description: 'Fruit',
+        price: 99,
+        category: 'non_coffee',
+        options: structuredClone(options),
+      } as never),
+    ).rejects.toThrow('Add-ons are not available');
+    expect(create).not.toHaveBeenCalled();
+  });
+  it('requires removing existing add-ons when changing to Non-coffee', async () => {
+    const update = vi.fn();
+    const service = new CoffeeService({
+      coffee: {
+        findUnique: vi
+          .fn()
+          .mockResolvedValue({
+            id: 'coffee',
+            name: 'Latte',
+            description: '',
+            category: 'coffee',
+            price: new Prisma.Decimal(99),
+            imageUrl: null,
+            available: true,
+            options,
+          }),
+        update,
+      },
+    } as unknown as PrismaService);
+    await expect(
+      service.update('coffee', { category: 'non_coffee' }),
+    ).rejects.toThrow('Remove add-ons');
+    expect(update).not.toHaveBeenCalled();
+  });
+});

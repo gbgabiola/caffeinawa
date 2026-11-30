@@ -3,12 +3,13 @@ import { Prisma } from '@prisma/client';
 import { isDrinkOptions, isDrinkSelection } from '@caffeinawa/types';
 import type { OrderedDrink } from '@caffeinawa/types';
 export function resolveDrink(
-  coffee: { name: string; options?: unknown },
+  coffee: { name: string; category?: string; options?: unknown },
   selection: unknown,
 ) {
   if (
     !isDrinkOptions(coffee.options) ||
     !isDrinkSelection(selection) ||
+    (coffee.category === 'non_coffee' && selection.addOnIds.length > 0) ||
     !coffee.options.temperatures.includes(selection.temperature)
   )
     throw new ConflictException({

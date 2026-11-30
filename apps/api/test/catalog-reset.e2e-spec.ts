@@ -24,7 +24,7 @@ describe('Coordinated catalog reset', () => {
         [admin, `${admin}@example.test`, customer, `${customer}@example.test`],
       );
       await client.query(
-        `UPDATE "SiteSettings" SET location='Preserved location',revision=7 WHERE id='main'`,
+        `UPDATE "SiteSettings" SET location='Preserved location',revision=7,"instagramUrl"='https://instagram.com/caffeinawa' WHERE id='main'`,
       );
       await client.query(
         buildResetSql(
@@ -57,16 +57,22 @@ describe('Coordinated catalog reset', () => {
         ).rows[0],
       ).toEqual({ location: 'Preserved location', revision: 7 });
       const rows = (
-        await client.query('SELECT category,options,"imageUrl" FROM "Coffee"')
+        await client.query(
+          'SELECT name,category,options,"imageUrl" FROM "Coffee"',
+        )
       ).rows;
       expect(rows).toHaveLength(13);
       expect(rows.filter((r) => r.category === 'coffee')).toHaveLength(7);
       expect(rows.filter((r) => r.category === 'matcha')).toHaveLength(3);
       for (const row of rows) {
-        expect(row.options.temperatures).toEqual(['hot', 'cold']);
+        expect(row.options.temperatures).toEqual(
+          ['Strawberry Delight', 'Mango Delight'].includes(row.name)
+            ? ['cold']
+            : ['hot', 'cold'],
+        );
         expect(
           row.options.addOns.map((a: { price: number }) => a.price),
-        ).toEqual([45, 25, 30]);
+        ).toEqual(row.category === 'non_coffee' ? [] : [45, 25, 30]);
         expect(row.imageUrl).toContain('res.cloudinary.com/gbgabiola/');
       }
       expect(
@@ -79,7 +85,7 @@ describe('Coordinated catalog reset', () => {
             'SELECT count(*)::int AS count FROM "_prisma_migrations"',
           )
         ).rows[0].count,
-      ).toBe(1);
+      ).toBe(3);
     } finally {
       await client.query('ROLLBACK');
     }

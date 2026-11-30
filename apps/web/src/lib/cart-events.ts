@@ -1,7 +1,11 @@
+import type { Cart } from '@caffeinawa/types';
 export const CART_CHANGED_KEY = 'caffeinawa_cart_changed';
 
-export function notifyCartChanged(customerId: string): void {
+export const CART_CHANGED_EVENT = 'caffeinawa:cart-changed';
+
+export function notifyCartChanged(customerId: string, cart?: Cart): void {
   try {
+    window.dispatchEvent(new CustomEvent(CART_CHANGED_EVENT, { detail: { customerId, cart } }));
     window.localStorage.setItem(
       CART_CHANGED_KEY,
       JSON.stringify({

@@ -180,3 +180,45 @@ describe('Admin coffee photo attachment', () => {
     expect(mocks.create).not.toHaveBeenCalled();
   });
 });
+
+describe('Admin drink categories', () => {
+  it('shows readable category labels while submitting internal values', async () => {
+    show();
+    const user = await fill();
+    const category = screen.getByLabelText('Category', { selector: '#coffee-category' });
+    expect(category).toHaveDisplayValue('Coffee');
+    await user.selectOptions(category, 'non_coffee');
+    expect(category).toHaveDisplayValue('Non-coffee');
+    await user.click(screen.getByRole('button', { name: 'Create Drink' }));
+    await waitFor(() =>
+      expect(mocks.create).toHaveBeenCalledWith('admin-token', expect.objectContaining({ category: 'non_coffee' })),
+    );
+  });
+  it('removes add-ons when changing a configured drink to Non-coffee', async () => {
+    const options = {
+      price12oz: 99,
+      price22oz: 129,
+      temperatures: ['hot', 'cold'],
+      addOns: [{ id: '00000000-0000-4000-8000-000000000001', name: 'Syrup', price: 25 }],
+    };
+    mocks.get.mockResolvedValue({
+      data: [{ ...coffee, options }],
+      meta: { page: 1, pageSize: 10, total: 1, totalPages: 1 },
+    });
+    show();
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: 'Edit' }));
+    expect(screen.getByLabelText('Add-on 1 name')).toHaveValue('Syrup');
+    await user.selectOptions(screen.getByLabelText('Category', { selector: '#coffee-category' }), 'non_coffee');
+    expect(screen.queryByLabelText('Add-on 1 name')).not.toBeInTheDocument();
+    expect(screen.getByText('Add-ons are not available for Non-coffee drinks.')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Save Changes' }));
+    await waitFor(() =>
+      expect(mocks.update).toHaveBeenCalledWith(
+        'admin-token',
+        coffee.id,
+        expect.objectContaining({ category: 'non_coffee', options: { ...options, addOns: [] } }),
+      ),
+    );
+  });
+});

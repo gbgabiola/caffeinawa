@@ -80,6 +80,48 @@ describe('Site settings permissions and concurrency', () => {
       .send({ ...DEFAULT_SITE_SETTINGS, acceptingOrders: true })
       .expect(400);
   });
+  it('saves, hides and preserves optional social links for older clients', async () => {
+    const server = app.getHttpServer();
+    const { body: current } = await request(server)
+      .get('/api/admin/site/settings')
+      .auth(admin, { type: 'bearer' })
+      .expect(200);
+    const { updatedAt: _updated, ...input } = current;
+    const { body: saved } = await request(server)
+      .patch('/api/admin/site/settings')
+      .auth(admin, { type: 'bearer' })
+      .send({
+        ...input,
+        instagramUrl: 'https://instagram.com/caffeinawa',
+        tiktokUrl: '',
+        xUrl: 'https://x.com/caffeinawa',
+      })
+      .expect(200);
+    const {
+      updatedAt: _time,
+      instagramUrl: _ig,
+      tiktokUrl: _tt,
+      xUrl: _x,
+      ...legacy
+    } = saved;
+    const { body: preserved } = await request(server)
+      .patch('/api/admin/site/settings')
+      .auth(admin, { type: 'bearer' })
+      .send(legacy)
+      .expect(200);
+    expect(preserved.instagramUrl).toBe(saved.instagramUrl);
+    expect(preserved.xUrl).toBe(saved.xUrl);
+    expect(preserved.tiktokUrl).toBe('');
+    await request(server)
+      .patch('/api/admin/site/settings')
+      .auth(admin, { type: 'bearer' })
+      .send({
+        ...legacy,
+        revision: preserved.revision,
+        xUrl: 'https://evil.example/profile',
+      })
+      .expect(400);
+  });
   it('allows exactly one concurrent save and preserves the winning content', async () => {
     const { body: current } = await request(app.getHttpServer())
       .get('/api/admin/site/settings')

@@ -106,8 +106,8 @@ async function request<T>(accessToken: string, path: string, options: RequestIni
   return JSON.parse(body) as T;
 }
 
-export function getCart(accessToken: string, customerId: string): Promise<Cart> {
-  return request<Cart>(accessToken, `/customers/${encodeURIComponent(customerId)}/cart`);
+export function getCart(accessToken: string, customerId: string, signal?: AbortSignal): Promise<Cart> {
+  return request<Cart>(accessToken, `/customers/${encodeURIComponent(customerId)}/cart`, { signal });
 }
 
 export function addCartItem(

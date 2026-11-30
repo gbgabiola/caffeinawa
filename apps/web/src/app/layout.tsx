@@ -5,6 +5,7 @@ import { ThemeProvider } from '@/components/theme/ThemeProvider';
 import { SiteSettingsProvider } from '@/features/site/SiteSettingsProvider';
 import { AuthProvider } from '@/components/auth/AuthProvider';
 import SessionNotice from '@/components/auth/SessionNotice';
+import { CartSummaryProvider } from '@/components/coffee/CartSummaryProvider';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 
@@ -38,26 +39,28 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
       <body className="flex min-h-full flex-col">
         <ThemeProvider>
           <AuthProvider>
-            <SiteSettingsProvider>
-            <a
-              href="#page-content"
-              className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-cafe-primary focus:px-5 focus:py-3 focus:text-sm focus:font-semibold focus:text-cafe-on-primary"
-            >
-              Skip to content
-            </a>
+            <CartSummaryProvider>
+              <SiteSettingsProvider>
+                <a
+                  href="#page-content"
+                  className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-cafe-primary focus:px-5 focus:py-3 focus:text-sm focus:font-semibold focus:text-cafe-on-primary"
+                >
+                  Skip to content
+                </a>
 
-            <Header />
-            <SessionNotice />
+                <Header />
+                <SessionNotice />
 
-            <div
-              id="page-content"
-              tabIndex={-1}
-              className="flex min-w-0 flex-1 flex-col focus-visible:outline-2 focus-visible:outline-cafe-accent focus-visible:outline-offset-[-2px]"
-            >
-              {children}
-            </div>
-            <Footer />
-            </SiteSettingsProvider>
+                <div
+                  id="page-content"
+                  tabIndex={-1}
+                  className="flex min-w-0 flex-1 flex-col focus-visible:outline-2 focus-visible:outline-cafe-accent focus-visible:outline-offset-[-2px]"
+                >
+                  {children}
+                </div>
+                <Footer />
+              </SiteSettingsProvider>
+            </CartSummaryProvider>
           </AuthProvider>
         </ThemeProvider>
       </body>

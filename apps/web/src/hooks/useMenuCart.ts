@@ -51,7 +51,7 @@ export function useMenuCart() {
 
     onSuccess: cart => {
       queryClient.setQueryData<Cart>(queryKey, cart);
-      notifyCartChanged(cart.customerId);
+      notifyCartChanged(cart.customerId, cart);
     },
   });
 

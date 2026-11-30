@@ -72,7 +72,7 @@ function CustomerCart({ customerId, accessToken }: CustomerCartProps) {
           : await updateCartItem(accessToken, customerId, itemId, quantity);
 
       setCart(result);
-      notifyCartChanged(customerId);
+      notifyCartChanged(customerId, result);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to update the cart item.');
     } finally {
@@ -87,8 +87,9 @@ function CustomerCart({ customerId, accessToken }: CustomerCartProps) {
     setError(null);
 
     try {
-      setCart(await clearCart(accessToken, customerId));
-      notifyCartChanged(customerId);
+      const result = await clearCart(accessToken, customerId);
+      setCart(result);
+      notifyCartChanged(customerId, result);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to clear your cart.');
     } finally {
