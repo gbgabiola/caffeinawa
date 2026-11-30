@@ -5,11 +5,13 @@ export default function DrinkOptionsEditor({
   onChange,
   disabled = false,
   legacyPrice,
+  allowAddOns = true,
 }: {
   value: DrinkOptions | null;
   onChange: (v: DrinkOptions) => void;
   disabled?: boolean;
   legacyPrice: number;
+  allowAddOns?: boolean;
 }) {
   if (!value)
     return (
@@ -76,71 +78,75 @@ export default function DrinkOptionsEditor({
           ))}
         </div>
       </fieldset>
-      <fieldset className="space-y-3">
-        <legend>Add-ons for this drink</legend>
-        <p className="text-sm text-cafe-muted">Optional. Each selected add-on is charged once per drink.</p>
-        {value.addOns.map((addon, index) => (
-          <div key={addon.id} className="flex flex-wrap items-end gap-2">
-            <label className="min-w-32 flex-1">
-              Add-on {index + 1} name
-              <input
-                maxLength={60}
-                value={addon.name}
-                onChange={e =>
+      {allowAddOns ? (
+        <fieldset className="space-y-3">
+          <legend>Add-ons for this drink</legend>
+          <p className="text-sm text-cafe-muted">Optional. Each selected add-on is charged once per drink.</p>
+          {value.addOns.map((addon, index) => (
+            <div key={addon.id} className="flex flex-wrap items-end gap-2">
+              <label className="min-w-32 flex-1">
+                Add-on {index + 1} name
+                <input
+                  maxLength={60}
+                  value={addon.name}
+                  onChange={e =>
+                    onChange({
+                      ...value,
+                      addOns: value.addOns.map(a => (a.id === addon.id ? { ...a, name: e.target.value } : a)),
+                    })
+                  }
+                  className={control}
+                />
+              </label>
+              <label className="w-28">
+                Price
+                <input
+                  type="number"
+                  min="0.01"
+                  max="99999.99"
+                  step="0.01"
+                  value={addon.price || ''}
+                  onChange={e =>
+                    onChange({
+                      ...value,
+                      addOns: value.addOns.map(a => (a.id === addon.id ? { ...a, price: Number(e.target.value) } : a)),
+                    })
+                  }
+                  className={control}
+                />
+              </label>
+              <button
+                type="button"
+                aria-label={`Remove add-on ${index + 1}`}
+                onClick={() =>
                   onChange({
                     ...value,
-                    addOns: value.addOns.map(a => (a.id === addon.id ? { ...a, name: e.target.value } : a)),
+                    addOns: value.addOns.filter(a => a.id !== addon.id),
                   })
                 }
-                className={control}
-              />
-            </label>
-            <label className="w-28">
-              Price
-              <input
-                type="number"
-                min="0.01"
-                max="99999.99"
-                step="0.01"
-                value={addon.price || ''}
-                onChange={e =>
-                  onChange({
-                    ...value,
-                    addOns: value.addOns.map(a => (a.id === addon.id ? { ...a, price: Number(e.target.value) } : a)),
-                  })
-                }
-                className={control}
-              />
-            </label>
-            <button
-              type="button"
-              aria-label={`Remove add-on ${index + 1}`}
-              onClick={() =>
-                onChange({
-                  ...value,
-                  addOns: value.addOns.filter(a => a.id !== addon.id),
-                })
-              }
-              className="min-h-11 px-2 underline"
-            >
-              Remove
-            </button>
-          </div>
-        ))}
-        <button
-          type="button"
-          disabled={value.addOns.length >= 16}
-          onClick={() =>
-            onChange({
-              ...value,
-              addOns: [...value.addOns, { id: crypto.randomUUID(), name: '', price: 0 }],
-            })
-          }
-          className="min-h-11 underline"
-        >
-          Add an add-on
-        </button>
-      </fieldset>
+                className="min-h-11 px-2 underline"
+              >
+                Remove
+              </button>
+            </div>
+          ))}
+          <button
+            type="button"
+            disabled={value.addOns.length >= 16}
+            onClick={() =>
+              onChange({
+                ...value,
+                addOns: [...value.addOns, { id: crypto.randomUUID(), name: '', price: 0 }],
+              })
+            }
+            className="min-h-11 underline"
+          >
+            Add an add-on
+          </button>
+        </fieldset>
+      ) : (
+        <p className="text-sm text-cafe-muted">Add-ons are not available for Non-coffee drinks.</p>
+      )}
     </fieldset>
   );
 }

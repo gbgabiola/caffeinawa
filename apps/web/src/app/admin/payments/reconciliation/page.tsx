@@ -24,18 +24,19 @@ import {
 } from '@/features/payment-reconciliation/payment-reconciliation.api';
 
 const REASON_LABELS: Record<PaymentIssueReason, string> = {
-  PAYMENT_NOT_FOUND: 'Payment not found',
-  INVALID_PROVIDER: 'Invalid payment provider',
-  ORDER_REFERENCE_MISMATCH: 'Order reference mismatch',
-  PAYMENT_DETAILS_MISMATCH: 'Payment amount or currency mismatch',
-  INVALID_PAYMENT_STATUS: 'Invalid payment status',
-  INVALID_ORDER_STATUS: 'Invalid order status',
+  PAYMENT_NOT_FOUND: 'No matching payment record',
+  INVALID_PROVIDER: 'Payment method does not match',
+  ORDER_REFERENCE_MISMATCH: 'Order reference does not match',
+  PAYMENT_DETAILS_MISMATCH: 'Amount or currency does not match',
+  INVALID_PAYMENT_STATUS: 'Payment is no longer awaiting settlement',
+  INVALID_ORDER_STATUS: 'Order cannot accept this payment',
   ORDER_NOT_FOUND: 'Order not found',
 };
 
 const dateFormatter = new Intl.DateTimeFormat('en-PH', {
   dateStyle: 'medium',
   timeStyle: 'short',
+  timeZone: 'Asia/Manila',
 });
 
 function formatDate(value: string | null): string {
@@ -133,7 +134,8 @@ export default function AdminPaymentReconciliationPage() {
     if (issue.status === 'REVIEWED') return;
 
     const confirmed = window.confirm(
-      'Mark this reconciliation issue as reviewed? ' + 'This does not refund, settle, or update the payment.',
+      'Have you checked this payment against PayMongo and the order? ' +
+        'This does not refund, settle, or update the payment.',
     );
 
     if (!confirmed) return;
@@ -163,10 +165,11 @@ export default function AdminPaymentReconciliationPage() {
           <div>
             <p className="text-sm font-medium text-cafe-muted">Caffeinawa Admin</p>
 
-            <h1 className="mt-2 text-3xl font-semibold tracking-tight text-cafe-espresso">Payment Reconciliation</h1>
+            <h1 className="mt-2 text-3xl font-semibold tracking-tight text-cafe-espresso">Payment checks</h1>
 
             <p className="mt-3 max-w-2xl text-cafe-muted">
-              Investigate rejected PayMongo settlement events and track which issues have been reviewed.
+              Payment notifications that need a manual check appear here. Compare the payment in PayMongo with the order
+              before recording your review.
             </p>
           </div>
 
@@ -178,18 +181,30 @@ export default function AdminPaymentReconciliationPage() {
           </Link>
         </div>
 
+        <ol className="mt-6 list-decimal space-y-2 pl-5 text-sm text-cafe-muted">
+          <li>Open the details below and find the checkout session in PayMongo.</li>
+          <li>
+            Check the amount, currency and payment status against the order. A cancelled order may need a refund handled
+            separately in PayMongo.
+          </li>
+          <li>Resolve any discrepancy before recording your review. If unsure, leave it marked as needing review.</li>
+        </ol>
+
         <div className="mt-8 rounded-xl border border-cafe-border bg-cafe-paper p-6 shadow-sm">
-          <p className="text-sm font-medium text-cafe-muted">Open reconciliation issues</p>
+          <p className="text-sm font-medium text-cafe-muted">Checks needing review</p>
 
           <p aria-live="polite" className="mt-2 text-3xl font-semibold text-cafe-espresso">
             {openCountQuery.isPending ? '—' : openCountQuery.isError ? 'Unavailable' : openCountQuery.data}
           </p>
 
-          <p className="mt-2 text-sm text-cafe-muted">All open issues, regardless of the filters below.</p>
+          <p className="mt-2 text-sm text-cafe-muted">All checks needing review, regardless of the filters below.</p>
         </div>
 
         {actionError && (
-          <div role="alert" className="mt-6 rounded-lg border border-status-error-border bg-status-error-soft px-4 py-3 text-sm text-status-error">
+          <div
+            role="alert"
+            className="mt-6 rounded-lg border border-status-error-border bg-status-error-soft px-4 py-3 text-sm text-status-error"
+          >
             {actionError}
           </div>
         )}
@@ -212,7 +227,7 @@ export default function AdminPaymentReconciliationPage() {
                 className="mt-1 rounded-lg border border-cafe-input-border bg-cafe-paper px-3 py-2 text-sm text-cafe-espresso shadow-sm"
               >
                 <option value="">All statuses</option>
-                <option value="OPEN">Open</option>
+                <option value="OPEN">Needs review</option>
                 <option value="REVIEWED">Reviewed</option>
               </select>
             </label>
@@ -249,8 +264,8 @@ export default function AdminPaymentReconciliationPage() {
             status={fetchStatus}
             error={error}
             isEmpty={issues.length === 0}
-            loadingMessage="Loading reconciliation issues..."
-            emptyMessage="No reconciliation issues found."
+            loadingMessage="Loading payment checks..."
+            emptyMessage="No payment checks found."
           >
             <>
               <AdminTable>
@@ -276,7 +291,9 @@ export default function AdminPaymentReconciliationPage() {
                       <tr key={issue.id} className="align-top">
                         <td className="px-6 py-4 text-sm text-cafe-muted">{formatDate(issue.recordedAt)}</td>
 
-                        <td className="px-6 py-4 text-sm font-medium text-cafe-espresso">{REASON_LABELS[issue.reason]}</td>
+                        <td className="px-6 py-4 text-sm font-medium text-cafe-espresso">
+                          {REASON_LABELS[issue.reason]}
+                        </td>
 
                         <td className="px-6 py-4">
                           <span className="break-all font-mono text-xs text-cafe-muted">{issue.checkoutSessionId}</span>
@@ -285,10 +302,12 @@ export default function AdminPaymentReconciliationPage() {
                         <td className="px-6 py-4">
                           <span
                             className={`rounded-full px-2 py-1 text-xs font-semibold ${
-                              issue.status === 'OPEN' ? 'bg-status-warning-soft text-status-warning' : 'bg-status-success-soft text-status-success'
+                              issue.status === 'OPEN'
+                                ? 'bg-status-warning-soft text-status-warning'
+                                : 'bg-status-success-soft text-status-success'
                             }`}
                           >
-                            {issue.status === 'OPEN' ? 'Open' : 'Reviewed'}
+                            {issue.status === 'OPEN' ? 'Needs review' : 'Reviewed'}
                           </span>
                         </td>
 
@@ -310,7 +329,7 @@ export default function AdminPaymentReconciliationPage() {
                                 onClick={() => void handleMarkReviewed(issue)}
                                 className="rounded-md bg-cafe-primary px-3 py-1.5 text-xs font-medium text-cafe-on-primary hover:bg-cafe-primary-hover disabled:opacity-50"
                               >
-                                {reviewingIssueId === issue.id ? 'Updating...' : 'Mark Reviewed'}
+                                {reviewingIssueId === issue.id ? 'Updating...' : 'Record review'}
                               </button>
                             )}
 

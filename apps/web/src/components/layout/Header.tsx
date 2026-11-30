@@ -1,5 +1,6 @@
 'use client';
 
+import { useCartCount } from '@/components/coffee/CartSummaryProvider';
 import { useRef } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -10,6 +11,7 @@ import { useAuth } from '@/components/auth/AuthProvider';
 
 export function Header() {
   const router = useRouter();
+  const cartCount = useCartCount();
   const pathname = usePathname();
   const mobileMenuRef = useRef<HTMLDetailsElement>(null);
 
@@ -54,11 +56,7 @@ export function Header() {
   return (
     <header className="relative z-30 border-b border-cafe-border bg-cafe-cream text-cafe-espresso">
       <div className="mx-auto flex min-h-20 max-w-7xl items-center justify-between gap-4 px-4 sm:px-8">
-        <Link
-          href="/"
-          onClick={closeMobileMenu}
-          className="inline-flex min-h-11 shrink-0 items-center rounded-sm"
-        >
+        <Link href="/" onClick={closeMobileMenu} className="inline-flex min-h-11 shrink-0 items-center rounded-sm">
           <Image
             src="/images/caffeinawa-logo.webp"
             alt="Caffeinawa"
@@ -107,6 +105,7 @@ export function Header() {
           {hasSession && (
             <Link
               href="/cart"
+              aria-label={cartCount === null ? 'Cart' : `Cart, ${cartCount} ${cartCount === 1 ? 'drink' : 'drinks'}`}
               onClick={closeMobileMenu}
               className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-cafe-primary px-4 text-sm font-medium text-cafe-on-primary transition-colors hover:bg-cafe-primary-hover"
             >
@@ -123,6 +122,14 @@ export function Header() {
                 <circle cx="18" cy="20" r="1" />
               </svg>
               Cart
+              {cartCount !== null && (
+                <span
+                  aria-hidden="true"
+                  className="rounded-full bg-cafe-paper px-2 py-0.5 text-xs tabular-nums text-cafe-espresso"
+                >
+                  {cartCount}
+                </span>
+              )}
             </Link>
           )}
 

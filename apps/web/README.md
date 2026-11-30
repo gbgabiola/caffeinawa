@@ -30,6 +30,10 @@ server routes and server API fetching during builds are unsupported.
 
 ## Behavior
 
+The navbar cart and menu shortcut share a drink quantity count. Social icons appear
+only for configured profiles. Admin Payment checks records manual reviews without
+changing payment or refund status.
+
 The sun/moon switch follows the system theme until a manual choice is saved.
 Store availability and payment methods come from the API. Payment return URLs do
 not prove payment; authenticated order status is authoritative.

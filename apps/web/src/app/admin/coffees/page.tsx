@@ -28,6 +28,11 @@ import {
 
 import type { Coffee, CoffeeCategory } from '@caffeinawa/types';
 
+const CATEGORY_LABELS: Record<CoffeeCategory, string> = {
+  coffee: 'Coffee',
+  matcha: 'Matcha',
+  non_coffee: 'Non-coffee',
+};
 const COFFEE_CATEGORIES: CoffeeCategory[] = ['coffee', 'matcha', 'non_coffee'];
 
 interface CoffeeFormState {
@@ -334,13 +339,17 @@ export default function AdminCoffeesPage() {
                     setForm(current => ({
                       ...current,
                       category: event.target.value as CoffeeCategory,
+                      options:
+                        event.target.value === 'non_coffee' && current.options
+                          ? { ...current.options, addOns: [] }
+                          : current.options,
                     }))
                   }
                   className={FORM_CONTROL_CLASS_NAME}
                 >
                   {COFFEE_CATEGORIES.map(category => (
                     <option key={category} value={category}>
-                      {category}
+                      {CATEGORY_LABELS[category]}
                     </option>
                   ))}
                 </select>
@@ -366,6 +375,7 @@ export default function AdminCoffeesPage() {
 
               <DrinkOptionsEditor
                 value={form.options}
+                allowAddOns={form.category !== 'non_coffee'}
                 disabled={isSaving}
                 legacyPrice={Number(form.price)}
                 onChange={options =>
@@ -477,7 +487,7 @@ export default function AdminCoffeesPage() {
                 <option value="">All categories</option>
                 {COFFEE_CATEGORIES.map(category => (
                   <option key={category} value={category}>
-                    {category}
+                    {CATEGORY_LABELS[category]}
                   </option>
                 ))}
               </select>
@@ -530,7 +540,7 @@ export default function AdminCoffeesPage() {
 
                       <td className="px-6 py-4 align-top">
                         <span className="rounded-full bg-cafe-soft px-2.5 py-1 text-xs font-medium text-cafe-brown">
-                          {coffee.category}
+                          {CATEGORY_LABELS[coffee.category]}
                         </span>
                       </td>
 

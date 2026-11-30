@@ -34,7 +34,7 @@ const coffee: Coffee = {
   options: {
     price12oz: 99,
     price22oz: 129,
-    temperatures: ['cold'],
+    temperatures: ['hot', 'cold'],
     addOns: [{ id: addon, name: 'Oat milk', price: 25 }],
   },
 };
@@ -89,9 +89,23 @@ describe('Configured drink card', () => {
     );
   });
   it('offers only temperatures enabled for this drink', async () => {
-    renderCard();
-    await choose();
-    expect(screen.queryByRole('option', { name: 'Hot' })).not.toBeInTheDocument();
+    renderCard({
+      ...coffee,
+      category: 'non_coffee',
+      options: { ...coffee.options!, temperatures: ['cold'] },
+    });
+    await screen.findByText('Cold only');
+    expect(screen.queryByRole('combobox', { name: /Temperature/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
+    fireEvent.change(screen.getByRole('combobox', { name: 'Size for Test Latte' }), { target: { value: '12oz' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Add to cart' }));
+    await waitFor(() =>
+      expect(mocks.addCartItem).toHaveBeenCalledWith('token', 'customer-1', 'coffee-1', 1, {
+        size: '12oz',
+        temperature: 'cold',
+        addOnIds: [],
+      }),
+    );
   });
   it('keeps legacy drinks visible without permitting an unconfigured addition', async () => {
     renderCard({ ...coffee, options: null });
