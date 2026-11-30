@@ -70,7 +70,7 @@ export function CoffeeCard({ coffee }: { coffee: Coffee }) {
   return (
     <article
       id={`drink-${coffee.id}`}
-      className="flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-cafe-border bg-cafe-paper"
+      className="cafe-card flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-cafe-border bg-cafe-paper"
     >
       <div className="relative aspect-[4/3] overflow-hidden bg-cafe-soft">
         <CoffeePhoto source={coffee.imageUrl} name={coffee.name} />
