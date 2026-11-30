@@ -8,6 +8,11 @@ import {
   getAdminSiteSettings,
   updateSiteSettings,
 } from "@/features/site/site.api";
+const postFields: readonly string[] = [
+  "facebookPostUrl1",
+  "facebookPostUrl2",
+  "facebookPostUrl3",
+];
 const socialFields: readonly string[] = [
   "facebookUrl",
   "instagramUrl",
@@ -24,6 +29,9 @@ const fields = [
   ["contactPhone", "Phone number", 16],
   ["openingHours", "Opening hours", 300],
   ["facebookUrl", "Facebook page URL", 500],
+  ["facebookPostUrl1", "Facebook post 1 (newest)", 1000],
+  ["facebookPostUrl2", "Facebook post 2", 1000],
+  ["facebookPostUrl3", "Facebook post 3", 1000],
   ["instagramUrl", "Instagram profile URL", 500],
   ["tiktokUrl", "TikTok profile URL", 500],
   ["xUrl", "X (Twitter) profile URL", 500],
@@ -141,13 +149,16 @@ export default function SiteSettingsPage() {
                   <input
                     id={name}
                     maxLength={max}
-                    required={!socialFields.includes(name)}
+                    required={
+                      !socialFields.includes(name) && !postFields.includes(name)
+                    }
                     type={
                       name === "contactEmail"
                         ? "email"
                         : name === "contactPhone"
                           ? "tel"
-                          : socialFields.includes(name)
+                          : socialFields.includes(name) ||
+                              postFields.includes(name)
                             ? "url"
                             : "text"
                     }
@@ -158,6 +169,13 @@ export default function SiteSettingsPage() {
                     }}
                     className="mt-2 w-full rounded-lg border border-cafe-input-border bg-cafe-paper p-3 text-cafe-espresso"
                   />
+                )}
+                {postFields.includes(name) && (
+                  <p className="mt-1 text-sm text-cafe-muted">
+                    Optional. Copy a public post link from its publishing time
+                    on Facebook, not a shortened share link. Keep the newest
+                    first; leave blank to hide a post.
+                  </p>
                 )}
                 {socialFields.includes(name) && (
                   <p className="mt-1 text-sm text-cafe-muted">
