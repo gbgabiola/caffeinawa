@@ -236,6 +236,9 @@ model SiteSettings {
   instagramUrl    String   @default("")
   tiktokUrl       String   @default("")
   xUrl            String   @default("")
+  facebookPostUrl1 String   @default("")
+  facebookPostUrl2 String   @default("")
+  facebookPostUrl3 String   @default("")
   facebookUrl     String
   revision        Int      @default(0)
   updatedAt       DateTime @default(now()) @updatedAt

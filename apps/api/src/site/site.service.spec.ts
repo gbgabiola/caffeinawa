@@ -92,6 +92,22 @@ describe('Site settings', () => {
       ),
     ).toHaveLength(0);
   });
+  it('preserves selected posts when an older client omits the fields', async () => {
+    const { store, service } = harness();
+    const {
+      facebookPostUrl1: _p1,
+      facebookPostUrl2: _p2,
+      facebookPostUrl3: _p3,
+      ...legacy
+    } = DEFAULT_SITE_SETTINGS;
+    await service.update(legacy);
+    for (const field of [
+      'facebookPostUrl1',
+      'facebookPostUrl2',
+      'facebookPostUrl3',
+    ])
+      expect(store.updateMany.mock.calls[0][0].data).not.toHaveProperty(field);
+  });
   it('accepts existing public defaults', async () => {
     expect(
       await validate(plainToInstance(UpdateSiteDto, DEFAULT_SITE_SETTINGS)),
@@ -105,6 +121,10 @@ describe('Site settings', () => {
     { tiktokUrl: 'javascript:alert(1)' },
     { xUrl: 'https://user:password@x.com/profile' },
     { instagramUrl: null },
+    { facebookPostUrl1: 'https://evil.example/post' },
+    { facebookPostUrl2: 'https://www.facebook.com/caffeinawa' },
+    { facebookPostUrl3: 'https://www.facebook.com/share/p/short-link/' },
+    { facebookPostUrl1: null },
     { homeTitle: '   ' },
     { revision: -1 },
     { contactPhone: '123' },

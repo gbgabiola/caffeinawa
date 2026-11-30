@@ -1,0 +1,4 @@
+ALTER TABLE "SiteSettings"
+  ADD COLUMN "facebookPostUrl1" TEXT NOT NULL DEFAULT '',
+  ADD COLUMN "facebookPostUrl2" TEXT NOT NULL DEFAULT '',
+  ADD COLUMN "facebookPostUrl3" TEXT NOT NULL DEFAULT '';

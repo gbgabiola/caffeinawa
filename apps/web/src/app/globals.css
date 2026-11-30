@@ -145,3 +145,30 @@ body {
 .cafe-menu-toggle::-webkit-details-marker {
   display: none;
 }
+
+/* Native controls keep their keyboard semantics and show their click affordance. */
+:where(
+  a[href],
+  button,
+  summary,
+  select,
+  input[type='button'],
+  input[type='submit'],
+  input[type='reset'],
+  input[type='checkbox'],
+  input[type='radio'],
+  input[type='file'],
+  [role='button']
+):not(:disabled):not([aria-disabled='true']) {
+  cursor: pointer;
+}
+
+:where(button, select, input, textarea):disabled,
+:where(a, button, [role='button'])[aria-disabled='true'],
+fieldset:disabled :where(button, select, input, textarea) {
+  cursor: not-allowed;
+}
+
+input[type='file']::file-selector-button {
+  cursor: inherit;
+}

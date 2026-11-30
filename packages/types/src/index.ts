@@ -32,3 +32,5 @@ export type { SiteSettings, SiteSettingsInput } from './site.js';
 export { DEFAULT_SITE_SETTINGS } from './site.js';
 
 export * from './drink.js';
+
+export { isFacebookPostUrl } from './facebook.js';

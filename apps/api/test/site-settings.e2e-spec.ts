@@ -122,6 +122,52 @@ describe('Site settings permissions and concurrency', () => {
       })
       .expect(400);
   });
+  it('publishes selected Facebook posts, preserves omitted fields and allows clearing', async () => {
+    const server = app.getHttpServer();
+    const { body: current } = await request(server)
+      .get('/api/admin/site/settings')
+      .auth(admin, { type: 'bearer' })
+      .expect(200);
+    const { updatedAt: _updated, ...input } = current;
+    const url = 'https://www.facebook.com/caffeinawa/posts/pfbidSynthetic';
+    const { body: saved } = await request(server)
+      .patch('/api/admin/site/settings')
+      .auth(admin, { type: 'bearer' })
+      .send({ ...input, facebookPostUrl1: url })
+      .expect(200);
+    const { body: published } = await request(server)
+      .get('/api/site/settings')
+      .expect(200);
+    expect(published.facebookPostUrl1).toBe(url);
+    const {
+      updatedAt: _time,
+      facebookPostUrl1: _one,
+      facebookPostUrl2: _two,
+      facebookPostUrl3: _three,
+      ...legacy
+    } = saved;
+    const { body: preserved } = await request(server)
+      .patch('/api/admin/site/settings')
+      .auth(admin, { type: 'bearer' })
+      .send(legacy)
+      .expect(200);
+    expect(preserved.facebookPostUrl1).toBe(url);
+    await request(server)
+      .patch('/api/admin/site/settings')
+      .auth(admin, { type: 'bearer' })
+      .send({
+        ...legacy,
+        revision: preserved.revision,
+        facebookPostUrl1: 'https://evil.example/post',
+      })
+      .expect(400);
+    const { body: cleared } = await request(server)
+      .patch('/api/admin/site/settings')
+      .auth(admin, { type: 'bearer' })
+      .send({ ...legacy, revision: preserved.revision, facebookPostUrl1: '' })
+      .expect(200);
+    expect(cleared.facebookPostUrl1).toBe('');
+  });
   it('allows exactly one concurrent save and preserves the winning content', async () => {
     const { body: current } = await request(app.getHttpServer())
       .get('/api/admin/site/settings')

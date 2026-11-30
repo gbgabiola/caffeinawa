@@ -1,5 +1,6 @@
 import { HomeHeroImage, HomeTitle, HomeDescription } from '@/features/site/HomeIntro';
 import Link from 'next/link';
+import FacebookPosts from '@/features/site/FacebookPosts';
 
 import HomeAccountPrompt from '@/components/auth/HomeAccountPrompt';
 
@@ -131,6 +132,8 @@ export default function HomePage() {
           <HomeAccountPrompt />
         </div>
       </section>
+
+      <FacebookPosts />
 
       <section aria-labelledby="menu-invitation-heading" className="mx-auto max-w-7xl px-5 py-12 sm:px-8 sm:py-16">
         <div className="flex flex-col gap-7 rounded-3xl bg-cafe-primary px-6 py-10 text-cafe-cream sm:px-10 lg:flex-row lg:items-center lg:justify-between">

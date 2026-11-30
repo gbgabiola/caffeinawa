@@ -78,6 +78,14 @@ describe('MenuPage browsing', () => {
     mocks.getMenu.mockResolvedValue(coffees);
   });
 
+  it('keeps the menu focused on drinks without a second hero image', () => {
+    render(<MenuPage />);
+    expect(screen.getByRole('heading', { level: 1, name: 'Our menu' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Explore the menu/ })).not.toBeInTheDocument();
+    expect(document.querySelector('img[src*="menu-hero"]')).toBeNull();
+    expect(screen.getByRole('searchbox', { name: 'Search the menu' })).toBeInTheDocument();
+  });
+
   it('loads the menu and reports the number of drinks', async () => {
     render(<MenuPage />);
 

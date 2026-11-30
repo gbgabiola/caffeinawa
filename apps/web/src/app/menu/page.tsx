@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import Image from 'next/image';
 import { useQuery } from '@tanstack/react-query';
 
 import type { CoffeeCategory } from '@caffeinawa/types';
@@ -55,48 +54,13 @@ function MenuContent() {
 
   return (
     <main className="flex-1 bg-cafe-cream pb-20 text-cafe-espresso">
-      <section className="relative isolate overflow-hidden border-b border-cafe-border">
-        <div className="absolute inset-0 -z-10">
-          <Image
-            src="/images/menu-hero.png"
-            alt=""
-            fill
-            unoptimized
-            loading="eager"
-            sizes="100vw"
-            className="object-cover object-[68%_center] md:object-center"
-          />
-
-          <div className="absolute inset-0 bg-linear-to-r from-cafe-cream via-cafe-cream/90 to-cafe-cream/20 md:via-cafe-cream/60 md:to-transparent" />
-        </div>
-
-        <div className="mx-auto max-w-7xl px-5 py-14 sm:px-8 sm:py-20 lg:py-24">
-          <div className="max-w-2xl">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.25em] text-cafe-accent">
-              The Caffeinawa menu
-            </p>
-
-            <h1 className="mt-5 font-display text-[clamp(2.75rem,5.8vw,5.25rem)] leading-[1.03] tracking-[-0.055em]">
-              Good coffee.
-              <br />
-              Your kind of moment.
-            </h1>
-
-            <p className="mt-6 max-w-sm text-sm leading-7 text-cafe-brown sm:text-base">
-              Something bold, something smooth, or something chilled. Find your favorite and make it yours. Photos are
-              illustrative.
-            </p>
-
-            <a
-              href="#coffee-menu"
-              className="mt-7 inline-flex min-h-11 items-center gap-3 text-sm font-semibold text-cafe-espresso underline decoration-cafe-accent underline-offset-8"
-            >
-              Explore the menu
-              <span aria-hidden="true">↓</span>
-            </a>
-          </div>
-        </div>
-      </section>
+      <header className="mx-auto max-w-7xl px-5 pt-8 sm:px-8 sm:pt-12">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-cafe-accent">Caffeinawa</p>
+        <h1 className="mt-2 font-display text-4xl tracking-[-0.04em] sm:text-5xl">Our menu</h1>
+        <p className="mt-3 max-w-xl text-sm leading-6 text-cafe-muted">
+          Choose your drink, size and available extras. Photos are illustrative.
+        </p>
+      </header>
 
       <section
         id="coffee-menu"

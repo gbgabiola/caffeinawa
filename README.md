@@ -5,7 +5,8 @@
 Coffee ordering with customer accounts, a cart, order history and admin tools.
 Supports cash payments, optional PayMongo checkout and Cloudinary coffee photos.
 Admins can edit homepage, contact details and optional social profiles under Site details. Opening hours
-are display-only; ordering availability is managed separately.
+are display-only; ordering availability is managed separately. Home can show up to
+three public Facebook posts selected in Site details, newest first.
 
 Drinks are grouped as Coffee, Matcha and Non-coffee. Admins configure both size
 prices, temperatures and optional add-ons per drink. The menu seed includes both sizes,
@@ -59,7 +60,9 @@ STATIC_EXPORT=true pnpm --filter web build
 ```
 
 Annotated `v*` tags publish GitHub Releases after CI passes. The tag message
-supplies the release title and notes; all workspace versions must match.
+supplies the release title and notes; all workspace versions must match. Use
+`type(scope): imperative summary` for commits and PR titles. Keep PR descriptions
+and release notes focused on what changed.
 
 Database-backed tests need a separate test database; follow the
 [API test instructions](apps/api/README.md#tests).

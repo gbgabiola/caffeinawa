@@ -8,6 +8,9 @@ export interface SiteSettings {
   contactPhone: string;
   openingHours: string;
   facebookUrl: string;
+  facebookPostUrl1: string;
+  facebookPostUrl2: string;
+  facebookPostUrl3: string;
   instagramUrl: string;
   tiktokUrl: string;
   xUrl: string;
@@ -26,6 +29,9 @@ export const DEFAULT_SITE_SETTINGS: Readonly<SiteSettings> = Object.freeze({
   contactPhone: "+639175478881",
   openingHours: "",
   facebookUrl: "https://www.facebook.com/caffeinawa",
+  facebookPostUrl1: "",
+  facebookPostUrl2: "",
+  facebookPostUrl3: "",
   instagramUrl: "",
   tiktokUrl: "",
   xUrl: "",
