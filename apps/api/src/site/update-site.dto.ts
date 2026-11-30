@@ -1,3 +1,4 @@
+import { isFacebookPostUrl } from '@caffeinawa/types';
 import { Transform } from 'class-transformer';
 import {
   IsEmail,
@@ -9,6 +10,7 @@ import {
   MaxLength,
   Min,
   ValidateIf,
+  ValidateBy,
 } from 'class-validator';
 export class UpdateSiteDto {
   @IsInt() @Min(0) @Max(2147483646) revision!: number;
@@ -59,6 +61,27 @@ export class UpdateSiteDto {
   @ValidateIf((_o, value) => value !== undefined)
   @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
   @IsString()
+  @MaxLength(1000)
+  @FacebookPost()
+  facebookPostUrl1?: string;
+
+  @ValidateIf((_o, value) => value !== undefined)
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @IsString()
+  @MaxLength(1000)
+  @FacebookPost()
+  facebookPostUrl2?: string;
+
+  @ValidateIf((_o, value) => value !== undefined)
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @IsString()
+  @MaxLength(1000)
+  @FacebookPost()
+  facebookPostUrl3?: string;
+
+  @ValidateIf((_o, value) => value !== undefined)
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @IsString()
   @MaxLength(500)
   @Matches(/^(?:https:\/\/(www\.)?instagram\.com\/[^\s]+)?$/)
   instagramUrl?: string;
@@ -76,4 +99,15 @@ export class UpdateSiteDto {
   @MaxLength(500)
   @Matches(/^(?:https:\/\/(www\.)?(?:x\.com|twitter\.com)\/[^\s]+)?$/)
   xUrl?: string;
+}
+
+function FacebookPost() {
+  return ValidateBy({
+    name: 'facebookPost',
+    validator: {
+      validate: (value) => value === '' || isFacebookPostUrl(value),
+      defaultMessage: () =>
+        'Use a public Facebook post permalink, or leave blank to hide it.',
+    },
+  });
 }
