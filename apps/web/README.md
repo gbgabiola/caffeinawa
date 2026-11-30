@@ -24,11 +24,24 @@ pnpm --filter web typecheck
 STATIC_EXPORT=true pnpm --filter web build
 ```
 
+For menu browser regressions, build the static storefront first, then:
+
+```sh
+pnpm --filter web exec playwright install chromium
+pnpm --filter web test:browser
+```
+
+Browser checks use Chromium and Python 3 to serve the export locally. All API
+responses use synthetic fixtures; these tests do not access application databases.
+
 Cloudflare Pages builds from `main` and publishes `apps/web/out`. Set the deployed
 API URL at build time. Static export uses trailing slashes and unoptimized images;
 server routes and server API fetching during builds are unsupported.
 
 ## Behavior
+
+Menu cards open a drink customizer with size, temperature, eligible add-ons and
+quantity. It appears as a centered dialog on desktop and a bottom sheet on mobile.
 
 The navbar cart and menu shortcut share a drink quantity count. Social icons appear
 only for configured profiles. Home Facebook posts are selected manually in Site

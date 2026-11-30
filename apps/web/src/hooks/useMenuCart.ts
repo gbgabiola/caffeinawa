@@ -8,7 +8,7 @@ import { notifyCartChanged } from '@/lib/cart-events';
 
 import type { Cart, DrinkSelection } from '@caffeinawa/types';
 
-type CartAction = { type: 'add'; coffeeId: string; selection: DrinkSelection };
+type CartAction = { type: 'add'; coffeeId: string; selection: DrinkSelection; quantity: number };
 
 export function useMenuCart() {
   const queryClient = useQueryClient();
@@ -46,7 +46,7 @@ export function useMenuCart() {
         throw new Error('Authentication required.');
       }
 
-      return addCartItem(accessToken, customerId, action.coffeeId, 1, action.selection);
+      return addCartItem(accessToken, customerId, action.coffeeId, action.quantity, action.selection);
     },
 
     onSuccess: cart => {
@@ -73,8 +73,13 @@ export function useMenuCart() {
 
     isUpdating: pendingMutations > 0,
 
+    cartError: enabled ? cartQuery.error : null,
+
+    retryCart: () => cartQuery.refetch(),
+
     error: enabled ? (mutation.error ?? cartQuery.error) : null,
 
-    addCoffee: (coffeeId: string, selection: DrinkSelection) => runAction({ type: 'add', coffeeId, selection }),
+    addCoffee: (coffeeId: string, selection: DrinkSelection, quantity = 1) =>
+      runAction({ type: 'add', coffeeId, selection, quantity }),
   };
 }
