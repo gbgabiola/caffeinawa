@@ -39,7 +39,7 @@ export default function AdminPage() {
 
           <Link
             href="/admin/payments"
-            className="block rounded-xl border border-cafe-border bg-cafe-paper p-6 transition hover:border-cafe-input-border hover:shadow-sm"
+            className="cafe-card block rounded-xl border border-cafe-border bg-cafe-paper p-6 transition hover:border-cafe-input-border hover:shadow-sm"
           >
             <p className="text-sm font-medium text-cafe-muted">Payments</p>
             <p className="mt-2 text-2xl font-semibold text-cafe-espresso">—</p>
@@ -48,7 +48,7 @@ export default function AdminPage() {
 
           <Link
             href="/admin/payments/reconciliation"
-            className="block rounded-xl border border-cafe-border bg-cafe-paper p-6 transition hover:border-cafe-input-border hover:shadow-sm"
+            className="cafe-card block rounded-xl border border-cafe-border bg-cafe-paper p-6 transition hover:border-cafe-input-border hover:shadow-sm"
           >
             <p className="text-sm font-medium text-cafe-muted">Payment checks</p>
 

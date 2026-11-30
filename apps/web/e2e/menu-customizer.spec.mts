@@ -26,14 +26,15 @@ const coffee = {
     ],
   },
 };
-async function setup(page: Page, pending = false) {
+async function setup(page: Page, pending = false, admin = false) {
+  const identity = { ...customer, role: admin ? 'ADMIN' : 'CUSTOMER' };
   const token = [
     Buffer.from(JSON.stringify({ alg: 'HS256', typ: 'JWT' })).toString('base64url'),
     Buffer.from(
       JSON.stringify({
         sub: customer.id,
         email: customer.email,
-        role: customer.role,
+        role: identity.role,
         exp: Math.floor(Date.now() / 1000) + 900,
       }),
     ).toString('base64url'),
@@ -60,7 +61,7 @@ async function setup(page: Page, pending = false) {
       return;
     }
     let body: unknown;
-    if (path.endsWith('/auth/me')) body = customer;
+    if (path.endsWith('/auth/me')) body = identity;
     else if (path.endsWith('/site/settings')) body = DEFAULT_SITE_SETTINGS;
     else if (path.endsWith('/store/ordering'))
       body = { acceptingOrders: false, updatedAt: null, paymentMethods: ['cash'] };
@@ -206,4 +207,55 @@ test('fits very narrow screens and uses the agreed responsive card columns', asy
     expect(fits).toBe(true);
     await page.getByRole('button', { name: 'Close customization' }).click();
   }
+});
+
+test('shows action feedback without moving disabled controls or passive cards', async ({ page }, testInfo) => {
+  const { card } = await setup(page);
+  const trigger = card.getByRole('button', { name: 'Customize' });
+  await trigger.focus();
+  await expect(trigger).toHaveCSS('outline-style', 'solid');
+  await expect(card).not.toHaveCSS('box-shadow', 'none');
+  await expect(card).toHaveCSS('cursor', 'auto');
+  if (!testInfo.project.use.isMobile) {
+    await trigger.hover();
+    await expect(trigger).toHaveCSS('filter', 'brightness(0.92)');
+    await page.mouse.down();
+    await expect(trigger).toHaveCSS('scale', '0.98');
+    await page.mouse.up();
+  } else {
+    await trigger.click();
+  }
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+  const disabled = dialog.getByRole('button', { name: /Add to cart/ });
+  await expect(disabled).toBeDisabled();
+  await disabled.hover({ force: true });
+  await expect(disabled).toHaveCSS('filter', 'none');
+  await expect(disabled).toHaveCSS('scale', 'none');
+  if (!testInfo.project.use.isMobile) {
+    const label = dialog.locator('label').filter({ has: page.getByRole('radio', { name: /12 oz/ }) });
+    await label.hover();
+    await expect(label).not.toHaveCSS('box-shadow', 'none');
+  }
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(dialog.getByRole('button', { name: 'Close' })).toHaveCSS('transition-duration', '0s');
+});
+
+test('gives admin links and buttons the same interaction feedback', async ({ page }, testInfo) => {
+  await setup(page, false, true);
+  await page.goto('/admin/');
+  const link = page.getByRole('link', { name: /View payments and confirm cash/ });
+  await expect(link).toBeVisible();
+  await link.focus();
+  await expect(link).toHaveCSS('outline-style', 'solid');
+  if (!testInfo.project.use.isMobile) {
+    await link.hover();
+    await expect(link).toHaveCSS('filter', 'brightness(0.92)');
+    await expect(link).not.toHaveCSS('box-shadow', 'none');
+    const button = page.getByRole('button', { name: /Open ordering/ });
+    await button.hover();
+    await expect(button).toHaveCSS('filter', 'brightness(0.92)');
+  }
+  const passive = page.getByText('Customer management', { exact: true }).locator('..');
+  await expect(passive).toHaveCSS('cursor', 'auto');
 });
