@@ -10,6 +10,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { AuthController } from './auth.controller.js';
 import { AuthService } from './auth.service.js';
+import { TurnstileService } from './turnstile.service.js';
 import { AuthThrottlerGuard } from './guards/auth-throttler.guard.js';
 import { JwtAuthGuard } from './guards/jwt-auth.guard.js';
 
@@ -25,6 +26,7 @@ describe('Authentication rate limits', () => {
   beforeEach(async () => {
     vi.resetAllMocks();
     vi.stubEnv('AUTH_CLIENT_IP_SOURCE', 'socket');
+    vi.stubEnv('TURNSTILE_ENABLED', 'false');
     vi.stubEnv('RENDER', 'false');
     vi.stubEnv('RENDER_SERVICE_TYPE', 'web');
 
@@ -56,6 +58,7 @@ describe('Authentication rate limits', () => {
       ],
       controllers: [AuthController],
       providers: [
+        TurnstileService,
         AuthThrottlerGuard,
         {
           provide: AuthService,
@@ -83,6 +86,7 @@ describe('Authentication rate limits', () => {
   afterEach(async () => {
     await app?.close();
     vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
   });
 
   function enableRenderEdgeMode() {
@@ -262,5 +266,69 @@ describe('Authentication rate limits', () => {
       .expect(429);
 
     expect(authService.login).toHaveBeenCalledTimes(10);
+  });
+  it('rejects a missing CAPTCHA before attempting registration or login', async () => {
+    vi.stubEnv('TURNSTILE_ENABLED', 'true');
+    for (const endpoint of ['register', 'login']) {
+      await request(app.getHttpServer())
+        .post(`/api/auth/${endpoint}`)
+        .send({
+          ...(endpoint === 'register' ? { name: 'Test' } : {}),
+          email: 'test@example.com',
+          password: 'TestPassword123!',
+        })
+        .expect(400);
+    }
+    expect(authService.register).not.toHaveBeenCalled();
+    expect(authService.login).not.toHaveBeenCalled();
+  });
+
+  it('never exposes the Turnstile secret in public configuration', async () => {
+    vi.stubEnv('TURNSTILE_ENABLED', 'true');
+    vi.stubEnv('TURNSTILE_SITE_KEY', 'public-key');
+    vi.stubEnv('TURNSTILE_SECRET_KEY', 'private-key');
+    const result = await request(app.getHttpServer())
+      .get('/api/auth/security')
+      .expect(200);
+    expect(result.headers['cache-control']).toBe('no-store');
+    expect(result.body).toEqual({ enabled: true, siteKey: 'public-key' });
+  });
+
+  it('allows a valid login challenge once and rejects its replay', async () => {
+    vi.stubEnv('TURNSTILE_ENABLED', 'true');
+    vi.stubEnv('TURNSTILE_SECRET_KEY', 'private-key');
+    vi.stubEnv('WEB_URL', 'https://caffeinawa.pages.dev');
+    vi.stubGlobal(
+      'fetch',
+      vi
+        .fn()
+        .mockResolvedValueOnce(
+          Response.json({
+            success: true,
+            hostname: 'caffeinawa.pages.dev',
+            action: 'login',
+          }),
+        )
+        .mockResolvedValueOnce(
+          Response.json({
+            success: false,
+            'error-codes': ['timeout-or-duplicate'],
+          }),
+        ),
+    );
+    const input = {
+      email: 'test@example.com',
+      password: 'TestPassword123!',
+      turnstileToken: 'token',
+    };
+    await request(app.getHttpServer())
+      .post('/api/auth/login')
+      .send(input)
+      .expect(201);
+    await request(app.getHttpServer())
+      .post('/api/auth/login')
+      .send(input)
+      .expect(400);
+    expect(authService.login).toHaveBeenCalledOnce();
   });
 });

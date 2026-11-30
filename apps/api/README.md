@@ -14,6 +14,9 @@ Copy `.env.example` to `apps/api/.env` on first setup. Keep values private.
 | `WEB_URL` | Required storefront HTTP(S) origin, without a path, credentials, query or fragment. |
 | `PORT` | Optional; `3001`. |
 | `AUTH_CLIENT_IP_SOURCE` | Optional; `socket` locally. Use `render-cloudflare` only on the configured Render web service. |
+| `TURNSTILE_ENABLED` | Optional; `false`. Enable after configuring the widget. |
+| `TURNSTILE_SITE_KEY` | Public widget key; required when Turnstile is enabled. |
+| `TURNSTILE_SECRET_KEY` | Private verification key; required when Turnstile is enabled. |
 | `TEST_DATABASE_URL` | Required only for database tests; separate database with `test` in its name. |
 | `PAYMONGO_ENABLED` | Optional; `false` for cash-only new checkout. |
 | `PAYMONGO_MODE` | `test` or `live`; required when PayMongo is enabled. |
@@ -27,7 +30,9 @@ Copy `.env.example` to `apps/api/.env` on first setup. Keep values private.
 
 Startup validates configuration. Keep webhook credentials available for outstanding
 payments even when new PayMongo checkout is disabled. Do not broadly trust proxy
-headers. Authentication rate limits are in memory and reset on restart.
+headers. Turnstile accepts only the `WEB_URL` hostname and matching login/register
+actions. The web application reads its public widget configuration from `/api/auth/security`.
+Authentication rate limits are in memory and reset on restart.
 
 ## Commands
 

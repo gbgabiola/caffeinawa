@@ -137,6 +137,17 @@ export function validateEnvironment(
       errors.push('CLOUDINARY_CLOUD_NAME is invalid');
   }
 
+  if (
+    env.TURNSTILE_ENABLED !== undefined &&
+    !['true', 'false'].includes(env.TURNSTILE_ENABLED)
+  ) {
+    errors.push('TURNSTILE_ENABLED must be true or false');
+  }
+  if (env.TURNSTILE_ENABLED === 'true') {
+    requireValue('TURNSTILE_SITE_KEY');
+    requireValue('TURNSTILE_SECRET_KEY');
+  }
+
   if (env.PORT !== undefined) {
     const port = Number(env.PORT);
 

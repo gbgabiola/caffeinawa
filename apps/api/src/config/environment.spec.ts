@@ -185,3 +185,26 @@ describe('Coffee upload configuration', () => {
     ).toThrow(/CLOUDINARY_CLOUD_NAME is invalid/);
   });
 });
+
+describe('Turnstile configuration', () => {
+  it('rejects invalid switches', () => {
+    expect(() =>
+      validateEnvironment(makeEnvironment({ TURNSTILE_ENABLED: 'yes' })),
+    ).toThrow('TURNSTILE_ENABLED');
+  });
+  it.each(['TURNSTILE_SITE_KEY', 'TURNSTILE_SECRET_KEY'])(
+    'requires %s when enabled',
+    (name) => {
+      expect(() =>
+        validateEnvironment(
+          makeEnvironment({
+            TURNSTILE_ENABLED: 'true',
+            TURNSTILE_SITE_KEY: 'public',
+            TURNSTILE_SECRET_KEY: 'private',
+            [name]: '',
+          }),
+        ),
+      ).toThrow(name);
+    },
+  );
+});

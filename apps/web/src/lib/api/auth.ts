@@ -13,12 +13,14 @@ export class AuthRequestError extends Error {
 }
 
 export interface RegisterInput {
+  turnstileToken?: string;
   name: string;
   email: string;
   password: string;
 }
 
 export interface LoginInput {
+  turnstileToken?: string;
   email: string;
   password: string;
 }
@@ -37,6 +39,19 @@ export interface UpdateCustomerInput {
   email?: string;
 }
 
+async function checkChallengeError(response: Response) {
+  if (![400, 503].includes(response.status)) return;
+  const data: unknown = await response
+    .clone()
+    .json()
+    .catch(() => null);
+  if (!data || typeof data !== 'object' || !('code' in data)) return;
+  if (data.code === 'CAPTCHA_FAILED')
+    throw new AuthRequestError(response.status, 'Please complete the security check and try again.');
+  if (data.code === 'CAPTCHA_UNAVAILABLE')
+    throw new AuthRequestError(response.status, 'The security check is unavailable. Please try again.');
+}
+
 export async function register(input: RegisterInput): Promise<Customer> {
   const response = await fetch(`${API_URL}/auth/register`, {
     method: 'POST',
@@ -50,6 +65,7 @@ export async function register(input: RegisterInput): Promise<Customer> {
     throw new AuthRequestError(429, 'Too many attempts. Please wait a minute and try again.');
   }
 
+  await checkChallengeError(response);
   if (!response.ok) {
     throw new Error('Failed to register');
   }
@@ -70,6 +86,7 @@ export async function login(input: LoginInput): Promise<LoginResponse> {
     throw new AuthRequestError(429, 'Too many attempts. Please wait a minute and try again.');
   }
 
+  await checkChallengeError(response);
   if (!response.ok) {
     throw new Error('Invalid email or password');
   }

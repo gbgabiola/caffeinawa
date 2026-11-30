@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 
 import { useAuth } from '@/components/auth/AuthProvider';
 import AuthShell from '@/components/auth/AuthShell';
+import AuthChallenge, { type ChallengeState } from '@/components/auth/AuthChallenge';
 import FormField from '@/components/ui/FormField';
 import { AuthRequestError } from '@/lib/api/auth';
 import { getSafeReturnPath } from '@/lib/auth-redirect';
@@ -38,6 +39,8 @@ function RegisterContent() {
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [error, setError] = useState('');
+  const [challenge, setChallenge] = useState<ChallengeState>({ ready: false });
+  const [challengeAttempt, setChallengeAttempt] = useState(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
@@ -49,7 +52,7 @@ function RegisterContent() {
   const handleSubmit: FormSubmitHandler = async event => {
     event.preventDefault();
 
-    if (isSubmitting) return;
+    if (isSubmitting || !challenge.ready) return;
 
     setError('');
 
@@ -70,16 +73,19 @@ function RegisterContent() {
         name: name.trim(),
         email: email.trim(),
         password,
+        turnstileToken: challenge.token,
       });
 
       router.replace(`${loginHref}&registered=1`);
     } catch (error) {
       setError(
-        error instanceof AuthRequestError && error.status === 429
+        error instanceof AuthRequestError
           ? error.message
           : 'Unable to create your account. Check your information and try again.',
       );
 
+      setChallenge({ ready: false });
+      setChallengeAttempt(value => value + 1);
       setIsSubmitting(false);
     }
   };
@@ -160,6 +166,8 @@ function RegisterContent() {
           />
         </FormField>
 
+        <AuthChallenge key={challengeAttempt} action="register" onChange={setChallenge} />
+
         {error && (
           <p
             role="alert"
@@ -171,7 +179,7 @@ function RegisterContent() {
 
         <button
           type="submit"
-          disabled={isSubmitting}
+          disabled={isSubmitting || !challenge.ready}
           className="flex min-h-12 w-full items-center justify-center rounded-full bg-cafe-primary px-5 text-sm font-semibold text-cafe-on-primary hover:bg-cafe-primary-hover disabled:cursor-wait disabled:opacity-50"
         >
           {isSubmitting ? 'Creating account...' : 'Create account'}
