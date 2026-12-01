@@ -19,11 +19,14 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock('next/link', () => ({
-  default: ({ href, children, ...props }: ComponentProps<'a'>) => (
-    <a href={href} {...props}>
-      {children}
-    </a>
-  ),
+  default: ({ href, children, prefetch, ...props }: ComponentProps<'a'> & { prefetch?: boolean }) => {
+    void prefetch;
+    return (
+      <a href={href} {...props}>
+        {children}
+      </a>
+    );
+  },
 }));
 
 vi.mock('next/navigation', () => ({

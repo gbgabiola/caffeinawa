@@ -269,6 +269,7 @@ export default function AccountPage() {
             <nav aria-label="Account shortcuts" className="mt-6 space-y-2 border-t border-cafe-border pt-5">
               <Link
                 href="/menu"
+                prefetch={false}
                 className="flex min-h-11 items-center justify-between gap-3 rounded-xl px-3 text-sm font-medium hover:bg-cafe-cream"
               >
                 Explore the menu

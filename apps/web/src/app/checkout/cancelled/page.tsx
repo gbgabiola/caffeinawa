@@ -62,6 +62,7 @@ function CancelledContent() {
 
             <Link
               href="/menu"
+              prefetch={false}
               className="flex min-h-12 flex-1 items-center justify-center rounded-full border border-cafe-border px-5 text-sm font-semibold hover:bg-cafe-soft"
             >
               Back to the menu

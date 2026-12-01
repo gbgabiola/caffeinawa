@@ -280,3 +280,56 @@ test('gives inputs subtle border feedback and preserves keyboard focus', async (
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await expect(input).toHaveCSS('transition-duration', '0s');
 });
+
+test('loads Menu styles on navigation instead of preloading them on Home', async ({ page }) => {
+  const token = [
+    Buffer.from(JSON.stringify({ alg: 'HS256', typ: 'JWT' })).toString('base64url'),
+    Buffer.from(
+      JSON.stringify({
+        sub: customer.id,
+        email: customer.email,
+        role: customer.role,
+        exp: Math.floor(Date.now() / 1000) + 900,
+      }),
+    ).toString('base64url'),
+    'synthetic-signature',
+  ].join('.');
+  await page.addInitScript(value => localStorage.setItem('caffeinawa_access_token', value), token);
+  await page.route('**/api/**', async route => {
+    const path = new URL(route.request().url()).pathname;
+    let body: unknown;
+    if (path.endsWith('/auth/me')) body = customer;
+    else if (path.includes('/cart'))
+      body = { id: 'cart-browser-test', customerId: customer.id, revision: 0, total: 0, items: [] };
+    else if (path.endsWith('/site/settings')) body = DEFAULT_SITE_SETTINGS;
+    else if (path.endsWith('/menu')) body = [coffee];
+    else if (path.endsWith('/store/ordering'))
+      body = { acceptingOrders: false, updatedAt: null, paymentMethods: ['cash'] };
+    else throw new Error(`Unexpected API request: ${path}`);
+    await route.fulfill({
+      json: body,
+      headers: {
+        'Access-Control-Allow-Origin': '*',
+        'Access-Control-Allow-Headers': 'authorization,content-type',
+        'Access-Control-Allow-Methods': 'GET,OPTIONS',
+      },
+    });
+  });
+  const warnings: string[] = [];
+  page.on('console', message => {
+    if (message.text().includes('preloaded using link preload')) warnings.push(message.text());
+  });
+  await page.goto('/');
+  await page.getByRole('link', { name: /^Cart/ }).first().waitFor();
+  await page.waitForTimeout(6500);
+  await expect(page.locator('link[rel="preload"][as="style"]')).toHaveCount(0);
+  expect(warnings).toEqual([]);
+  await page.locator('main a[href^="/menu"]').first().click();
+  await expect(page).toHaveURL(/\/menu\/?$/);
+  await page.getByRole('button', { name: 'Customize', exact: true }).first().click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toHaveCSS('display', 'flex');
+  await page.keyboard.press('Escape');
+  await expect(dialog).not.toBeVisible();
+});
