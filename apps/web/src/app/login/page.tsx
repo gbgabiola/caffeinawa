@@ -94,7 +94,14 @@ function LoginContent() {
         title="Verify your email."
         description="Confirm that this email address belongs to you."
       >
-        <EmailVerificationPrompt ticket={verificationTicket} email={email.trim()} />
+        <EmailVerificationPrompt
+          ticket={verificationTicket}
+          email={email.trim()}
+          onBack={() => {
+            setVerificationTicket(null);
+            setError('');
+          }}
+        />
       </AuthShell>
     );
 

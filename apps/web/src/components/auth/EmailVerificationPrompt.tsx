@@ -3,7 +3,15 @@ import { useRef, useState } from 'react';
 import Link from 'next/link';
 import { requestVerificationEmail } from '@/lib/api/auth';
 
-export default function EmailVerificationPrompt({ ticket, email }: { ticket: string; email: string }) {
+export default function EmailVerificationPrompt({
+  ticket,
+  email,
+  onBack,
+}: {
+  ticket: string;
+  email: string;
+  onBack?: () => void;
+}) {
   const pending = useRef(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
@@ -51,9 +59,15 @@ export default function EmailVerificationPrompt({ ticket, email }: { ticket: str
         </p>
       )}
       <p>
-        <Link href="/login/" className="text-sm underline">
-          Back to sign in
-        </Link>
+        {onBack ? (
+          <button type="button" className="text-sm underline" onClick={onBack}>
+            Back to sign in
+          </button>
+        ) : (
+          <Link href="/login/" className="text-sm underline">
+            Back to sign in
+          </Link>
+        )}
       </p>
     </section>
   );

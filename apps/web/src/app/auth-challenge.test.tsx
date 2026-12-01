@@ -91,5 +91,10 @@ describe.each([
     expect(await screen.findByRole('button', { name: 'Send verification link' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Verify your email.' })).toBeInTheDocument();
     expect(mocks.replace).not.toHaveBeenCalled();
+    if (action === 'login') {
+      await user.click(screen.getByRole('button', { name: 'Back to sign in' }));
+      expect(screen.getByLabelText('Email address')).toHaveValue('customer@example.com');
+      expect(screen.queryByRole('button', { name: 'Send verification link' })).not.toBeInTheDocument();
+    }
   });
 });
