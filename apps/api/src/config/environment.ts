@@ -137,6 +137,40 @@ export function validateEnvironment(
       errors.push('CLOUDINARY_CLOUD_NAME is invalid');
   }
 
+  if (
+    env.TURNSTILE_ENABLED !== undefined &&
+    !['true', 'false'].includes(env.TURNSTILE_ENABLED)
+  ) {
+    errors.push('TURNSTILE_ENABLED must be true or false');
+  }
+  if (
+    env.EMAIL_VERIFICATION_ENABLED !== undefined &&
+    !['true', 'false'].includes(env.EMAIL_VERIFICATION_ENABLED)
+  )
+    errors.push('EMAIL_VERIFICATION_ENABLED must be true or false');
+  const emailConfigured = [
+    'BREVO_API_KEY',
+    'EMAIL_FROM_ADDRESS',
+    'EMAIL_FROM_NAME',
+  ].some((name) => Boolean(env[name]?.trim()));
+  if (env.EMAIL_VERIFICATION_ENABLED === 'true' || emailConfigured) {
+    requireValue('BREVO_API_KEY');
+    const sender = requireValue('EMAIL_FROM_ADDRESS');
+    const name = requireValue('EMAIL_FROM_NAME');
+    if (
+      sender &&
+      (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(sender) || sender.length > 255)
+    )
+      errors.push('EMAIL_FROM_ADDRESS must be an email address');
+    if (name && (name.length > 100 || /[\r\n]/.test(name)))
+      errors.push('EMAIL_FROM_NAME is invalid');
+  }
+
+  if (env.TURNSTILE_ENABLED === 'true') {
+    requireValue('TURNSTILE_SITE_KEY');
+    requireValue('TURNSTILE_SECRET_KEY');
+  }
+
   if (env.PORT !== undefined) {
     const port = Number(env.PORT);
 

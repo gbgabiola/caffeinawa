@@ -11,8 +11,6 @@ import {
   type ReactNode,
 } from 'react';
 
-import type { Customer } from '@caffeinawa/types';
-
 import {
   AuthRequestError,
   getCurrentCustomer,
@@ -22,6 +20,7 @@ import {
   type LoginCustomer,
   type LoginInput,
   type RegisterInput,
+  type RegisterResponse,
   type UpdateCustomerInput,
 } from '@/lib/api/auth';
 
@@ -35,7 +34,7 @@ interface AuthContextValue {
   isAuthenticated: boolean;
   sessionError: string | null;
   login: (input: LoginInput) => Promise<void>;
-  register: (input: RegisterInput) => Promise<Customer>;
+  register: (input: RegisterInput) => Promise<RegisterResponse>;
   logout: () => void;
   updateCustomer: (input: UpdateCustomerInput) => Promise<void>;
   retrySession: () => void;

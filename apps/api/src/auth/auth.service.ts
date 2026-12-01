@@ -1,5 +1,6 @@
 import {
   ConflictException,
+  ForbiddenException,
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
@@ -8,6 +9,11 @@ import { Prisma } from '@prisma/client';
 import * as argon2 from 'argon2';
 
 import { PrismaService } from '../database/prisma.service.js';
+import {
+  EmailVerificationService,
+  requiresVerifiedEmail,
+} from './email-verification.service.js';
+import { BrevoEmailService } from './brevo-email.service.js';
 import { LoginDto } from './dto/login.dto.js';
 import type { RegisterDto } from './dto/register.dto.js';
 
@@ -16,6 +22,8 @@ export class AuthService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly jwtService: JwtService,
+    private readonly verification: EmailVerificationService,
+    private readonly emailDelivery: BrevoEmailService,
   ) {}
 
   async register(dto: RegisterDto) {
@@ -35,7 +43,12 @@ export class AuthService {
         },
       });
 
-      return customer;
+      return requiresVerifiedEmail()
+        ? {
+            ...customer,
+            verificationTicket: await this.verification.ticket(customer),
+          }
+        : customer;
     } catch (error: unknown) {
       if (
         error instanceof Prisma.PrismaClientKnownRequestError &&
@@ -68,6 +81,14 @@ export class AuthService {
       throw new UnauthorizedException('Invalid email or password');
     }
 
+    if (requiresVerifiedEmail() && !customer.emailVerifiedAt) {
+      throw new ForbiddenException({
+        code: 'EMAIL_VERIFICATION_REQUIRED',
+        message: 'Verify your email before signing in.',
+        verificationTicket: await this.verification.ticket(customer),
+      });
+    }
+
     const accessToken = await this.jwtService.signAsync({
       sub: customer.id,
       email: customer.email,
@@ -81,6 +102,9 @@ export class AuthService {
         name: customer.name,
         email: customer.email,
         role: customer.role,
+        emailVerified: Boolean(customer.emailVerifiedAt),
+        emailVerificationRequired: requiresVerifiedEmail(),
+        emailVerificationAvailable: this.emailDelivery.available(),
       },
     };
   }
@@ -95,6 +119,7 @@ export class AuthService {
         name: true,
         email: true,
         role: true,
+        emailVerifiedAt: true,
       },
     });
 
@@ -102,6 +127,12 @@ export class AuthService {
       throw new UnauthorizedException('Customer account not found');
     }
 
-    return customer;
+    const { emailVerifiedAt, ...publicCustomer } = customer;
+    return {
+      ...publicCustomer,
+      emailVerified: Boolean(emailVerifiedAt),
+      emailVerificationRequired: requiresVerifiedEmail(),
+      emailVerificationAvailable: this.emailDelivery.available(),
+    };
   }
 }

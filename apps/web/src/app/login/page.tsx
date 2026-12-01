@@ -6,6 +6,8 @@ import { useRouter, useSearchParams } from 'next/navigation';
 
 import { useAuth } from '@/components/auth/AuthProvider';
 import AuthShell from '@/components/auth/AuthShell';
+import EmailVerificationPrompt from '@/components/auth/EmailVerificationPrompt';
+import AuthChallenge, { type ChallengeState } from '@/components/auth/AuthChallenge';
 import FormField from '@/components/ui/FormField';
 import { AuthRequestError } from '@/lib/api/auth';
 import { getSafeReturnPath } from '@/lib/auth-redirect';
@@ -38,6 +40,9 @@ function LoginContent() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [verificationTicket, setVerificationTicket] = useState<string | null>(null);
+  const [challenge, setChallenge] = useState<ChallengeState>({ ready: false });
+  const [challengeAttempt, setChallengeAttempt] = useState(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
@@ -49,7 +54,7 @@ function LoginContent() {
   const handleSubmit: FormSubmitHandler = async event => {
     event.preventDefault();
 
-    if (isSubmitting) return;
+    if (isSubmitting || !challenge.ready) return;
 
     setError('');
     setIsSubmitting(true);
@@ -58,17 +63,22 @@ function LoginContent() {
       await login({
         email: email.trim(),
         password,
+        turnstileToken: challenge.token,
       });
 
       // AuthProvider updates authentication state.
       // The effect above handles navigation.
     } catch (error) {
+      if (error instanceof AuthRequestError && error.verificationTicket)
+        setVerificationTicket(error.verificationTicket);
       setError(
-        error instanceof AuthRequestError && error.status === 429
+        error instanceof AuthRequestError
           ? error.message
           : 'Unable to sign in. Check your email and password, then try again.',
       );
     } finally {
+      setChallenge({ ready: false });
+      setChallengeAttempt(value => value + 1);
       setIsSubmitting(false);
     }
   };
@@ -76,6 +86,24 @@ function LoginContent() {
   if (isLoading || isAuthenticated) {
     return <SessionLoading />;
   }
+
+  if (verificationTicket)
+    return (
+      <AuthShell
+        eyebrow="One more step"
+        title="Verify your email."
+        description="Confirm that this email address belongs to you."
+      >
+        <EmailVerificationPrompt
+          ticket={verificationTicket}
+          email={email.trim()}
+          onBack={() => {
+            setVerificationTicket(null);
+            setError('');
+          }}
+        />
+      </AuthShell>
+    );
 
   return (
     <AuthShell eyebrow="Your usual awaits" title="Welcome back." description="Sign in to pick up where you left off.">
@@ -119,6 +147,8 @@ function LoginContent() {
           />
         </FormField>
 
+        <AuthChallenge key={challengeAttempt} action="login" onChange={setChallenge} />
+
         {error && (
           <p
             role="alert"
@@ -130,7 +160,7 @@ function LoginContent() {
 
         <button
           type="submit"
-          disabled={isSubmitting}
+          disabled={isSubmitting || !challenge.ready}
           className="flex min-h-12 w-full items-center justify-center rounded-full bg-cafe-primary px-5 text-sm font-semibold text-cafe-on-primary hover:bg-cafe-primary-hover disabled:cursor-wait disabled:opacity-50"
         >
           {isSubmitting ? 'Signing in...' : 'Sign in'}

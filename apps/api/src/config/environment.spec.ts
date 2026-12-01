@@ -185,3 +185,56 @@ describe('Coffee upload configuration', () => {
     ).toThrow(/CLOUDINARY_CLOUD_NAME is invalid/);
   });
 });
+
+describe('Turnstile configuration', () => {
+  it('rejects invalid switches', () => {
+    expect(() =>
+      validateEnvironment(makeEnvironment({ TURNSTILE_ENABLED: 'yes' })),
+    ).toThrow('TURNSTILE_ENABLED');
+  });
+  it.each(['TURNSTILE_SITE_KEY', 'TURNSTILE_SECRET_KEY'])(
+    'requires %s when enabled',
+    (name) => {
+      expect(() =>
+        validateEnvironment(
+          makeEnvironment({
+            TURNSTILE_ENABLED: 'true',
+            TURNSTILE_SITE_KEY: 'public',
+            TURNSTILE_SECRET_KEY: 'private',
+            [name]: '',
+          }),
+        ),
+      ).toThrow(name);
+    },
+  );
+});
+
+describe('Email verification configuration', () => {
+  const configured = {
+    EMAIL_VERIFICATION_ENABLED: 'true',
+    BREVO_API_KEY: 'test-key',
+    EMAIL_FROM_NAME: 'Caffeinawa',
+    EMAIL_FROM_ADDRESS: 'sender@example.test',
+  };
+  it('accepts a complete configuration', () =>
+    expect(() =>
+      validateEnvironment(makeEnvironment(configured)),
+    ).not.toThrow());
+  it.each(['BREVO_API_KEY', 'EMAIL_FROM_NAME', 'EMAIL_FROM_ADDRESS'])(
+    'requires %s before enforcement',
+    (name) => {
+      expect(() =>
+        validateEnvironment(makeEnvironment({ ...configured, [name]: '' })),
+      ).toThrow(name);
+    },
+  );
+  it.each([
+    { EMAIL_VERIFICATION_ENABLED: 'yes' },
+    { EMAIL_FROM_ADDRESS: 'invalid' },
+    { EMAIL_FROM_NAME: 'invalid\nname' },
+  ])('rejects invalid email configuration', (overrides) => {
+    expect(() =>
+      validateEnvironment(makeEnvironment({ ...configured, ...overrides })),
+    ).toThrow();
+  });
+});

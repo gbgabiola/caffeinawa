@@ -152,4 +152,16 @@ describe('AccountPage', () => {
     expect(mocks.logout).toHaveBeenCalledTimes(1);
     expect(mocks.replace).toHaveBeenCalledWith('/login');
   });
+  it('keeps profile email read-only when ownership verification is required', async () => {
+    const auth = mocks.useAuth();
+    mocks.useAuth.mockReturnValue({ ...auth, customer: { ...auth.customer, emailVerificationRequired: true } });
+    render(<AccountPage />);
+    await userEvent.click(screen.getByRole('button', { name: 'Edit profile' }));
+    expect(screen.getByLabelText('Email address')).toHaveAttribute('readonly');
+    const name = screen.getByLabelText('Name');
+    await userEvent.clear(name);
+    await userEvent.type(name, 'Changed name');
+    await userEvent.click(screen.getByRole('button', { name: 'Save changes' }));
+    await waitFor(() => expect(mocks.updateCustomer).toHaveBeenCalledWith({ name: 'Changed name' }));
+  });
 });

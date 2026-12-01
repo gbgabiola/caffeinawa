@@ -27,7 +27,7 @@ const EMPTY_CUSTOMER_FORM: CustomerFormState = {
 };
 
 export default function AdminCustomersPage() {
-  const { accessToken } = useAuth();
+  const { accessToken, customer: viewer } = useAuth();
   const queryClient = useQueryClient();
   const { search, deferredSearch, setSearch, currentPage, setCurrentPage } = useAdminListState();
   const {
@@ -171,18 +171,31 @@ export default function AdminCustomersPage() {
 
                         <td className="px-6 py-4 align-top">
                           {isEditing ? (
-                            <input
-                              type="email"
-                              value={form.email}
-                              onChange={event =>
-                                setForm(current => ({
-                                  ...current,
-                                  email: event.target.value,
-                                }))
-                              }
-                              className="w-full rounded-lg border border-cafe-input-border bg-cafe-paper px-3 py-2 text-sm text-cafe-espresso shadow-sm outline-none placeholder:text-cafe-muted focus:border-cafe-accent focus:ring-2 focus:ring-cafe-accent/25"
-                              aria-label="Customer email"
-                            />
+                            <div>
+                              <input
+                                type="email"
+                                readOnly={viewer?.emailVerificationRequired === true}
+                                title={
+                                  viewer?.emailVerificationRequired
+                                    ? 'Email changes must be verified from the customer Account.'
+                                    : undefined
+                                }
+                                value={form.email}
+                                onChange={event =>
+                                  setForm(current => ({
+                                    ...current,
+                                    email: event.target.value,
+                                  }))
+                                }
+                                className="w-full rounded-lg border border-cafe-input-border bg-cafe-paper px-3 py-2 text-sm text-cafe-espresso shadow-sm outline-none placeholder:text-cafe-muted focus:border-cafe-accent focus:ring-2 focus:ring-cafe-accent/25"
+                                aria-label="Customer email"
+                              />
+                              {viewer?.emailVerificationRequired && (
+                                <p className="mt-2 text-xs text-cafe-muted">
+                                  The customer must confirm email changes from Account.
+                                </p>
+                              )}
+                            </div>
                           ) : (
                             <span className="text-cafe-muted">{customer.email}</span>
                           )}

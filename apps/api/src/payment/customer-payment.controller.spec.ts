@@ -6,6 +6,7 @@ import request from 'supertest';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CustomerPaymentController } from './customer-payment.controller.js';
 import { PayMongoCheckoutService } from './paymongo-checkout.service.js';
+import { PrismaService } from '../database/prisma.service.js';
 import { AuthThrottlerGuard } from '../auth/guards/auth-throttler.guard.js';
 
 let app: INestApplication;
@@ -13,12 +14,11 @@ let token: string;
 const checkout = { resume: vi.fn(), status: vi.fn() };
 beforeEach(async () => {
   vi.stubEnv('AUTH_CLIENT_IP_SOURCE', 'socket');
-  checkout.resume
-    .mockReset()
-    .mockResolvedValue({
-      status: 'unavailable',
-      message: 'Review this order.',
-    });
+  vi.stubEnv('EMAIL_VERIFICATION_ENABLED', 'false');
+  checkout.resume.mockReset().mockResolvedValue({
+    status: 'unavailable',
+    message: 'Review this order.',
+  });
   checkout.status
     .mockReset()
     .mockResolvedValue({ canResume: false, message: '' });
@@ -33,18 +33,20 @@ beforeEach(async () => {
     controllers: [CustomerPaymentController],
     providers: [
       AuthThrottlerGuard,
+      {
+        provide: PrismaService,
+        useValue: { customer: { findUnique: vi.fn() } },
+      },
       { provide: PayMongoCheckoutService, useValue: checkout },
     ],
   }).compile();
   app = module.createNestApplication();
   await app.init();
-  token = await app
-    .get(JwtService)
-    .signAsync({
-      sub: 'customer',
-      email: 'test@example.test',
-      role: 'CUSTOMER',
-    });
+  token = await app.get(JwtService).signAsync({
+    sub: 'customer',
+    email: 'test@example.test',
+    role: 'CUSTOMER',
+  });
 });
 afterEach(async () => {
   if (app) await app.close();

@@ -1,3 +1,4 @@
+import { ChallengeDto } from './challenge.dto.js';
 import {
   IsEmail,
   IsNotEmpty,
@@ -6,7 +7,7 @@ import {
   MinLength,
 } from 'class-validator';
 
-export class RegisterDto {
+export class RegisterDto extends ChallengeDto {
   @IsString()
   @IsNotEmpty()
   @MaxLength(100)

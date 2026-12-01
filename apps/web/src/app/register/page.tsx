@@ -6,6 +6,8 @@ import { useRouter, useSearchParams } from 'next/navigation';
 
 import { useAuth } from '@/components/auth/AuthProvider';
 import AuthShell from '@/components/auth/AuthShell';
+import EmailVerificationPrompt from '@/components/auth/EmailVerificationPrompt';
+import AuthChallenge, { type ChallengeState } from '@/components/auth/AuthChallenge';
 import FormField from '@/components/ui/FormField';
 import { AuthRequestError } from '@/lib/api/auth';
 import { getSafeReturnPath } from '@/lib/auth-redirect';
@@ -38,6 +40,9 @@ function RegisterContent() {
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [error, setError] = useState('');
+  const [verificationTicket, setVerificationTicket] = useState<string | null>(null);
+  const [challenge, setChallenge] = useState<ChallengeState>({ ready: false });
+  const [challengeAttempt, setChallengeAttempt] = useState(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
@@ -49,7 +54,7 @@ function RegisterContent() {
   const handleSubmit: FormSubmitHandler = async event => {
     event.preventDefault();
 
-    if (isSubmitting) return;
+    if (isSubmitting || !challenge.ready) return;
 
     setError('');
 
@@ -66,20 +71,26 @@ function RegisterContent() {
     setIsSubmitting(true);
 
     try {
-      await register({
+      const result = await register({
         name: name.trim(),
         email: email.trim(),
         password,
+        turnstileToken: challenge.token,
       });
 
-      router.replace(`${loginHref}&registered=1`);
+      if (result.verificationTicket) {
+        setVerificationTicket(result.verificationTicket);
+        setIsSubmitting(false);
+      } else router.replace(`${loginHref}&registered=1`);
     } catch (error) {
       setError(
-        error instanceof AuthRequestError && error.status === 429
+        error instanceof AuthRequestError
           ? error.message
           : 'Unable to create your account. Check your information and try again.',
       );
 
+      setChallenge({ ready: false });
+      setChallengeAttempt(value => value + 1);
       setIsSubmitting(false);
     }
   };
@@ -87,6 +98,17 @@ function RegisterContent() {
   if (isLoading || isAuthenticated) {
     return <SessionLoading />;
   }
+
+  if (verificationTicket)
+    return (
+      <AuthShell
+        eyebrow="One more step"
+        title="Verify your email."
+        description="Confirm that this email address belongs to you."
+      >
+        <EmailVerificationPrompt ticket={verificationTicket} email={email.trim()} />
+      </AuthShell>
+    );
 
   return (
     <AuthShell
@@ -160,6 +182,8 @@ function RegisterContent() {
           />
         </FormField>
 
+        <AuthChallenge key={challengeAttempt} action="register" onChange={setChallenge} />
+
         {error && (
           <p
             role="alert"
@@ -171,7 +195,7 @@ function RegisterContent() {
 
         <button
           type="submit"
-          disabled={isSubmitting}
+          disabled={isSubmitting || !challenge.ready}
           className="flex min-h-12 w-full items-center justify-center rounded-full bg-cafe-primary px-5 text-sm font-semibold text-cafe-on-primary hover:bg-cafe-primary-hover disabled:cursor-wait disabled:opacity-50"
         >
           {isSubmitting ? 'Creating account...' : 'Create account'}

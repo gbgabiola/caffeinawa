@@ -1,11 +1,13 @@
 import {
   ConflictException,
+  BadRequestException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 
 import { toPaginatedResponse } from '../common/pagination.js';
+import { requiresVerifiedEmail } from '../auth/email-verification.service.js';
 import { PrismaService } from '../database/prisma.service.js';
 import { AdminCustomerEntity } from './entities/admin-customer.entity.js';
 import { CustomerEntity } from './entities/customer.entity.js';
@@ -103,14 +105,20 @@ export class CustomerService {
   }
 
   private async updateRecord(id: string, dto: UpdateCustomerDto) {
-    await this.findOne(id);
+    const existing = await this.findRecord(id);
+    const emailChanged =
+      dto.email !== undefined && dto.email !== existing.email;
+    if (emailChanged && requiresVerifiedEmail())
+      throw new BadRequestException(
+        'Use Change email in Account to verify a new address.',
+      );
 
     try {
       const customer = await this.prisma.customer.update({
         where: { id },
         data: {
           ...(dto.name !== undefined && { name: dto.name }),
-          ...(dto.email !== undefined && { email: dto.email }),
+          ...(emailChanged && { email: dto.email, emailVerifiedAt: null }),
         },
       });
 
