@@ -42,15 +42,17 @@ export default function AuthChallenge({
   const [scriptReady, setScriptReady] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
+  const [slow, setSlow] = useState(false);
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     const controller = new AbortController();
+    const slowNotice = window.setTimeout(() => setSlow(true), 10000);
     void (async () => {
       try {
         const response = await fetch(`${API_URL}/auth/security`, {
           cache: 'no-store',
-          signal: AbortSignal.any([controller.signal, AbortSignal.timeout(10000)]),
+          signal: AbortSignal.any([controller.signal, AbortSignal.timeout(75000)]),
         });
         if (!response.ok) throw new Error();
         const value: unknown = await response.json();
@@ -74,9 +76,14 @@ export default function AuthChallenge({
           setError('Unable to load the security check. Please retry.');
           setLoading(false);
         }
+      } finally {
+        window.clearTimeout(slowNotice);
       }
     })();
-    return () => controller.abort();
+    return () => {
+      window.clearTimeout(slowNotice);
+      controller.abort();
+    };
   }, [attempt, onChange]);
 
   useEffect(() => {
@@ -156,7 +163,9 @@ export default function AuthChallenge({
       <div ref={container} />
       {loading && (
         <p role="status" className="text-sm text-cafe-muted">
-          Loading security check...
+          {slow
+            ? 'The server is taking longer to respond. Please wait while the security check loads.'
+            : 'Loading security check...'}
         </p>
       )}
       {error && (
@@ -170,6 +179,7 @@ export default function AuthChallenge({
             onClick={() => {
               onChange({ ready: false });
               setLoading(true);
+              setSlow(false);
               setError('');
               setSiteKey(null);
               setAttempt(value => value + 1);
