@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 
 import { useAuth } from '@/components/auth/AuthProvider';
 import AuthShell from '@/components/auth/AuthShell';
+import EmailVerificationPrompt from '@/components/auth/EmailVerificationPrompt';
 import AuthChallenge, { type ChallengeState } from '@/components/auth/AuthChallenge';
 import FormField from '@/components/ui/FormField';
 import { AuthRequestError } from '@/lib/api/auth';
@@ -39,6 +40,7 @@ function RegisterContent() {
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [error, setError] = useState('');
+  const [verificationTicket, setVerificationTicket] = useState<string | null>(null);
   const [challenge, setChallenge] = useState<ChallengeState>({ ready: false });
   const [challengeAttempt, setChallengeAttempt] = useState(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -69,14 +71,17 @@ function RegisterContent() {
     setIsSubmitting(true);
 
     try {
-      await register({
+      const result = await register({
         name: name.trim(),
         email: email.trim(),
         password,
         turnstileToken: challenge.token,
       });
 
-      router.replace(`${loginHref}&registered=1`);
+      if (result.verificationTicket) {
+        setVerificationTicket(result.verificationTicket);
+        setIsSubmitting(false);
+      } else router.replace(`${loginHref}&registered=1`);
     } catch (error) {
       setError(
         error instanceof AuthRequestError
@@ -93,6 +98,17 @@ function RegisterContent() {
   if (isLoading || isAuthenticated) {
     return <SessionLoading />;
   }
+
+  if (verificationTicket)
+    return (
+      <AuthShell
+        eyebrow="One more step"
+        title="Verify your email."
+        description="Confirm that this email address belongs to you."
+      >
+        <EmailVerificationPrompt ticket={verificationTicket} email={email.trim()} />
+      </AuthShell>
+    );
 
   return (
     <AuthShell

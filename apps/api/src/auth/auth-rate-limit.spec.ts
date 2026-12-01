@@ -27,6 +27,7 @@ describe('Authentication rate limits', () => {
     vi.resetAllMocks();
     vi.stubEnv('AUTH_CLIENT_IP_SOURCE', 'socket');
     vi.stubEnv('TURNSTILE_ENABLED', 'false');
+    vi.stubEnv('EMAIL_VERIFICATION_ENABLED', 'false');
     vi.stubEnv('RENDER', 'false');
     vi.stubEnv('RENDER_SERVICE_TYPE', 'web');
 
@@ -291,7 +292,11 @@ describe('Authentication rate limits', () => {
       .get('/api/auth/security')
       .expect(200);
     expect(result.headers['cache-control']).toBe('no-store');
-    expect(result.body).toEqual({ enabled: true, siteKey: 'public-key' });
+    expect(result.body).toEqual({
+      enabled: true,
+      siteKey: 'public-key',
+      emailVerificationRequired: false,
+    });
   });
 
   it('allows a valid login challenge once and rejects its replay', async () => {

@@ -208,3 +208,33 @@ describe('Turnstile configuration', () => {
     },
   );
 });
+
+describe('Email verification configuration', () => {
+  const configured = {
+    EMAIL_VERIFICATION_ENABLED: 'true',
+    BREVO_API_KEY: 'test-key',
+    EMAIL_FROM_NAME: 'Caffeinawa',
+    EMAIL_FROM_ADDRESS: 'sender@example.test',
+  };
+  it('accepts a complete configuration', () =>
+    expect(() =>
+      validateEnvironment(makeEnvironment(configured)),
+    ).not.toThrow());
+  it.each(['BREVO_API_KEY', 'EMAIL_FROM_NAME', 'EMAIL_FROM_ADDRESS'])(
+    'requires %s before enforcement',
+    (name) => {
+      expect(() =>
+        validateEnvironment(makeEnvironment({ ...configured, [name]: '' })),
+      ).toThrow(name);
+    },
+  );
+  it.each([
+    { EMAIL_VERIFICATION_ENABLED: 'yes' },
+    { EMAIL_FROM_ADDRESS: 'invalid' },
+    { EMAIL_FROM_NAME: 'invalid\nname' },
+  ])('rejects invalid email configuration', (overrides) => {
+    expect(() =>
+      validateEnvironment(makeEnvironment({ ...configured, ...overrides })),
+    ).toThrow();
+  });
+});

@@ -10,6 +10,7 @@ import {
 import { Throttle } from '@nestjs/throttler';
 
 import { AuthService } from './auth.service.js';
+import { requiresVerifiedEmail } from './email-verification.service.js';
 import { TurnstileService } from './turnstile.service.js';
 import { LoginDto } from './dto/login.dto.js';
 import { RegisterDto } from './dto/register.dto.js';
@@ -28,7 +29,10 @@ export class AuthController {
   @Get('security')
   @Header('Cache-Control', 'no-store')
   security() {
-    return this.turnstile.configuration();
+    return {
+      ...this.turnstile.configuration(),
+      emailVerificationRequired: requiresVerifiedEmail(),
+    };
   }
 
   @Post('register')

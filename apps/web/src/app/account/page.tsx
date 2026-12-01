@@ -8,6 +8,7 @@ import type { LoginCustomer, UpdateCustomerInput } from '@/lib/api/auth';
 
 import { useAuth } from '@/components/auth/AuthProvider';
 import FormField from '@/components/ui/FormField';
+import AccountEmailVerification from '@/components/auth/AccountEmailVerification';
 
 type FormSubmitHandler = NonNullable<ComponentProps<'form'>['onSubmit']>;
 
@@ -74,7 +75,7 @@ function AccountForm({ customer, updateCustomer }: AccountFormProps) {
     setIsSaving(true);
 
     try {
-      await updateCustomer({ name, email });
+      await updateCustomer(customer.emailVerificationRequired ? { name } : { name, email });
 
       setDraft(null);
       setMessage('Your profile has been updated.');
@@ -141,7 +142,7 @@ function AccountForm({ customer, updateCustomer }: AccountFormProps) {
             spellCheck={false}
             required
             maxLength={255}
-            readOnly={!editing}
+            readOnly={!editing || customer.emailVerificationRequired === true}
             disabled={isSaving}
             value={values.email}
             onChange={event => {
@@ -155,7 +156,9 @@ function AccountForm({ customer, updateCustomer }: AccountFormProps) {
 
         {editing && (
           <p className="text-xs leading-6 text-cafe-muted">
-            If you change your email address, use the new address the next time you sign in.
+            {customer.emailVerificationRequired
+              ? 'Use Change email below to verify a new address.'
+              : 'If you change your email address, use the new address the next time you sign in.'}
           </p>
         )}
 
@@ -205,7 +208,7 @@ function AccountForm({ customer, updateCustomer }: AccountFormProps) {
 export default function AccountPage() {
   const router = useRouter();
 
-  const { customer, isAuthenticated, isLoading, updateCustomer, logout } = useAuth();
+  const { customer, accessToken, isAuthenticated, isLoading, updateCustomer, logout } = useAuth();
 
   useEffect(() => {
     if (!isLoading && !isAuthenticated) {
@@ -308,7 +311,12 @@ export default function AccountPage() {
             </button>
           </aside>
 
-          <AccountForm key={customer.id} customer={customer} updateCustomer={updateCustomer} />
+          <div>
+            <AccountForm key={customer.id} customer={customer} updateCustomer={updateCustomer} />
+            {accessToken && (
+              <AccountEmailVerification key={customer.id} customer={customer} accessToken={accessToken} />
+            )}
+          </div>
         </div>
       </div>
     </main>

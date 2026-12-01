@@ -5,6 +5,9 @@ import { ThrottlerModule } from '@nestjs/throttler';
 import { AdminController } from './admin.controller.js';
 import { AuthController } from './auth.controller.js';
 import { AuthService } from './auth.service.js';
+import { EmailVerificationController } from './email-verification.controller.js';
+import { EmailVerificationService } from './email-verification.service.js';
+import { BrevoEmailService } from './brevo-email.service.js';
 import { TurnstileService } from './turnstile.service.js';
 import { AuthThrottlerGuard } from './guards/auth-throttler.guard.js';
 import { AdminGuard } from './guards/admin.guard.js';
@@ -25,8 +28,15 @@ import { AdminGuard } from './guards/admin.guard.js';
       },
     ]),
   ],
-  controllers: [AuthController, AdminController],
-  providers: [TurnstileService, AuthService, AdminGuard, AuthThrottlerGuard],
+  controllers: [AuthController, AdminController, EmailVerificationController],
+  providers: [
+    EmailVerificationService,
+    BrevoEmailService,
+    TurnstileService,
+    AuthService,
+    AdminGuard,
+    AuthThrottlerGuard,
+  ],
   exports: [
     AuthService,
     JwtModule,

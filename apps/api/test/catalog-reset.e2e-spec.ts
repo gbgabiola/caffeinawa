@@ -24,6 +24,10 @@ describe('Coordinated catalog reset', () => {
         [admin, `${admin}@example.test`, customer, `${customer}@example.test`],
       );
       await client.query(
+        `UPDATE "Customer" SET "emailVerifiedAt"='2026-01-01T00:00:00Z' WHERE id=$1`,
+        [admin],
+      );
+      await client.query(
         `UPDATE "SiteSettings" SET location='Preserved location',revision=7,"instagramUrl"='https://instagram.com/caffeinawa' WHERE id='main'`,
       );
       await client.query(
@@ -41,6 +45,21 @@ describe('Coordinated catalog reset', () => {
           )
         ).rows[0].passwordHash,
       ).toBe('synthetic-preserved-hash');
+      expect(
+        (
+          await client.query(
+            'SELECT "emailVerifiedAt"::text AS "emailVerifiedAt" FROM "Customer" WHERE id=$1',
+            [admin],
+          )
+        ).rows[0].emailVerifiedAt,
+      ).toBe('2026-01-01 00:00:00');
+      expect(
+        (
+          await client.query(
+            'SELECT count(*)::int AS count FROM "EmailVerification"',
+          )
+        ).rows[0].count,
+      ).toBe(0);
       expect(
         (
           await client.query(
@@ -85,7 +104,7 @@ describe('Coordinated catalog reset', () => {
             'SELECT count(*)::int AS count FROM "_prisma_migrations"',
           )
         ).rows[0].count,
-      ).toBe(4);
+      ).toBe(5);
     } finally {
       await client.query('ROLLBACK');
     }

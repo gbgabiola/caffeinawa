@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 
 import { useAuth } from '@/components/auth/AuthProvider';
 import AuthShell from '@/components/auth/AuthShell';
+import EmailVerificationPrompt from '@/components/auth/EmailVerificationPrompt';
 import AuthChallenge, { type ChallengeState } from '@/components/auth/AuthChallenge';
 import FormField from '@/components/ui/FormField';
 import { AuthRequestError } from '@/lib/api/auth';
@@ -39,6 +40,7 @@ function LoginContent() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [verificationTicket, setVerificationTicket] = useState<string | null>(null);
   const [challenge, setChallenge] = useState<ChallengeState>({ ready: false });
   const [challengeAttempt, setChallengeAttempt] = useState(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -67,6 +69,8 @@ function LoginContent() {
       // AuthProvider updates authentication state.
       // The effect above handles navigation.
     } catch (error) {
+      if (error instanceof AuthRequestError && error.verificationTicket)
+        setVerificationTicket(error.verificationTicket);
       setError(
         error instanceof AuthRequestError
           ? error.message
@@ -82,6 +86,17 @@ function LoginContent() {
   if (isLoading || isAuthenticated) {
     return <SessionLoading />;
   }
+
+  if (verificationTicket)
+    return (
+      <AuthShell
+        eyebrow="One more step"
+        title="Verify your email."
+        description="Confirm that this email address belongs to you."
+      >
+        <EmailVerificationPrompt ticket={verificationTicket} email={email.trim()} />
+      </AuthShell>
+    );
 
   return (
     <AuthShell eyebrow="Your usual awaits" title="Welcome back." description="Sign in to pick up where you left off.">

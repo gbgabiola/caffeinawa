@@ -17,6 +17,10 @@ Copy `.env.example` to `apps/api/.env` on first setup. Keep values private.
 | `TURNSTILE_ENABLED` | Optional; `false`. Enable after configuring the widget. |
 | `TURNSTILE_SITE_KEY` | Public widget key; required when Turnstile is enabled. |
 | `TURNSTILE_SECRET_KEY` | Private verification key; required when Turnstile is enabled. |
+| `EMAIL_VERIFICATION_ENABLED` | Optional; `false` during rollout. When enabled, all accounts require verification. |
+| `BREVO_API_KEY` | Private standard API key with transactional-email sending access. |
+| `EMAIL_FROM_NAME` | Verified sender display name, such as `Caffeinawa`. |
+| `EMAIL_FROM_ADDRESS` | Verified Brevo sender email. Required with the other email settings. |
 | `TEST_DATABASE_URL` | Required only for database tests; separate database with `test` in its name. |
 | `PAYMONGO_ENABLED` | Optional; `false` for cash-only new checkout. |
 | `PAYMONGO_MODE` | `test` or `live`; required when PayMongo is enabled. |
@@ -67,6 +71,18 @@ requires provider review; it must not trigger another creation attempt. Signed
 webhooks at `/api/webhooks/paymongo` validate mode, amount and currency before
 idempotent settlement. Paid cancellation does not automatically refund.
 Use synthetic data and the provider simulator for payment checks, never real transfers.
+
+## Email verification rollout
+
+Deploy with `EMAIL_VERIFICATION_ENABLED=false` and the Brevo sender configured.
+From Account, verify the existing admin email and confirm delivery before enabling
+enforcement. No existing account is automatically marked verified. Enable Turnstile
+only after the API and frontend are deployed with their matching configuration.
+
+Links expire in 30 minutes and are confirmed explicitly. Resends are limited to one
+per minute and five per hour per account. A new address replaces the old one only
+after password confirmation and email verification. Delivery failures are not retried
+automatically; check the inbox before requesting another link.
 
 ## Coffee photos
 

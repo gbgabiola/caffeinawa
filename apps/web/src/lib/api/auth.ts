@@ -6,10 +6,15 @@ export class AuthRequestError extends Error {
   constructor(
     readonly status: number,
     message: string,
+    readonly verificationTicket?: string,
   ) {
     super(message);
     this.name = 'AuthRequestError';
   }
+}
+
+export interface RegisterResponse extends Customer {
+  verificationTicket?: string;
 }
 
 export interface RegisterInput {
@@ -27,6 +32,9 @@ export interface LoginInput {
 
 export interface LoginCustomer extends Customer {
   role: 'CUSTOMER' | 'ADMIN';
+  emailVerified?: boolean;
+  emailVerificationRequired?: boolean;
+  emailVerificationAvailable?: boolean;
 }
 
 export interface LoginResponse {
@@ -40,19 +48,26 @@ export interface UpdateCustomerInput {
 }
 
 async function checkChallengeError(response: Response) {
-  if (![400, 503].includes(response.status)) return;
+  if (![400, 403, 503].includes(response.status)) return;
   const data: unknown = await response
     .clone()
     .json()
     .catch(() => null);
   if (!data || typeof data !== 'object' || !('code' in data)) return;
+  if (
+    data.code === 'EMAIL_VERIFICATION_REQUIRED' &&
+    'verificationTicket' in data &&
+    typeof data.verificationTicket === 'string' &&
+    data.verificationTicket.length <= 2048
+  )
+    throw new AuthRequestError(403, 'Verify your email before signing in.', data.verificationTicket);
   if (data.code === 'CAPTCHA_FAILED')
     throw new AuthRequestError(response.status, 'Please complete the security check and try again.');
   if (data.code === 'CAPTCHA_UNAVAILABLE')
     throw new AuthRequestError(response.status, 'The security check is unavailable. Please try again.');
 }
 
-export async function register(input: RegisterInput): Promise<Customer> {
+export async function register(input: RegisterInput): Promise<RegisterResponse> {
   const response = await fetch(`${API_URL}/auth/register`, {
     method: 'POST',
     headers: {
@@ -132,3 +147,55 @@ export async function updateCurrentCustomer(accessToken: string, input: UpdateCu
 
   return response.json();
 }
+
+async function emailRequest(
+  path: string,
+  input: object,
+  accessToken?: string,
+): Promise<{ verificationTicket?: string; alreadyVerified?: boolean }> {
+  const response = await fetch(`${API_URL}/auth/email/${path}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}) },
+    body: JSON.stringify(input),
+    cache: 'no-store',
+    signal: AbortSignal.timeout(15000),
+  });
+  if (!response.ok) {
+    const messages: Record<number, string> = {
+      400: 'This link is invalid, expired or already used. Try signing in or request a new link.',
+      401: 'Your password or verification session is invalid. Please sign in again.',
+      409: 'Unable to use that email address. Please try another.',
+      429: 'Please wait before requesting another link. Requests are limited to five per hour.',
+      503: 'Unable to confirm email delivery. Check your inbox before requesting another link.',
+    };
+    throw new AuthRequestError(
+      response.status,
+      messages[response.status] ?? 'Unable to complete email verification. Please try again.',
+    );
+  }
+  const result: unknown = await response.json().catch(() => null);
+  if (!result || typeof result !== 'object')
+    throw new Error('Unable to confirm the response. Check your inbox or try signing in.');
+  if (path === 'confirm' && (!('verified' in result) || result.verified !== true))
+    throw new Error('Unable to confirm verification. Try signing in or request a new link.');
+  if (
+    path === 'ticket' &&
+    (!('verificationTicket' in result) ||
+      typeof result.verificationTicket !== 'string' ||
+      !result.verificationTicket ||
+      result.verificationTicket.length > 2048)
+  )
+    throw new Error('Unable to start email verification.');
+  if (
+    ['request', 'change'].includes(path) &&
+    !('requested' in result && result.requested === true) &&
+    !('alreadyVerified' in result && result.alreadyVerified === true)
+  )
+    throw new Error('Unable to confirm the response. Check your inbox before requesting another link.');
+  return result;
+}
+export const requestVerificationEmail = (ticket: string) => emailRequest('request', { ticket });
+export const confirmEmail = (token: string) => emailRequest('confirm', { token });
+export const getVerificationTicket = (accessToken: string) => emailRequest('ticket', {}, accessToken);
+export const requestEmailChange = (accessToken: string, email: string, password: string) =>
+  emailRequest('change', { email, password }, accessToken);

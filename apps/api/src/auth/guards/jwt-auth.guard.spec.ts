@@ -1,8 +1,12 @@
 import { UnauthorizedException, type ExecutionContext } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import type { PrismaService } from '../../database/prisma.service.js';
 import { JwtAuthGuard } from './jwt-auth.guard.js';
+
+afterEach(() => vi.unstubAllEnvs());
+const prisma = { customer: { findUnique: vi.fn() } };
 
 const jwtService = new JwtService({
   secret: 'unit-test-jwt-secret',
@@ -40,7 +44,10 @@ describe('JwtAuthGuard claims validation', () => {
     });
 
     const { request, context } = makeRequest(token);
-    const guard = new JwtAuthGuard(jwtService);
+    const guard = new JwtAuthGuard(
+      jwtService,
+      prisma as unknown as PrismaService,
+    );
 
     await expect(guard.canActivate(context)).resolves.toBe(true);
 
@@ -81,7 +88,10 @@ describe('JwtAuthGuard claims validation', () => {
     });
 
     const { request, context } = makeRequest(token);
-    const guard = new JwtAuthGuard(jwtService);
+    const guard = new JwtAuthGuard(
+      jwtService,
+      prisma as unknown as PrismaService,
+    );
 
     await expect(guard.canActivate(context)).rejects.toBeInstanceOf(
       UnauthorizedException,
@@ -104,7 +114,10 @@ describe('JwtAuthGuard claims validation', () => {
     );
 
     const { context } = makeRequest(token);
-    const guard = new JwtAuthGuard(jwtService);
+    const guard = new JwtAuthGuard(
+      jwtService,
+      prisma as unknown as PrismaService,
+    );
 
     await expect(guard.canActivate(context)).rejects.toBeInstanceOf(
       UnauthorizedException,
@@ -119,7 +132,10 @@ describe('JwtAuthGuard claims validation', () => {
     });
 
     const { request, context } = makeRequest(token);
-    const guard = new JwtAuthGuard(jwtService);
+    const guard = new JwtAuthGuard(
+      jwtService,
+      prisma as unknown as PrismaService,
+    );
 
     await expect(guard.canActivate(context)).rejects.toBeInstanceOf(
       UnauthorizedException,
@@ -141,12 +157,70 @@ describe('JwtAuthGuard claims validation', () => {
     );
 
     const { request, context } = makeRequest(token);
-    const guard = new JwtAuthGuard(jwtService);
+    const guard = new JwtAuthGuard(
+      jwtService,
+      prisma as unknown as PrismaService,
+    );
 
     await expect(guard.canActivate(context)).rejects.toBeInstanceOf(
       UnauthorizedException,
     );
 
     expect(request.user).toBeUndefined();
+  });
+});
+
+describe('JwtAuthGuard email enforcement', () => {
+  async function check(record: unknown) {
+    vi.stubEnv('EMAIL_VERIFICATION_ENABLED', 'true');
+    prisma.customer.findUnique.mockResolvedValue(record);
+    const token = await jwtService.signAsync(
+      { sub: 'customer-1', email: 'customer@example.com', role: 'CUSTOMER' },
+      { expiresIn: '15m' },
+    );
+    return new JwtAuthGuard(
+      jwtService,
+      prisma as unknown as PrismaService,
+    ).canActivate(makeRequest(token).context);
+  }
+  it('accepts the current verified account', async () => {
+    await expect(
+      check({
+        email: 'customer@example.com',
+        emailVerifiedAt: new Date(),
+        role: 'CUSTOMER',
+      }),
+    ).resolves.toBe(true);
+  });
+  it.each([
+    null,
+    { email: 'customer@example.com', emailVerifiedAt: null, role: 'CUSTOMER' },
+    { email: 'new@example.com', emailVerifiedAt: new Date(), role: 'CUSTOMER' },
+    {
+      email: 'customer@example.com',
+      emailVerifiedAt: new Date(),
+      role: 'ADMIN',
+    },
+  ])(
+    'rejects old tokens for missing, unverified or changed accounts',
+    async (record) => {
+      await expect(check(record)).rejects.toMatchObject({ status: 401 });
+    },
+  );
+  it('does not log users out because the database is unavailable', async () => {
+    vi.stubEnv('EMAIL_VERIFICATION_ENABLED', 'true');
+    prisma.customer.findUnique.mockRejectedValueOnce(
+      new Error('database down'),
+    );
+    const token = await jwtService.signAsync(
+      { sub: 'customer-1', email: 'customer@example.com', role: 'CUSTOMER' },
+      { expiresIn: '15m' },
+    );
+    await expect(
+      new JwtAuthGuard(
+        jwtService,
+        prisma as unknown as PrismaService,
+      ).canActivate(makeRequest(token).context),
+    ).rejects.toMatchObject({ status: 503 });
   });
 });

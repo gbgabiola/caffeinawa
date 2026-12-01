@@ -28,11 +28,13 @@ model Coffee {
 }
 
 model Customer {
-  id           String       @id @default(uuid())
-  name         String
-  email        String       @unique
-  passwordHash String?
-  role         CustomerRole @default(CUSTOMER)
+  id                String             @id @default(uuid())
+  name              String
+  email             String             @unique
+  emailVerifiedAt   DateTime?
+  emailVerification EmailVerification?
+  passwordHash      String?
+  role              CustomerRole       @default(CUSTOMER)
 
   checkoutRequests CheckoutRequest[]
   cart             Cart?
@@ -242,4 +244,16 @@ model SiteSettings {
   facebookUrl     String
   revision        Int      @default(0)
   updatedAt       DateTime @default(now()) @updatedAt
+}
+
+model EmailVerification {
+  customerId      String    @id
+  sourceEmail     String
+  email           String
+  tokenHash       String?   @unique
+  expiresAt       DateTime?
+  requestedAt     DateTime
+  windowStartedAt DateTime
+  sendCount       Int       @default(1)
+  customer        Customer  @relation(fields: [customerId], references: [id], onDelete: Cascade)
 }
