@@ -35,6 +35,7 @@ export default function AuthShell({ eyebrow, title, description, children }: Aut
 
           <Link
             href="/menu"
+            prefetch={false}
             className="inline-flex min-h-11 w-fit items-center gap-3 text-sm font-medium underline underline-offset-8"
           >
             Explore the menu
@@ -45,6 +46,7 @@ export default function AuthShell({ eyebrow, title, description, children }: Aut
         <section className="px-6 py-8 sm:px-10 sm:py-10">
           <Link
             href="/menu"
+            prefetch={false}
             className="inline-flex min-h-11 items-center gap-2 text-sm text-cafe-muted hover:text-cafe-espresso"
           >
             <span aria-hidden="true">←</span>

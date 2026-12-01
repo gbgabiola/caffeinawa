@@ -359,6 +359,7 @@ function CustomerCheckout({ customerId, accessToken }: CustomerCheckoutProps) {
 
             <Link
               href="/menu"
+              prefetch={false}
               className="mt-6 inline-flex min-h-12 items-center justify-center rounded-full bg-cafe-primary px-7 text-sm font-semibold text-cafe-on-primary hover:bg-cafe-primary-hover"
             >
               Explore the menu

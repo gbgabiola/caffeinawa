@@ -259,6 +259,7 @@ function OrderLookup({ orderId, accessToken, paymentCheckoutUnavailable }: Order
 
               <Link
                 href="/menu"
+                prefetch={false}
                 className="flex min-h-12 flex-1 items-center justify-center rounded-full border border-cafe-border px-5 text-sm font-semibold hover:bg-cafe-soft"
               >
                 Back to the menu
@@ -298,6 +299,7 @@ function SuccessContent() {
 
           <Link
             href="/menu"
+            prefetch={false}
             className="mt-6 inline-flex min-h-12 items-center justify-center rounded-full bg-cafe-primary px-7 text-sm font-semibold text-cafe-on-primary hover:bg-cafe-primary-hover"
           >
             Back to the menu

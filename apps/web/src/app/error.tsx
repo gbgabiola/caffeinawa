@@ -44,6 +44,7 @@ export default function ErrorPage({ reset }: ErrorPageProps) {
 
           <Link
             href="/menu"
+            prefetch={false}
             className="flex min-h-12 flex-1 items-center justify-center rounded-full border border-cafe-border px-6 text-sm font-semibold hover:bg-cafe-soft"
           >
             Back to the menu

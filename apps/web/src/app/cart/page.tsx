@@ -111,6 +111,7 @@ function CustomerCart({ customerId, accessToken }: CustomerCartProps) {
       <div className="mx-auto max-w-7xl px-5 py-10 sm:px-8 sm:py-14">
         <Link
           href="/menu"
+          prefetch={false}
           className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-cafe-muted hover:text-cafe-espresso"
         >
           <span aria-hidden="true">←</span>
@@ -180,6 +181,7 @@ function CustomerCart({ customerId, accessToken }: CustomerCartProps) {
 
             <Link
               href="/menu"
+              prefetch={false}
               className="mt-6 inline-flex min-h-12 items-center justify-center rounded-full bg-cafe-primary px-7 text-sm font-semibold text-cafe-on-primary hover:bg-cafe-primary-hover"
             >
               Explore the menu
@@ -335,6 +337,7 @@ function CustomerCart({ customerId, accessToken }: CustomerCartProps) {
 
               <Link
                 href="/menu"
+                prefetch={false}
                 className="mt-3 flex min-h-11 items-center justify-center text-sm font-medium text-cafe-muted hover:text-cafe-espresso"
               >
                 Add another favorite

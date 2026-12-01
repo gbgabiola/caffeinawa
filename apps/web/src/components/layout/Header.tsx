@@ -74,6 +74,7 @@ export function Header() {
               <li key={link.href}>
                 <Link
                   href={link.href}
+                  prefetch={link.href === '/menu' ? false : undefined}
                   aria-current={isActive(link.href) ? 'page' : undefined}
                   className={`inline-flex min-h-11 items-center border-b-2 text-sm font-medium transition-colors ${
                     isActive(link.href)
@@ -168,6 +169,7 @@ export function Header() {
                   <li key={link.href}>
                     <Link
                       href={link.href}
+                      prefetch={link.href === '/menu' ? false : undefined}
                       onClick={closeMobileMenu}
                       aria-current={isActive(link.href) ? 'page' : undefined}
                       className={`flex min-h-12 items-center rounded-xl px-4 text-sm font-medium ${

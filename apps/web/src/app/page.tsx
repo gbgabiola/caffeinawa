@@ -45,6 +45,7 @@ export default function HomePage() {
             <div className="mt-8 flex flex-col gap-3 min-[400px]:flex-row">
               <Link
                 href="/menu"
+                prefetch={false}
                 className="inline-flex min-h-12 items-center justify-center gap-4 rounded-full bg-cafe-primary px-7 text-sm font-semibold text-cafe-on-primary transition-colors hover:bg-cafe-primary-hover"
               >
                 Explore the menu
@@ -90,6 +91,7 @@ export default function HomePage() {
 
           <Link
             href="/menu"
+            prefetch={false}
             className="mt-4 inline-flex min-h-11 items-center gap-3 text-sm font-semibold text-cafe-accent underline underline-offset-8"
           >
             Find your favorite
@@ -154,6 +156,7 @@ export default function HomePage() {
 
           <Link
             href="/menu"
+            prefetch={false}
             className="inline-flex min-h-12 w-full shrink-0 items-center justify-center gap-4 rounded-full bg-cafe-cream px-7 text-sm font-semibold text-cafe-espresso transition-colors hover:bg-cafe-soft sm:w-fit"
           >
             Browse the menu
