@@ -1,6 +1,6 @@
 # Caffeinawa
 
-[![README views](https://hits.sh/github.com/gbgabiola/caffeinawa.svg?label=README%20views&color=a4521c)](https://hits.sh/github.com/gbgabiola/caffeinawa/)
+[![Repo Views](https://hits.sh/github.com/gbgabiola/caffeinawa.svg?label=Repo%20Views&color=a4521c)](https://hits.sh/github.com/gbgabiola/caffeinawa/)
 
 Coffee ordering with customer accounts, configurable drinks, cash or PayMongo
 payments, and admin tools for the catalog, orders and site details.
