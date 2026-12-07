@@ -8,3 +8,9 @@ allowBuilds:
   msgpackr-extract: true
   prisma: true
   unrs-resolver: true
+
+# Remove these once upstream dependencies require the patched versions.
+overrides:
+  'cross-spawn@>=7.0.0 <7.1.1': '7.1.1'
+  '@prisma/config@7.10.1>effect': '3.22.1'
+  'fast-uri@>=3.0.0 <3.1.9': '3.1.9'
