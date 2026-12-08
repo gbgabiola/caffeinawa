@@ -20,8 +20,8 @@ vi.mock('@/components/auth/AuthProvider', () => ({
   useAuth: mocks.useAuth,
 }));
 
-vi.mock('@/components/admin/AdminNav', () => ({
-  default: () => <nav>Admin navigation</nav>,
+vi.mock('@/components/admin/AdminShell', () => ({
+  default: ({ children }: { children: ReactNode }) => <><nav>Admin navigation</nav>{children}</>,
 }));
 
 vi.mock('@/components/providers/QueryProvider', () => ({

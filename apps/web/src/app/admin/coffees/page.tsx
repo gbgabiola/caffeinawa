@@ -264,13 +264,13 @@ export default function AdminCoffeesPage() {
   }
 
   return (
-    <div className="px-6 py-8 lg:px-8">
+    <main className="px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
       <div className="mx-auto max-w-7xl">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
-            <p className="text-sm font-medium text-cafe-muted">Caffeinawa Admin</p>
+            <p className="text-sm font-medium text-cafe-muted">Workspace</p>
 
-            <h1 className="mt-2 text-3xl font-semibold tracking-tight text-cafe-espresso">Coffee</h1>
+            <h1 className="mt-2 text-3xl font-semibold tracking-tight text-cafe-espresso">Drinks</h1>
 
             <p className="mt-3 text-cafe-muted">Create, edit, and manage the coffee menu.</p>
           </div>
@@ -626,6 +626,6 @@ export default function AdminCoffeesPage() {
           </div>
         </Dialog>
       )}
-    </div>
+    </main>
   );
 }

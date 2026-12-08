@@ -1,65 +1,90 @@
 import Link from 'next/link';
-
+import { AdminIcon } from '@/components/admin/AdminNav';
 import StoreOrderingPanel from '@/features/store/StoreOrderingPanel';
+
+const areas = [
+  {
+    href: '/admin/coffees',
+    title: 'Drinks',
+    icon: 'drinks',
+    description: 'Edit your menu, photos, sizes and available options.',
+    action: 'Manage menu',
+  },
+  {
+    href: '/admin/settings',
+    title: 'Site details',
+    icon: 'site',
+    description: 'Update your homepage, contact details and social profiles.',
+    action: 'Edit website',
+  },
+  {
+    href: '/admin/orders',
+    title: 'Orders',
+    icon: 'orders',
+    description: 'Review incoming orders and keep preparation moving.',
+    action: 'Manage orders',
+  },
+  {
+    href: '/admin/payments',
+    title: 'Payments',
+    icon: 'payments',
+    description: 'View payments and confirm cash transactions.',
+    action: 'View payments',
+  },
+  {
+    href: '/admin/payments/reconciliation',
+    title: 'Payment checks',
+    icon: 'checks',
+    description: 'Review payments that need attention before marking them resolved.',
+    action: 'Review payments',
+  },
+  {
+    href: '/admin/customers',
+    title: 'Customers',
+    icon: 'customers',
+    description: 'Find customer accounts and manage their details.',
+    action: 'View customers',
+  },
+];
 
 export default function AdminPage() {
   return (
-    <div className="px-6 py-8 lg:px-8">
+    <main className="px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
       <div className="mx-auto max-w-6xl">
-        <div>
-          <p className="text-sm font-medium text-cafe-muted">Caffeinawa Admin</p>
-
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight text-cafe-espresso">Dashboard</h1>
-
-          <p className="mt-3 max-w-2xl text-cafe-muted">
-            Manage customers, orders, and the coffee catalog from one place.
-          </p>
-        </div>
-
+        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-cafe-muted">
+          Workspace overview
+        </p>
+        <h1 className="mt-2 text-3xl font-semibold tracking-tight text-cafe-espresso">Dashboard</h1>
+        <p className="mt-3 max-w-2xl text-cafe-muted">
+          Your menu, website and daily operations, in one place.
+        </p>
         <StoreOrderingPanel />
-
-        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          <div className="rounded-xl border border-cafe-border bg-cafe-paper p-6 shadow-sm">
-            <p className="text-sm font-medium text-cafe-muted">Customers</p>
-            <p className="mt-2 text-2xl font-semibold text-cafe-espresso">—</p>
-            <p className="mt-1 text-sm text-cafe-muted">Customer management</p>
+        <section aria-labelledby="workspace-content-heading" className="mt-10">
+          <h2 id="workspace-content-heading" className="text-lg font-semibold text-cafe-espresso">
+            Manage your café
+          </h2>
+          <p className="mt-1 text-sm text-cafe-muted">Choose an area to get started.</p>
+          <div className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            {areas.map((area) => (
+              <Link
+                key={area.href}
+                href={area.href}
+                className="cafe-card flex flex-col rounded-xl border border-cafe-border bg-cafe-paper p-5"
+              >
+                <AdminIcon name={area.icon} className="mb-5 h-6 w-6 text-cafe-accent" />
+                <h3 className="font-semibold text-cafe-espresso">{area.title}</h3>
+                <p className="mb-6 mt-2 flex-1 text-sm leading-6 text-cafe-muted">
+                  {area.description}
+                </p>
+                <span className="flex items-center justify-between text-sm font-medium text-cafe-espresso">
+                  {area.action}
+                  <span aria-hidden="true">→</span>
+                </span>
+              </Link>
+            ))}
           </div>
-
-          <div className="rounded-xl border border-cafe-border bg-cafe-paper p-6 shadow-sm">
-            <p className="text-sm font-medium text-cafe-muted">Orders</p>
-            <p className="mt-2 text-2xl font-semibold text-cafe-espresso">—</p>
-            <p className="mt-1 text-sm text-cafe-muted">Order management</p>
-          </div>
-
-          <div className="rounded-xl border border-cafe-border bg-cafe-paper p-6 shadow-sm">
-            <p className="text-sm font-medium text-cafe-muted">Coffee</p>
-            <p className="mt-2 text-2xl font-semibold text-cafe-espresso">—</p>
-            <p className="mt-1 text-sm text-cafe-muted">Catalog management</p>
-          </div>
-
-          <Link
-            href="/admin/payments"
-            className="cafe-card block rounded-xl border border-cafe-border bg-cafe-paper p-6"
-          >
-            <p className="text-sm font-medium text-cafe-muted">Payments</p>
-            <p className="mt-2 text-2xl font-semibold text-cafe-espresso">—</p>
-            <p className="mt-2 text-sm text-cafe-muted">View payments and confirm cash transactions.</p>
-          </Link>
-
-          <Link
-            href="/admin/payments/reconciliation"
-            className="cafe-card block rounded-xl border border-cafe-border bg-cafe-paper p-6"
-          >
-            <p className="text-sm font-medium text-cafe-muted">Payment checks</p>
-
-            <p className="mt-2 text-2xl font-semibold text-cafe-espresso">Review</p>
-
-            <p className="mt-2 text-sm text-cafe-muted">
-              Check payments that could not be matched to an order.
-            </p>
-          </Link>
-        </div>
+        </section>
       </div>
-    </div>
+    </main>
   );
 }

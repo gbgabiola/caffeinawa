@@ -27,6 +27,6 @@ interface AdminTableBodyProps {
   className?: string;
 }
 
-export function AdminTableBody({ children, className = 'divide-y divide-cafe-border' }: AdminTableBodyProps) {
+export function AdminTableBody({ children, className = 'divide-y divide-cafe-border [&>tr:hover]:bg-cafe-soft/40' }: AdminTableBodyProps) {
   return <tbody className={className}>{children}</tbody>;
 }
