@@ -2,10 +2,13 @@
 
 import { useSiteSettings } from '@/features/site/SiteSettingsProvider';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import Image from 'next/image';
 
 export function Footer() {
   const { settings } = useSiteSettings();
+  const pathname = usePathname();
+  if (pathname === '/admin' || pathname?.startsWith('/admin/')) return null;
   return (
     <footer className="border-t border-cafe-border bg-cafe-cream text-cafe-espresso">
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-8">

@@ -53,6 +53,8 @@ export function Header() {
     router.replace('/');
   }
 
+  if (normalizedPath === '/admin' || normalizedPath.startsWith('/admin/')) return null;
+
   return (
     <header className="relative z-30 border-b border-cafe-border bg-cafe-cream text-cafe-espresso">
       <div className="mx-auto flex min-h-20 max-w-7xl items-center justify-between gap-4 px-4 sm:px-8">

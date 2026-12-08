@@ -259,7 +259,7 @@ test('gives admin links and buttons the same interaction feedback', async ({ pag
     await button.hover();
     await expect(button).toHaveCSS('filter', 'brightness(0.97)');
   }
-  const passive = page.getByText('Customer management', { exact: true }).locator('..');
+  const passive = page.getByRole('heading', { name: 'Manage your café' });
   await expect(passive).toHaveCSS('cursor', 'auto');
 });
 
@@ -332,4 +332,67 @@ test('loads Menu styles on navigation instead of preloading them on Home', async
   await expect(dialog).toHaveCSS('display', 'flex');
   await page.keyboard.press('Escape');
   await expect(dialog).not.toBeVisible();
+});
+
+test('provides a responsive CMS workspace with a keyboard-accessible mobile drawer', async ({
+  page,
+}, testInfo) => {
+  await setup(page, false, true);
+  await page.goto('/admin/');
+  await expect(page.getByRole('heading', { name: 'Dashboard', exact: true })).toBeVisible();
+  await expect(page.getByRole('navigation', { name: 'Main navigation' })).toHaveCount(0);
+  await expect(page.locator('footer')).toHaveCount(0);
+  await expect(page.getByText('—', { exact: true })).toHaveCount(0);
+  await page.screenshot({ path: `test-results/admin-dashboard-${testInfo.project.name}.png`, fullPage: true });
+  const mobile = !!testInfo.project.use.isMobile;
+  if (mobile) {
+    const trigger = page.getByRole('button', { name: 'Open admin navigation' });
+    await trigger.click();
+    const dialog = page.getByRole('dialog', { name: 'Admin menu' });
+    await expect(dialog).toBeVisible();
+    await expect(page.locator('body')).toHaveCSS('overflow', 'hidden');
+    for (let i = 0; i < 14; i++) {
+      await page.keyboard.press('Tab');
+      expect(await dialog.evaluate((element) => element.contains(document.activeElement))).toBe(
+        true,
+      );
+    }
+    for (let i = 0; i < 14; i++) {
+      await page.keyboard.press('Shift+Tab');
+      expect(await dialog.evaluate(element => element.contains(document.activeElement))).toBe(true);
+    }
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+    await expect(trigger).toBeFocused();
+    await expect(page.locator('body')).not.toHaveCSS('overflow', 'hidden');
+    await trigger.click();
+    await page.getByRole('dialog').getByRole('link', { name: 'Site details', exact: true }).click();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+  } else {
+    const sidebar = page.getByRole('complementary', { name: 'Workspace sidebar' });
+    await expect(sidebar.getByRole('link', { name: 'Dashboard' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    await sidebar.getByRole('link', { name: 'Site details', exact: true }).click();
+  }
+  await expect(page.getByRole('heading', { name: 'Site details', exact: true })).toBeVisible();
+  for (const name of ['Homepage', 'Contact & hours', 'Social profiles', 'Facebook posts']) {
+    await expect(page.getByRole('region', { name, exact: true })).toBeVisible();
+  }
+  await expect(page.getByRole('button', { name: 'Save details' })).toBeDisabled();
+  await page.getByLabel('Homepage heading', { exact: true }).fill('Fresh coffee, good company');
+  await expect(page.getByRole('button', { name: 'Save details' })).toBeEnabled();
+  await page.getByRole('button', { name: 'Cancel changes' }).click();
+  await expect(page.getByLabel('Homepage heading', { exact: true })).toHaveValue(
+    DEFAULT_SITE_SETTINGS.homeTitle,
+  );
+  if (mobile) await page.setViewportSize({ width: 320, height: 740 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
+    true,
+  );
+  await page.screenshot({
+    path: `test-results/admin-${testInfo.project.name}.png`,
+    fullPage: true,
+  });
 });

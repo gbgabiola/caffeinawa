@@ -159,11 +159,11 @@ export default function AdminPaymentReconciliationPage() {
   const hasActiveFilters = Boolean(search.trim() || statusFilter !== 'OPEN');
 
   return (
-    <main className="p-6 lg:p-8">
+    <main className="px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
       <div className="mx-auto max-w-7xl">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <p className="text-sm font-medium text-cafe-muted">Caffeinawa Admin</p>
+            <p className="text-sm font-medium text-cafe-muted">Workspace</p>
 
             <h1 className="mt-2 text-3xl font-semibold tracking-tight text-cafe-espresso">Payment checks</h1>
 

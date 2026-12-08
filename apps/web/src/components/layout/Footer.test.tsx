@@ -6,6 +6,7 @@ const mocks = vi.hoisted(() => ({ settings: {} }));
 vi.mock("@/features/site/SiteSettingsProvider", () => ({
   useSiteSettings: () => mocks,
 }));
+vi.mock("next/navigation", () => ({ usePathname: () => "/" }));
 describe("Optional social links", () => {
   it("hides icons when no profiles are configured", () => {
     mocks.settings = { ...DEFAULT_SITE_SETTINGS, facebookUrl: "" };

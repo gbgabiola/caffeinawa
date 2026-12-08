@@ -36,6 +36,32 @@ const fields = [
   ["tiktokUrl", "TikTok profile URL", 500],
   ["xUrl", "X (Twitter) profile URL", 500],
 ] as const;
+const groups: {
+  title: string;
+  description: string;
+  names: (typeof fields)[number][0][];
+}[] = [
+  {
+    title: "Homepage",
+    description: "The introduction and imagery customers see first.",
+    names: ["homeTitle", "homeDescription", "heroImageUrl", "footerTagline"],
+  },
+  {
+    title: "Contact & hours",
+    description: "Help customers find and contact your café.",
+    names: ["location", "contactEmail", "contactPhone", "openingHours"],
+  },
+  {
+    title: "Social profiles",
+    description: "Show only the social accounts you use.",
+    names: ["facebookUrl", "instagramUrl", "tiktokUrl", "xUrl"],
+  },
+  {
+    title: "Facebook posts",
+    description: "Choose up to three public posts for the homepage.",
+    names: ["facebookPostUrl1", "facebookPostUrl2", "facebookPostUrl3"],
+  },
+];
 export default function SiteSettingsPage() {
   const { accessToken } = useAuth();
   const { publish } = useSiteSettings();
@@ -91,7 +117,7 @@ export default function SiteSettingsPage() {
     if (result.isSuccess) setDraft(null);
   }
   return (
-    <main className="mx-auto w-full max-w-3xl px-6 py-8">
+    <main className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
       <h1 className="text-3xl font-semibold text-cafe-espresso">
         Site details
       </h1>
@@ -122,88 +148,119 @@ export default function SiteSettingsPage() {
       {current && (
         <form onSubmit={submit} className="mt-8 space-y-5">
           <fieldset disabled={busy} className="space-y-5">
-            {fields.map(([name, label, max]) => (
-              <div key={name}>
-                <label
-                  htmlFor={name}
-                  className="block text-sm font-medium text-cafe-espresso"
-                >
-                  {label}
-                </label>
-                {["homeTitle", "homeDescription", "openingHours"].includes(
-                  name,
-                ) ? (
-                  <textarea
-                    id={name}
-                    maxLength={max}
-                    required={name !== "openingHours"}
-                    value={current[name]}
-                    onChange={(e) => {
-                      setDraft({ ...input(current), [name]: e.target.value });
-                      setSuccess(false);
-                    }}
-                    rows={3}
-                    className="mt-2 w-full rounded-lg border border-cafe-input-border bg-cafe-paper p-3 text-cafe-espresso"
-                  />
-                ) : (
-                  <input
-                    id={name}
-                    maxLength={max}
-                    required={
-                      !socialFields.includes(name) && !postFields.includes(name)
-                    }
-                    type={
-                      name === "contactEmail"
-                        ? "email"
-                        : name === "contactPhone"
-                          ? "tel"
-                          : socialFields.includes(name) ||
-                              postFields.includes(name)
-                            ? "url"
-                            : "text"
-                    }
-                    value={current[name]}
-                    onChange={(e) => {
-                      setDraft({ ...input(current), [name]: e.target.value });
-                      setSuccess(false);
-                    }}
-                    className="mt-2 w-full rounded-lg border border-cafe-input-border bg-cafe-paper p-3 text-cafe-espresso"
-                  />
-                )}
-                {postFields.includes(name) && (
-                  <p className="mt-1 text-sm text-cafe-muted">
-                    Optional. Copy a public post or reel link from its
-                    publishing time on Facebook, not a shortened share link.
-                    Keep the newest first; leave blank to hide a post.
-                  </p>
-                )}
-                {socialFields.includes(name) && (
-                  <p className="mt-1 text-sm text-cafe-muted">
-                    Optional. Leave blank to hide the icon. Use the full HTTPS
-                    profile URL.
-                  </p>
-                )}
-                {name === "heroImageUrl" && (
-                  <p className="mt-1 text-sm text-cafe-muted">
-                    Use an HTTPS image URL, or /images/menu-hero.png for the
-                    default image.
-                  </p>
-                )}
-                {name === "contactPhone" && (
-                  <p className="mt-1 text-sm text-cafe-muted">
-                    Include the country code, for example +639175478881.
-                  </p>
-                )}
-                {name === "openingHours" && (
-                  <p className="mt-1 text-sm text-cafe-muted">
-                    Hours are displayed to customers. Ordering is opened and
-                    closed separately.
-                  </p>
-                )}
-              </div>
+            {groups.map((group) => (
+              <section
+                key={group.title}
+                aria-label={group.title}
+                className="rounded-xl border border-cafe-border bg-cafe-paper p-5 sm:p-6"
+              >
+                <h2 className="text-lg font-semibold text-cafe-espresso">
+                  {group.title}
+                </h2>
+                <p className="mt-1 text-sm text-cafe-muted">
+                  {group.description}
+                </p>
+                <div className="mt-6 grid gap-5 md:grid-cols-2">
+                  {fields
+                    .filter(([name]) => group.names.includes(name))
+                    .map(([name, label, max]) => {
+                      return (
+                        <div key={name}>
+                          <label
+                            htmlFor={name}
+                            className="block text-sm font-medium text-cafe-espresso"
+                          >
+                            {label}
+                          </label>
+                          {[
+                            "homeTitle",
+                            "homeDescription",
+                            "openingHours",
+                          ].includes(name) ? (
+                            <textarea
+                              id={name}
+                              maxLength={max}
+                              required={name !== "openingHours"}
+                              value={current[name]}
+                              onChange={(e) => {
+                                setDraft({
+                                  ...input(current),
+                                  [name]: e.target.value,
+                                });
+                                setSuccess(false);
+                              }}
+                              rows={3}
+                              className="mt-2 w-full rounded-lg border border-cafe-input-border bg-cafe-paper p-3 text-cafe-espresso"
+                            />
+                          ) : (
+                            <input
+                              id={name}
+                              maxLength={max}
+                              required={
+                                !socialFields.includes(name) &&
+                                !postFields.includes(name)
+                              }
+                              type={
+                                name === "contactEmail"
+                                  ? "email"
+                                  : name === "contactPhone"
+                                    ? "tel"
+                                    : socialFields.includes(name) ||
+                                        postFields.includes(name)
+                                      ? "url"
+                                      : "text"
+                              }
+                              value={current[name]}
+                              onChange={(e) => {
+                                setDraft({
+                                  ...input(current),
+                                  [name]: e.target.value,
+                                });
+                                setSuccess(false);
+                              }}
+                              className="mt-2 w-full rounded-lg border border-cafe-input-border bg-cafe-paper p-3 text-cafe-espresso"
+                            />
+                          )}
+                          {postFields.includes(name) && (
+                            <p className="mt-1 text-sm text-cafe-muted">
+                              Optional. Copy a public post or reel link from its
+                              publishing time on Facebook, not a shortened share
+                              link. Keep the newest first; leave blank to hide a
+                              post.
+                            </p>
+                          )}
+                          {socialFields.includes(name) && (
+                            <p className="mt-1 text-sm text-cafe-muted">
+                              Optional. Leave blank to hide the icon. Use the
+                              full HTTPS profile URL.
+                            </p>
+                          )}
+                          {name === "heroImageUrl" && (
+                            <p className="mt-1 text-sm text-cafe-muted">
+                              Use an HTTPS image URL, or /images/menu-hero.png
+                              for the default image.
+                            </p>
+                          )}
+                          {name === "contactPhone" && (
+                            <p className="mt-1 text-sm text-cafe-muted">
+                              Include the country code, for example
+                              +639175478881.
+                            </p>
+                          )}
+                          {name === "openingHours" && (
+                            <p className="mt-1 text-sm text-cafe-muted">
+                              Hours are displayed to customers. Ordering is
+                              opened and closed separately.
+                            </p>
+                          )}
+                        </div>
+                      );
+                    })}
+                </div>
+              </section>
             ))}
           </fieldset>
-          <div className="flex gap-3">
+          <div className="flex flex-wrap items-center gap-3 rounded-xl border border-cafe-border bg-cafe-paper p-4">
             <button
               type="submit"
               disabled={busy || !draft}

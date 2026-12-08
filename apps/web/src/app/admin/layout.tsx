@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 
-import AdminNav from '@/components/admin/AdminNav';
+import AdminShell from '@/components/admin/AdminShell';
 import { useAuth } from '@/components/auth/AuthProvider';
 import QueryProvider from '@/components/providers/QueryProvider';
 
@@ -35,10 +35,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
 
   return (
     <QueryProvider>
-      <div className="flex flex-1 flex-col bg-cafe-cream lg:flex-row">
-        <AdminNav />
-        <section className="min-w-0 flex-1">{children}</section>
-      </div>
+      <AdminShell>{children}</AdminShell>
     </QueryProvider>
   );
 }
