@@ -14,6 +14,7 @@ import { ADMIN_PAGE_SIZE } from '@/constants/admin';
 import { useAdminListQuery } from '@/hooks/useAdminListQuery';
 import { useAdminListState } from '@/hooks/useAdminListState';
 import { invalidateAdminSales } from '@/lib/admin-queries';
+import { philippineDateTime } from '@/lib/date-format';
 import { getAdminOrders, updateAdminOrder } from '@/lib/api/admin-orders';
 
 import type { OrderStatus } from '@caffeinawa/types';
@@ -33,13 +34,6 @@ function formatCurrency(value: number): string {
     style: 'currency',
     currency: 'PHP',
   }).format(value);
-}
-
-function formatDate(value: string): string {
-  return new Intl.DateTimeFormat('en-PH', {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-  }).format(new Date(value));
 }
 
 function formatStatus(status: OrderStatus): string {
@@ -227,7 +221,7 @@ export default function AdminOrdersPage() {
                         </td>
 
                         <td className="whitespace-nowrap px-6 py-4 text-sm text-cafe-muted">
-                          {formatDate(order.createdAt)}
+                          {philippineDateTime.format(new Date(order.createdAt))}
                         </td>
                       </tr>
                     );
