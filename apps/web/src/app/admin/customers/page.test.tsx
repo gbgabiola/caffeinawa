@@ -36,25 +36,30 @@ function show() {
     </QueryClientProvider>,
   );
 }
+const page = (data: AdminCustomer[]) => ({
+  data,
+  meta: { page: 1, pageSize: 10, total: data.length, totalPages: 1 },
+});
 async function rename(name: string) {
   const user = userEvent.setup();
-  await user.click(await screen.findByRole('button', { name: 'Edit' }));
+  await user.click(await screen.findByRole('button', { name: 'Edit Ana Cruz' }));
   const input = screen.getByLabelText('Customer name');
   await user.clear(input);
   await user.type(input, name);
   await user.click(screen.getByRole('button', { name: 'Save' }));
+  return user;
 }
 
 beforeEach(() => {
-  mocks.get.mockResolvedValue({
-    data: [customer],
-    meta: { page: 1, pageSize: 10, total: 1, totalPages: 1 },
-  });
+  mocks.get.mockResolvedValue(page([customer]));
 });
 
 describe('AdminCustomersPage save feedback', () => {
   it('announces a successful save through a persistent status region', async () => {
-    mocks.update.mockResolvedValue({ ...customer, name: 'Ana Reyes' });
+    mocks.update.mockImplementation(async () => {
+      mocks.get.mockResolvedValue(page([{ ...customer, name: 'Ana Reyes' }]));
+      return { ...customer, name: 'Ana Reyes' };
+    });
     show();
     const region = screen.getByRole('status');
     expect(region).toBeEmptyDOMElement();
@@ -78,5 +83,45 @@ describe('AdminCustomersPage save feedback', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Email is already in use.');
     expect(screen.getByLabelText('Customer name')).toHaveValue('Ana Reyes');
     expect(screen.getByRole('status')).toBeEmptyDOMElement();
+  });
+});
+
+describe('AdminCustomersPage keyboard focus', () => {
+  it('moves focus into the form, then back to the saved row', async () => {
+    mocks.update.mockImplementation(async () => {
+      mocks.get.mockResolvedValue(page([{ ...customer, name: 'Ana Reyes' }]));
+      return { ...customer, name: 'Ana Reyes' };
+    });
+    show();
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole('button', { name: 'Edit Ana Cruz' }));
+    expect(screen.getByLabelText('Customer name')).toHaveFocus();
+
+    await user.type(screen.getByLabelText('Customer name'), ' Reyes');
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+
+    expect(await screen.findByRole('button', { name: 'Edit Ana Reyes' })).toHaveFocus();
+  });
+
+  it('returns focus to the row after cancelling', async () => {
+    show();
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole('button', { name: 'Edit Ana Cruz' }));
+    await user.click(screen.getByRole('button', { name: 'Cancel' }));
+
+    expect(screen.getByRole('button', { name: 'Edit Ana Cruz' })).toHaveFocus();
+    expect(mocks.update).not.toHaveBeenCalled();
+  });
+
+  it('resumes at the name field after a failed save', async () => {
+    mocks.update.mockRejectedValue(new Error('Email is already in use.'));
+    show();
+
+    await rename('Ana Reyes');
+
+    await screen.findByRole('alert');
+    expect(screen.getByLabelText('Customer name')).toHaveFocus();
   });
 });
