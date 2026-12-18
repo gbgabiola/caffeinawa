@@ -13,6 +13,7 @@ import { useAuth } from '@/components/auth/AuthProvider';
 import { ADMIN_PAGE_SIZE } from '@/constants/admin';
 import { useAdminListQuery } from '@/hooks/useAdminListQuery';
 import { useAdminListState } from '@/hooks/useAdminListState';
+import { invalidateAdminSales } from '@/lib/admin-queries';
 import { getAdminOrders, updateAdminOrder } from '@/lib/api/admin-orders';
 
 import type { OrderStatus } from '@caffeinawa/types';
@@ -85,13 +86,10 @@ export default function AdminOrdersPage() {
     setUpdateError(null);
     try {
       await updateAdminOrder(accessToken, orderId, status);
-      await queryClient.invalidateQueries({ queryKey: ['admin', 'orders'] });
+      await invalidateAdminSales(queryClient);
     } catch (error) {
       setUpdateError(error instanceof Error ? error.message : 'Unable to update order status.');
-
-      await queryClient.invalidateQueries({
-        queryKey: ['admin', 'orders'],
-      });
+      await invalidateAdminSales(queryClient);
     } finally {
       setUpdatingOrderId(null);
     }
