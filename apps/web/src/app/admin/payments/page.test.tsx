@@ -1,0 +1,68 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import type { AdminPayment } from '@caffeinawa/types';
+
+import AdminPaymentsPage from './page';
+
+const mocks = vi.hoisted(() => ({
+  get: vi.fn(),
+  markPaid: vi.fn(),
+}));
+vi.mock('@/components/auth/AuthProvider', () => ({
+  useAuth: () => ({ accessToken: 'admin-token' }),
+}));
+vi.mock('@/lib/api/admin-payments', () => ({
+  getAdminPayments: mocks.get,
+  markAdminPaymentAsPaid: mocks.markPaid,
+}));
+
+const payment: AdminPayment = {
+  id: 'payment-1',
+  orderId: 'order-1',
+  provider: 'cash',
+  amount: 150,
+  currency: 'PHP',
+  status: 'pending',
+  createdAt: '2026-12-01T02:00:00.000Z',
+  updatedAt: '2026-12-01T02:00:00.000Z',
+  order: {
+    customer: { id: 'customer-1', name: 'Ana Cruz', email: 'ana@example.test' },
+    items: [{ coffeeName: 'Latte · 12 oz · Hot', quantity: 1, unitPrice: 150 }],
+  },
+};
+const page = (data: AdminPayment[]) => ({
+  data,
+  meta: { page: 1, pageSize: 10, total: data.length, totalPages: 1 },
+});
+
+beforeEach(() => {
+  mocks.get.mockResolvedValue(page([payment]));
+  mocks.markPaid.mockResolvedValue({ ...payment, status: 'paid' });
+});
+
+describe('AdminPaymentsPage', () => {
+  it('marks cached orders and customers stale after settling a cash payment', async () => {
+    const client = new QueryClient({
+      defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+    });
+    const ordersKey = ['admin', 'orders', { page: 1, pageSize: 10, search: '', status: '' }];
+    const customersKey = ['admin', 'customers', { page: 1, pageSize: 10, search: '' }];
+    client.setQueryData(ordersKey, { data: [], meta: { page: 1, pageSize: 10, total: 0, totalPages: 1 } });
+    client.setQueryData(customersKey, { data: [], meta: { page: 1, pageSize: 10, total: 0, totalPages: 1 } });
+    render(
+      <QueryClientProvider client={client}>
+        <AdminPaymentsPage />
+      </QueryClientProvider>,
+    );
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Mark as paid' }));
+
+    expect(mocks.markPaid).toHaveBeenCalledWith('admin-token', 'payment-1');
+    await waitFor(() => expect(client.getQueryState(ordersKey)?.isInvalidated).toBe(true));
+    expect(client.getQueryState(customersKey)?.isInvalidated).toBe(true);
+    expect(mocks.get).toHaveBeenCalledTimes(2);
+  });
+});

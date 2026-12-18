@@ -12,6 +12,7 @@ import { useAuth } from '@/components/auth/AuthProvider';
 import { ADMIN_PAGE_SIZE } from '@/constants/admin';
 import { useAdminListQuery } from '@/hooks/useAdminListQuery';
 import { useAdminListState } from '@/hooks/useAdminListState';
+import { invalidateAdminSales } from '@/lib/admin-queries';
 import { getAdminCustomers, updateAdminCustomer } from '@/lib/api/admin-customers';
 
 import type { AdminCustomer } from '@caffeinawa/types';
@@ -90,7 +91,7 @@ export default function AdminCustomersPage() {
         name,
         email,
       });
-      await queryClient.invalidateQueries({ queryKey: ['admin', 'customers'] });
+      await invalidateAdminSales(queryClient);
       setEditingCustomerId(null);
       setForm(EMPTY_CUSTOMER_FORM);
       setSaveError(null);

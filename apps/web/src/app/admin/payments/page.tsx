@@ -12,6 +12,7 @@ import { useAuth } from '@/components/auth/AuthProvider';
 import { ADMIN_PAGE_SIZE } from '@/constants/admin';
 import { useAdminListQuery } from '@/hooks/useAdminListQuery';
 import { useAdminListState } from '@/hooks/useAdminListState';
+import { invalidateAdminSales } from '@/lib/admin-queries';
 import { getAdminPayments, markAdminPaymentAsPaid } from '@/lib/api/admin-payments';
 
 import type { PaymentProvider, PaymentStatus } from '@caffeinawa/types';
@@ -95,7 +96,7 @@ export default function AdminPaymentsPage() {
 
     try {
       await markAdminPaymentAsPaid(accessToken, paymentId);
-      await queryClient.invalidateQueries({ queryKey: ['admin', 'payments'] });
+      await invalidateAdminSales(queryClient);
     } catch (error) {
       setUpdateError(error instanceof Error ? error.message : 'Unable to mark payment as paid.');
     } finally {
