@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { useQueryClient } from '@tanstack/react-query';
 
@@ -48,6 +48,23 @@ export default function AdminCustomersPage() {
   const [saveError, setSaveError] = useState<string | null>(null);
   const [saveSuccess, setSaveSuccess] = useState<string | null>(null);
   const editingCustomer = customers.find(customer => customer.id === editingCustomerId);
+  // Edit, Save and Cancel unmount when pressed, so focus is moved deliberately
+  // instead of falling back to the top of the page.
+  const nameInput = useRef<HTMLInputElement>(null);
+  const editButtons = useRef(new Map<string, HTMLButtonElement>());
+  const returnFocusTo = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (editingCustomerId) nameInput.current?.focus();
+  }, [editingCustomerId]);
+
+  useEffect(() => {
+    const customerId = returnFocusTo.current;
+    if (!customerId || editingCustomerId) return;
+    returnFocusTo.current = null;
+    // A saved customer can leave the filtered page; focus then stays put.
+    editButtons.current.get(customerId)?.focus();
+  });
 
   const hasChanges = editingCustomer
     ? form.name.trim() !== editingCustomer.name.trim() || form.email.trim() !== editingCustomer.email.trim()
@@ -64,6 +81,7 @@ export default function AdminCustomersPage() {
   }
 
   function cancelEditing() {
+    returnFocusTo.current = editingCustomerId;
     setEditingCustomerId(null);
     setForm(EMPTY_CUSTOMER_FORM);
     setSaveError(null);
@@ -92,12 +110,15 @@ export default function AdminCustomersPage() {
         email,
       });
       await invalidateAdminSales(queryClient);
+      returnFocusTo.current = editingCustomerId;
       setEditingCustomerId(null);
       setForm(EMPTY_CUSTOMER_FORM);
       setSaveError(null);
       setSaveSuccess('Customer updated successfully.');
     } catch (error) {
       setSaveError(error instanceof Error ? error.message : 'Unable to update customer.');
+      // The disabled Save button loses focus while saving; resume at the form.
+      nameInput.current?.focus();
     } finally {
       setIsSaving(false);
     }
@@ -160,6 +181,7 @@ export default function AdminCustomersPage() {
                         <td className="px-6 py-4 align-top">
                           {isEditing ? (
                             <input
+                              ref={nameInput}
                               type="text"
                               value={form.name}
                               onChange={event =>
@@ -237,7 +259,14 @@ export default function AdminCustomersPage() {
                             </div>
                           ) : (
                             <button
+                              ref={button => {
+                                if (button) editButtons.current.set(customer.id, button);
+                                return () => {
+                                  editButtons.current.delete(customer.id);
+                                };
+                              }}
                               type="button"
+                              aria-label={`Edit ${customer.name}`}
                               onClick={() => startEditing(customer)}
                               className="rounded-lg border border-cafe-input-border px-3 py-2 text-xs font-medium text-cafe-brown transition hover:bg-cafe-cream"
                             >
