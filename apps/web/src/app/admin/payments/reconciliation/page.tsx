@@ -14,6 +14,7 @@ import { useAuth } from '@/components/auth/AuthProvider';
 import { ADMIN_PAGE_SIZE } from '@/constants/admin';
 import { useAdminListQuery } from '@/hooks/useAdminListQuery';
 import { useAdminListState } from '@/hooks/useAdminListState';
+import { philippineDateTime } from '@/lib/date-format';
 
 import {
   getPaymentReconciliationIssues,
@@ -33,18 +34,12 @@ const REASON_LABELS: Record<PaymentIssueReason, string> = {
   ORDER_NOT_FOUND: 'Order not found',
 };
 
-const dateFormatter = new Intl.DateTimeFormat('en-PH', {
-  dateStyle: 'medium',
-  timeStyle: 'short',
-  timeZone: 'Asia/Manila',
-});
-
 function formatDate(value: string | null): string {
   if (!value) return '—';
 
   const date = new Date(value);
 
-  return Number.isNaN(date.getTime()) ? '—' : dateFormatter.format(date);
+  return Number.isNaN(date.getTime()) ? '—' : philippineDateTime.format(date);
 }
 
 function IssueDetails({ issue }: { issue: PaymentReconciliationIssue }) {
