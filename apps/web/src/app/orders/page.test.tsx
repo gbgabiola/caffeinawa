@@ -8,7 +8,7 @@ import OrdersPage from './page';
 
 const mocks = vi.hoisted(() => ({
   useAuth: vi.fn(),
-  getOrders: vi.fn(),
+  getOrderPage: vi.fn(),
 }));
 
 vi.mock('@/components/auth/AuthProvider', () => ({
@@ -16,7 +16,7 @@ vi.mock('@/components/auth/AuthProvider', () => ({
 }));
 
 vi.mock('@/lib/api/orders', () => ({
-  getOrders: mocks.getOrders,
+  getOrderPage: mocks.getOrderPage,
 }));
 
 const order: Order = {
@@ -34,8 +34,12 @@ const order: Order = {
   ],
 };
 
+function page(data: Order[], current = 1, total = data.length) {
+  return { data, meta: { page: current, pageSize: 10, total, totalPages: Math.max(1, Math.ceil(total / 10)) } };
+}
+
 beforeEach(() => {
-  mocks.getOrders.mockReset().mockResolvedValue([order]);
+  mocks.getOrderPage.mockReset().mockResolvedValue(page([order]));
 
   mocks.useAuth.mockReturnValue({
     customer: { id: 'customer-1' },
@@ -64,7 +68,7 @@ describe('OrdersPage', () => {
 
     expect(screen.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/login?next=%2Forders');
 
-    expect(mocks.getOrders).not.toHaveBeenCalled();
+    expect(mocks.getOrderPage).not.toHaveBeenCalled();
   });
 
   it('waits for authentication before requesting orders', () => {
@@ -79,7 +83,7 @@ describe('OrdersPage', () => {
 
     expect(screen.getByRole('status')).toHaveTextContent('Checking your session...');
 
-    expect(mocks.getOrders).not.toHaveBeenCalled();
+    expect(mocks.getOrderPage).not.toHaveBeenCalled();
   });
 
   it('loads orders and links to their encoded references', async () => {
@@ -97,11 +101,11 @@ describe('OrdersPage', () => {
     expect(screen.getByText('2 drinks')).toBeInTheDocument();
     expect(screen.queryByText('Paid')).not.toBeInTheDocument();
 
-    expect(mocks.getOrders).toHaveBeenCalledExactlyOnceWith('customer-token');
+    expect(mocks.getOrderPage).toHaveBeenCalledExactlyOnceWith('customer-token', 1);
   });
 
   it('shows an empty history', async () => {
-    mocks.getOrders.mockResolvedValue([]);
+    mocks.getOrderPage.mockResolvedValue(page([]));
 
     render(<OrdersPage />);
 
@@ -113,7 +117,9 @@ describe('OrdersPage', () => {
   });
 
   it('recovers from a loading error through retry', async () => {
-    mocks.getOrders.mockRejectedValueOnce(new Error('Unable to load your orders.')).mockResolvedValueOnce([order]);
+    mocks.getOrderPage
+      .mockRejectedValueOnce(new Error('Unable to load your orders.'))
+      .mockResolvedValueOnce(page([order]));
 
     const user = userEvent.setup();
 
@@ -139,7 +145,7 @@ describe('OrdersPage', () => {
 
     await screen.findByText('Confirmed');
 
-    mocks.getOrders.mockResolvedValue([{ ...order, status: 'ready' }]);
+    mocks.getOrderPage.mockResolvedValue(page([{ ...order, status: 'ready' }]));
 
     await user.click(screen.getByRole('button', { name: 'Refresh orders' }));
 
@@ -174,5 +180,43 @@ describe('OrdersPage', () => {
         name: 'Sign in to view your orders',
       }),
     ).toBeInTheDocument();
+  });
+
+  it('shows older orders on request and continues from the first one loaded', async () => {
+    const recent = Array.from({ length: 10 }, (_, index) => ({ ...order, id: `recent-${index}` }));
+    const older = [
+      { ...order, id: 'recent-9' },
+      { ...order, id: 'older-1' },
+    ];
+    mocks.getOrderPage.mockImplementation(async (_token: string, current: number) =>
+      current === 1 ? page(recent, 1, 12) : page(older, 2, 12),
+    );
+    const user = userEvent.setup();
+
+    render(<OrdersPage />);
+
+    expect(await screen.findByText('Showing 10 of 12 orders')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Show older orders' }));
+
+    // The order shifted onto page two by a newer order is not shown twice.
+    expect(await screen.findByRole('link', { name: 'View order older-1' })).toHaveFocus();
+    expect(screen.getAllByRole('link', { name: 'View order recent-9' })).toHaveLength(1);
+    expect(screen.queryByRole('button', { name: 'Show older orders' })).not.toBeInTheDocument();
+    expect(mocks.getOrderPage).toHaveBeenLastCalledWith('customer-token', 2);
+  });
+
+  it('keeps loaded orders when older orders fail to load', async () => {
+    mocks.getOrderPage
+      .mockResolvedValueOnce(page([order], 1, 11))
+      .mockRejectedValueOnce(new Error('Unable to load your orders.'));
+    const user = userEvent.setup();
+
+    render(<OrdersPage />);
+
+    await user.click(await screen.findByRole('button', { name: 'Show older orders' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Unable to load your orders.');
+    expect(screen.getByRole('link', { name: 'View order order/1' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Show older orders' })).toBeEnabled();
   });
 });

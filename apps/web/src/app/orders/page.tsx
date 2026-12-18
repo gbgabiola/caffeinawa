@@ -2,12 +2,12 @@
 import { drinkDescription } from '@caffeinawa/types';
 
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
-import type { Order } from '@caffeinawa/types';
+import type { Order, PaginationMeta } from '@caffeinawa/types';
 
 import { useAuth } from '@/components/auth/AuthProvider';
-import { getOrders } from '@/lib/api/orders';
+import { getOrderPage } from '@/lib/api/orders';
 
 const currencyFormatter = new Intl.NumberFormat('en-PH', {
   style: 'currency',
@@ -38,6 +38,13 @@ function CustomerOrders({ accessToken }: CustomerOrdersProps) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [refreshCount, setRefreshCount] = useState(0);
+  const [meta, setMeta] = useState<PaginationMeta | null>(null);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [loadMoreError, setLoadMoreError] = useState<string | null>(null);
+  // Bumped on refresh and unmount so a late "older orders" response is ignored.
+  const generation = useRef(0);
+  const orderLinks = useRef(new Map<string, HTMLAnchorElement>());
+  const focusOrderId = useRef<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -45,12 +52,15 @@ function CustomerOrders({ accessToken }: CustomerOrdersProps) {
     async function loadOrders() {
       setLoading(true);
       setError(null);
+      setLoadingMore(false);
+      setLoadMoreError(null);
 
       try {
-        const result = await getOrders(accessToken);
+        const result = await getOrderPage(accessToken, 1);
 
         if (!cancelled) {
-          setOrders(result);
+          setOrders(result.data);
+          setMeta(result.meta);
         }
       } catch (cause) {
         if (!cancelled) {
@@ -67,8 +77,44 @@ function CustomerOrders({ accessToken }: CustomerOrdersProps) {
 
     return () => {
       cancelled = true;
+      generation.current += 1;
     };
   }, [accessToken, refreshCount]);
+
+  useEffect(() => {
+    // The "Show older orders" button can disappear after the last page, so
+    // continue from the first newly loaded order instead of losing focus.
+    const orderId = focusOrderId.current;
+    if (!orderId) return;
+    focusOrderId.current = null;
+    orderLinks.current.get(orderId)?.focus();
+  });
+
+  async function loadOlderOrders() {
+    if (!meta || loadingMore) return;
+    const current = generation.current;
+    setLoadingMore(true);
+    setLoadMoreError(null);
+
+    try {
+      const result = await getOrderPage(accessToken, meta.page + 1);
+      if (current !== generation.current) return;
+      // New orders shift offset pages, so skip any order already shown.
+      const shown = new Set(orders.map(order => order.id));
+      const older = result.data.filter(order => !shown.has(order.id));
+      focusOrderId.current = older[0]?.id ?? null;
+      setOrders([...orders, ...older]);
+      setMeta(result.meta);
+    } catch (cause) {
+      if (current === generation.current) {
+        setLoadMoreError(cause instanceof Error ? cause.message : 'Unable to load older orders.');
+      }
+    } finally {
+      if (current === generation.current) setLoadingMore(false);
+    }
+  }
+
+  const hasOlderOrders = meta !== null && meta.page < meta.totalPages;
 
   return (
     <>
@@ -170,6 +216,12 @@ function CustomerOrders({ accessToken }: CustomerOrdersProps) {
                     </div>
 
                     <Link
+                      ref={link => {
+                        if (link) orderLinks.current.set(order.id, link);
+                        return () => {
+                          orderLinks.current.delete(order.id);
+                        };
+                      }}
                       href={`/checkout/success?orderId=${encodeURIComponent(order.id)}`}
                       aria-label={`View order ${order.id}`}
                       className="inline-flex min-h-11 items-center justify-center rounded-full border border-cafe-border px-5 text-sm font-semibold hover:bg-cafe-soft"
@@ -182,6 +234,29 @@ function CustomerOrders({ accessToken }: CustomerOrdersProps) {
             );
           })}
         </ul>
+      )}
+
+      {!loading && !error && hasOlderOrders && (
+        <div className="mt-6 flex flex-col items-center gap-3 text-center">
+          <p className="text-sm text-cafe-muted">
+            Showing {orders.length} of {meta.total} orders
+          </p>
+
+          {loadMoreError && (
+            <p role="alert" className="text-sm text-status-error">
+              {loadMoreError}
+            </p>
+          )}
+
+          <button
+            type="button"
+            disabled={loadingMore}
+            onClick={() => void loadOlderOrders()}
+            className="min-h-11 rounded-full border border-cafe-border px-6 text-sm font-semibold hover:bg-cafe-soft disabled:opacity-50"
+          >
+            {loadingMore ? 'Loading older orders...' : 'Show older orders'}
+          </button>
+        </div>
       )}
     </>
   );

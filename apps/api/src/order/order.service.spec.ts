@@ -122,6 +122,50 @@ describe('OrderService', () => {
     });
   });
 
+  describe('findPageByCustomer', () => {
+    it('returns one page of the customer’s orders, newest first', async () => {
+      harness.prisma.order.count.mockResolvedValue(23);
+      harness.prisma.order.findMany.mockResolvedValue([makeOrder()]);
+
+      const result = await harness.service.findPageByCustomer(customerId, 2, 10);
+
+      expect(harness.prisma.order.count).toHaveBeenCalledWith({
+        where: { customerId },
+      });
+      expect(harness.prisma.order.findMany).toHaveBeenCalledWith({
+        where: { customerId },
+        include: { items: true },
+        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+        skip: 10,
+        take: 10,
+      });
+      expect(result.meta).toEqual({
+        page: 2,
+        pageSize: 10,
+        total: 23,
+        totalPages: 3,
+      });
+      expect(result.data).toMatchObject([{ id: orderId, total: 250 }]);
+    });
+
+    it('clamps a page past the end to the last page', async () => {
+      harness.prisma.order.count.mockResolvedValue(3);
+      harness.prisma.order.findMany.mockResolvedValue([]);
+
+      const result = await harness.service.findPageByCustomer(customerId, 5, 10);
+
+      expect(harness.prisma.order.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({ skip: 0, take: 10 }),
+      );
+      expect(result.meta).toEqual({
+        page: 1,
+        pageSize: 10,
+        total: 3,
+        totalPages: 1,
+      });
+    });
+  });
+
   describe('findOneByCustomer', () => {
     it('returns an order belonging to the customer', async () => {
       harness.prisma.order.findUnique.mockResolvedValue(makeOrder());
