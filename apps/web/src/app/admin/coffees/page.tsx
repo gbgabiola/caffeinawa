@@ -60,7 +60,7 @@ const FORM_CONTROL_CLASS_NAME =
 export default function AdminCoffeesPage() {
   const { accessToken } = useAuth();
   const queryClient = useQueryClient();
-  const { search, deferredSearch, setSearch, currentPage, setCurrentPage, resetPage } = useAdminListState();
+  const { search, debouncedSearch, setSearch, currentPage, setCurrentPage, resetPage } = useAdminListState();
   const [categoryFilter, setCategoryFilter] = useState<CoffeeCategory | ''>('');
   const [availableFilter, setAvailableFilter] = useState('');
   const {
@@ -76,7 +76,7 @@ export default function AdminCoffeesPage() {
       {
         page: currentPage,
         pageSize: ADMIN_PAGE_SIZE,
-        search: deferredSearch,
+        search: debouncedSearch,
         category: categoryFilter,
         available: availableFilter,
       },
@@ -85,7 +85,7 @@ export default function AdminCoffeesPage() {
       getAdminCoffees(token, {
         page: currentPage,
         pageSize: ADMIN_PAGE_SIZE,
-        search: deferredSearch,
+        search: debouncedSearch,
         ...(categoryFilter ? { category: categoryFilter } : {}),
         ...(availableFilter ? { available: availableFilter === 'true' } : {}),
       }),
