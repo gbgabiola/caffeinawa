@@ -113,14 +113,20 @@ export default function AdminCustomersPage() {
           <p className="mt-3 text-cafe-muted">View and manage registered Caffeinawa customers.</p>
         </div>
 
-        {saveSuccess && (
-          <div className="mt-6 rounded-lg border border-status-success-border bg-status-success-soft px-4 py-3 text-sm text-status-success">
-            {saveSuccess}
-          </div>
-        )}
+        {/* Kept mounted so screen readers announce each new message. */}
+        <div role="status">
+          {saveSuccess && (
+            <div className="mt-6 rounded-lg border border-status-success-border bg-status-success-soft px-4 py-3 text-sm text-status-success">
+              {saveSuccess}
+            </div>
+          )}
+        </div>
 
         {saveError && (
-          <div className="mt-6 rounded-lg border border-status-error-border bg-status-error-soft px-4 py-3 text-sm text-status-error">
+          <div
+            role="alert"
+            className="mt-6 rounded-lg border border-status-error-border bg-status-error-soft px-4 py-3 text-sm text-status-error"
+          >
             {saveError}
           </div>
         )}

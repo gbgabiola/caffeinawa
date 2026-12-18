@@ -103,6 +103,7 @@ describe('Admin coffee photo attachment', () => {
     expect(screen.getByAltText('Coffee photo preview')).toHaveAttribute('src', 'blob:photo-preview');
     await user.click(screen.getByRole('button', { name: 'Save Changes' }));
     await screen.findByText('Drink updated successfully.');
+    expect(screen.getByRole('status')).toHaveTextContent('Drink updated successfully.');
     expect(mocks.create).toHaveBeenCalledTimes(1);
     expect(mocks.update).toHaveBeenCalledWith('admin-token', coffee.id, expect.any(Object));
     expect(mocks.upload).toHaveBeenCalledTimes(2);
