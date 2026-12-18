@@ -74,7 +74,7 @@ export default function AdminPaymentReconciliationPage() {
   const { accessToken } = useAuth();
   const queryClient = useQueryClient();
 
-  const { search, deferredSearch, setSearch, currentPage, setCurrentPage, resetPage } = useAdminListState();
+  const { search, debouncedSearch, setSearch, currentPage, setCurrentPage, resetPage } = useAdminListState();
 
   const [statusFilter, setStatusFilter] = useState<PaymentIssueStatus | ''>('OPEN');
 
@@ -99,7 +99,7 @@ export default function AdminPaymentReconciliationPage() {
       {
         page: currentPage,
         pageSize: ADMIN_PAGE_SIZE,
-        search: deferredSearch,
+        search: debouncedSearch,
         status: statusFilter,
       },
     ],
@@ -107,7 +107,7 @@ export default function AdminPaymentReconciliationPage() {
       getPaymentReconciliationIssues(token, {
         page: currentPage,
         pageSize: ADMIN_PAGE_SIZE,
-        search: deferredSearch,
+        search: debouncedSearch,
         ...(statusFilter ? { status: statusFilter } : {}),
       }),
   });
