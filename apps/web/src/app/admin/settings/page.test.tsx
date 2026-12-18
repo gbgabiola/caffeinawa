@@ -49,16 +49,21 @@ describe("Admin Facebook posts", () => {
     const user = userEvent.setup();
     const first = await screen.findByLabelText("Facebook post 1 (newest)");
     expect(first).not.toBeRequired();
-    await user.type(
-      first,
+    // Admins paste post links; pasting also avoids ~150 simulated keystrokes.
+    async function paste(label: string, url: string) {
+      await user.click(screen.getByLabelText(label));
+      await user.paste(url);
+    }
+    await paste(
+      "Facebook post 1 (newest)",
       "https://www.facebook.com/caffeinawa/posts/pfbidNewest",
     );
-    await user.type(
-      screen.getByLabelText("Facebook post 2"),
+    await paste(
+      "Facebook post 2",
       "https://www.facebook.com/caffeinawa/posts/pfbidSecond",
     );
-    await user.type(
-      screen.getByLabelText("Facebook post 3"),
+    await paste(
+      "Facebook post 3",
       "https://www.facebook.com/caffeinawa/posts/pfbidThird",
     );
     await user.click(screen.getByRole("button", { name: "Save details" }));

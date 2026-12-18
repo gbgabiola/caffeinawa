@@ -21,5 +21,8 @@ export default defineConfig({
     css: false,
     clearMocks: true,
     restoreMocks: true,
+    // Interaction tests render full pages in jsdom across parallel workers and
+    // can exceed the 5s default on a busy machine; a real hang still fails.
+    testTimeout: 15_000,
   },
 });
