@@ -286,11 +286,14 @@ export default function AdminCoffeesPage() {
           )}
         </div>
 
-        {saveSuccess && (
-          <div className="mt-6 rounded-lg border border-status-success-border bg-status-success-soft px-4 py-3 text-sm text-status-success">
-            {saveSuccess}
-          </div>
-        )}
+        {/* Kept mounted so screen readers announce each new message. */}
+        <div role="status">
+          {saveSuccess && (
+            <div className="mt-6 rounded-lg border border-status-success-border bg-status-success-soft px-4 py-3 text-sm text-status-success">
+              {saveSuccess}
+            </div>
+          )}
+        </div>
 
         {saveError && (
           <div
