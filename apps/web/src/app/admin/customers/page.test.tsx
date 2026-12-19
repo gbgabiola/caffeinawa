@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -123,5 +123,21 @@ describe('AdminCustomersPage keyboard focus', () => {
 
     await screen.findByRole('alert');
     expect(screen.getByLabelText('Customer name')).toHaveFocus();
+  });
+});
+
+describe('AdminCustomersPage search', () => {
+  it('queries once after typing pauses instead of on every keystroke', async () => {
+    show();
+    const user = userEvent.setup();
+    await screen.findByRole('button', { name: 'Edit Ana Cruz' });
+    mocks.get.mockClear();
+
+    await user.type(screen.getByRole('searchbox'), 'ana cruz');
+
+    await waitFor(() =>
+      expect(mocks.get).toHaveBeenLastCalledWith('admin-token', expect.objectContaining({ search: 'ana cruz' })),
+    );
+    expect(mocks.get).toHaveBeenCalledTimes(1);
   });
 });

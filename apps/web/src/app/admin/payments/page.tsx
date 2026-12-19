@@ -50,7 +50,7 @@ function statusClasses(status: PaymentStatus): string {
 export default function AdminPaymentsPage() {
   const { accessToken } = useAuth();
   const queryClient = useQueryClient();
-  const { search, deferredSearch, setSearch, currentPage, setCurrentPage, resetPage } = useAdminListState();
+  const { search, debouncedSearch, setSearch, currentPage, setCurrentPage, resetPage } = useAdminListState();
   const [providerFilter, setProviderFilter] = useState<PaymentProvider | ''>('');
   const [statusFilter, setStatusFilter] = useState<PaymentStatus | ''>('');
   const {
@@ -66,7 +66,7 @@ export default function AdminPaymentsPage() {
       {
         page: currentPage,
         pageSize: ADMIN_PAGE_SIZE,
-        search: deferredSearch,
+        search: debouncedSearch,
         provider: providerFilter,
         status: statusFilter,
       },
@@ -75,7 +75,7 @@ export default function AdminPaymentsPage() {
       getAdminPayments(token, {
         page: currentPage,
         pageSize: ADMIN_PAGE_SIZE,
-        search: deferredSearch,
+        search: debouncedSearch,
         ...(providerFilter ? { provider: providerFilter } : {}),
         ...(statusFilter ? { status: statusFilter } : {}),
       }),

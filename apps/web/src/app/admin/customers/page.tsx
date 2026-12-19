@@ -30,7 +30,7 @@ const EMPTY_CUSTOMER_FORM: CustomerFormState = {
 export default function AdminCustomersPage() {
   const { accessToken, customer: viewer } = useAuth();
   const queryClient = useQueryClient();
-  const { search, deferredSearch, setSearch, currentPage, setCurrentPage } = useAdminListState();
+  const { search, debouncedSearch, setSearch, currentPage, setCurrentPage } = useAdminListState();
   const {
     items: customers,
     meta,
@@ -38,9 +38,9 @@ export default function AdminCustomersPage() {
     status: fetchStatus,
   } = useAdminListQuery({
     accessToken,
-    queryKey: ['admin', 'customers', { page: currentPage, pageSize: ADMIN_PAGE_SIZE, search: deferredSearch }],
+    queryKey: ['admin', 'customers', { page: currentPage, pageSize: ADMIN_PAGE_SIZE, search: debouncedSearch }],
     queryFn: token =>
-      getAdminCustomers(token, { page: currentPage, pageSize: ADMIN_PAGE_SIZE, search: deferredSearch }),
+      getAdminCustomers(token, { page: currentPage, pageSize: ADMIN_PAGE_SIZE, search: debouncedSearch }),
   });
   const [editingCustomerId, setEditingCustomerId] = useState<string | null>(null);
   const [form, setForm] = useState<CustomerFormState>(EMPTY_CUSTOMER_FORM);
