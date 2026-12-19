@@ -37,7 +37,7 @@ Web: `http://localhost:3000`. API: `http://localhost:3001/api`.
 - [API](apps/api/README.md): NestJS, Prisma/PostgreSQL and integration configuration.
 - `packages/types`: shared API types and runtime constants.
 
-## Checks and releases
+## Checks
 
 ```sh
 pnpm version:check
@@ -49,9 +49,23 @@ STATIC_EXPORT=true pnpm --filter web build
 ```
 
 See the application READMEs for browser and isolated database tests.
-Use Conventional Commits and PR titles. Merge with history preserved.
-Annotated `v*` tags publish GitHub Releases after CI passes; their message supplies
-the title and notes. All workspace versions must match.
+
+## Versioning
+
+Releases follow [Semantic Versioning](https://semver.org) and are tagged
+`vX.Y.Z`. Pull requests are squash-merged, so each title becomes one commit on
+`main` and must follow [Conventional Commits](https://www.conventionalcommits.org),
+for example `fix(checkout): keep the cart revision on retry`. A check rejects
+other titles.
+
+After each merge, [release-please](https://github.com/googleapis/release-please)
+updates a release pull request with the next version and `CHANGELOG.md` entries:
+`fix` and `perf` bump the patch version, `feat` the minor version, and a `!`
+after the type or a `BREAKING CHANGE:` footer the major version. Other types
+don't start a release on their own and are left out of the changelog. Merge the
+release pull request to tag the release and publish it on GitHub. It sets the
+same version in every workspace `package.json`. Pull requests opened by the
+workflow don't trigger the checks; they change only the version files.
 
 ## Hosting
 

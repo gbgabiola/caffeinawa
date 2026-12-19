@@ -3,73 +3,18 @@ name: Release
 on:
   push:
     branches: [main]
-    tags: ["v*"]
-    paths: [".github/workflows/release.yml"]
 
 permissions:
-  contents: write
-  checks: read
-
-env:
-  RELEASE_REF: refs/release/annotation
-
-concurrency:
-  group: release-${{ github.ref }}
-  cancel-in-progress: false
+  contents: read
 
 jobs:
-  publish:
-    name: Publish annotated release
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
+  release-please:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
     steps:
-      - name: Check out tagged source
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-      - name: Validate release tag
-        id: validate
-        shell: bash
-        run: |
-          set -euo pipefail
-          tag="$GITHUB_REF_NAME"
-          if [ "$GITHUB_REF_TYPE" != tag ]; then
-            tag="v$(node -p 'require("./package.json").version')"
-          fi
-          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
-          if ! git ls-remote --exit-code --tags origin "refs/tags/$tag" >/dev/null; then
-            if [ "$GITHUB_REF_TYPE" = tag ]; then exit 1; fi
-            echo "found=false" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          # Checkout can replace its local tag with the peeled commit. Fetch
-          # the original annotation into a separate ref without rewriting it.
-          git fetch --no-tags origin "refs/tags/$tag:$RELEASE_REF"
-          test "$(git cat-file -t "$RELEASE_REF")" = tag
-          git merge-base --is-ancestor "$(git rev-list -n 1 "$RELEASE_REF")" origin/main
-          node scripts/check-version.mjs
-          RELEASE_TAG="$tag" node -e 'if (`v${require("./package.json").version}` !== process.env.RELEASE_TAG) process.exit(1)'
-          echo "RELEASE_TAG=$tag" >> "$GITHUB_ENV"
-          echo "found=true" >> "$GITHUB_OUTPUT"
-      - name: Require successful CI and publish
-        if: steps.validate.outputs.found == 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          commit="$(git rev-list -n 1 "$RELEASE_REF")"
-          passed=false
-          for attempt in $(seq 1 60); do
-            count="$(gh api "repos/$GITHUB_REPOSITORY/commits/$commit/check-runs?per_page=100" --jq '[.check_runs[] | select((.name == "API end-to-end tests" or .name == "Lint, unit tests, builds and types") and .status == "completed" and .conclusion == "success")] | unique_by(.name) | length')"
-            if [ "$count" = 2 ]; then passed=true; break; fi
-            sleep 15
-          done
-          test "$passed" = true
-          title="$(git for-each-ref --format='%(contents:subject)' "$RELEASE_REF")"
-          git for-each-ref --format='%(contents:body)' "$RELEASE_REF" > "$RUNNER_TEMP/release-notes.md"
-          test -n "$title"
-          grep -q '[^[:space:]]' "$RUNNER_TEMP/release-notes.md"
-          if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then exit 0; fi
-          gh release create "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --title "$title" --notes-file "$RUNNER_TEMP/release-notes.md"
+      - name: Open or update the release pull request
+        # v5.0.4
+        uses: googleapis/release-please-action@27f1e904f8f8f51ba798e71484ab92895a74d0dc
