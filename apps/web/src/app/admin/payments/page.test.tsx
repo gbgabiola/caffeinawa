@@ -1,12 +1,18 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { AdminPayment } from '@caffeinawa/types';
 
 import AdminPaymentsPage from './page';
 
+// Render as a device outside the Philippines, before the page creates formatters.
+const originalTimeZone = vi.hoisted(() => {
+  const value = process.env.TZ;
+  process.env.TZ = 'America/New_York';
+  return value;
+});
 const mocks = vi.hoisted(() => ({
   get: vi.fn(),
   markPaid: vi.fn(),
@@ -38,6 +44,10 @@ const page = (data: AdminPayment[]) => ({
   meta: { page: 1, pageSize: 10, total: data.length, totalPages: 1 },
 });
 
+afterAll(() => {
+  if (originalTimeZone === undefined) delete process.env.TZ;
+  else process.env.TZ = originalTimeZone;
+});
 beforeEach(() => {
   mocks.get.mockResolvedValue(page([payment]));
   mocks.markPaid.mockResolvedValue({ ...payment, status: 'paid' });
@@ -64,5 +74,18 @@ describe('AdminPaymentsPage', () => {
     await waitFor(() => expect(client.getQueryState(ordersKey)?.isInvalidated).toBe(true));
     expect(client.getQueryState(customersKey)?.isInvalidated).toBe(true);
     expect(mocks.get).toHaveBeenCalledTimes(2);
+  });
+
+  it('shows payment times in Philippine time on devices in other time zones', async () => {
+    mocks.get.mockResolvedValue(page([{ ...payment, status: 'paid', paidAt: '2026-12-01T16:30:00.000Z' }]));
+    render(
+      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+        <AdminPaymentsPage />
+      </QueryClientProvider>,
+    );
+
+    // 02:00 and 16:30 UTC are 10:00 AM on Dec 1 and 12:30 AM on Dec 2 in Manila.
+    expect(await screen.findByText(/Created Dec 1, 2026, 10:00\sAM/)).toBeInTheDocument();
+    expect(screen.getByText(/^Dec 2, 2026, 12:30\sAM$/)).toBeInTheDocument();
   });
 });
