@@ -14,7 +14,12 @@ import { PrismaService } from '../database/prisma.service.js';
 import { OrderEntity } from './entities/order.entity.js';
 import { ORDER_TRANSITIONS } from './order-transitions.js';
 
-import type { AdminOrder, Order, OrderStatus } from '@caffeinawa/types';
+import type {
+  AdminOrder,
+  Order,
+  OrderStatus,
+  PaginatedResponse,
+} from '@caffeinawa/types';
 import type { AdminOrderQueryDto } from './dto/admin-order-query.dto.js';
 import type { UpdateOrderDto } from './dto/update-order.dto.js';
 
@@ -74,6 +79,32 @@ export class OrderService {
     });
 
     return orders.map((order) => this.toEntity(order));
+  }
+
+  async findPageByCustomer(
+    customerId: string,
+    page: number,
+    pageSize: number,
+  ): Promise<PaginatedResponse<Order>> {
+    const where = { customerId };
+    const total = await this.prisma.order.count({ where });
+    const totalPages = Math.max(1, Math.ceil(total / pageSize));
+    const normalizedPage = Math.min(page, totalPages);
+    const orders = await this.prisma.order.findMany({
+      where,
+      include: { items: true },
+      // The id tiebreaker keeps page boundaries stable for equal timestamps.
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      skip: (normalizedPage - 1) * pageSize,
+      take: pageSize,
+    });
+
+    return toPaginatedResponse(
+      orders.map((order) => this.toEntity(order)),
+      normalizedPage,
+      pageSize,
+      total,
+    );
   }
 
   async findOneByCustomer(id: string, customerId: string): Promise<Order> {
