@@ -13,6 +13,7 @@ import { ADMIN_PAGE_SIZE } from '@/constants/admin';
 import { useAdminListQuery } from '@/hooks/useAdminListQuery';
 import { useAdminListState } from '@/hooks/useAdminListState';
 import { invalidateAdminSales } from '@/lib/admin-queries';
+import { philippineDateTime } from '@/lib/date-format';
 import { getAdminPayments, markAdminPaymentAsPaid } from '@/lib/api/admin-payments';
 
 import type { PaymentProvider, PaymentStatus } from '@caffeinawa/types';
@@ -20,11 +21,6 @@ import type { PaymentProvider, PaymentStatus } from '@caffeinawa/types';
 const currencyFormatter = new Intl.NumberFormat('en-PH', {
   style: 'currency',
   currency: 'PHP',
-});
-
-const dateFormatter = new Intl.DateTimeFormat('en-PH', {
-  dateStyle: 'medium',
-  timeStyle: 'short',
 });
 
 function formatProvider(provider: PaymentProvider): string {
@@ -54,7 +50,7 @@ function statusClasses(status: PaymentStatus): string {
 export default function AdminPaymentsPage() {
   const { accessToken } = useAuth();
   const queryClient = useQueryClient();
-  const { search, deferredSearch, setSearch, currentPage, setCurrentPage, resetPage } = useAdminListState();
+  const { search, debouncedSearch, setSearch, currentPage, setCurrentPage, resetPage } = useAdminListState();
   const [providerFilter, setProviderFilter] = useState<PaymentProvider | ''>('');
   const [statusFilter, setStatusFilter] = useState<PaymentStatus | ''>('');
   const {
@@ -70,7 +66,7 @@ export default function AdminPaymentsPage() {
       {
         page: currentPage,
         pageSize: ADMIN_PAGE_SIZE,
-        search: deferredSearch,
+        search: debouncedSearch,
         provider: providerFilter,
         status: statusFilter,
       },
@@ -79,7 +75,7 @@ export default function AdminPaymentsPage() {
       getAdminPayments(token, {
         page: currentPage,
         pageSize: ADMIN_PAGE_SIZE,
-        search: deferredSearch,
+        search: debouncedSearch,
         ...(providerFilter ? { provider: providerFilter } : {}),
         ...(statusFilter ? { status: statusFilter } : {}),
       }),
@@ -258,7 +254,7 @@ export default function AdminPaymentsPage() {
                         <td className="whitespace-nowrap px-6 py-4">
                           <p className="font-medium text-cafe-espresso">{formatProvider(payment.provider)}</p>
                           <p className="mt-1 text-xs text-cafe-muted">
-                            Created {dateFormatter.format(new Date(payment.createdAt))}
+                            Created {philippineDateTime.format(new Date(payment.createdAt))}
                           </p>
                         </td>
 
@@ -275,7 +271,7 @@ export default function AdminPaymentsPage() {
                         </td>
 
                         <td className="whitespace-nowrap px-6 py-4 text-sm text-cafe-muted">
-                          {payment.paidAt ? dateFormatter.format(new Date(payment.paidAt)) : '—'}
+                          {payment.paidAt ? philippineDateTime.format(new Date(payment.paidAt)) : '—'}
                         </td>
 
                         <td className="whitespace-nowrap px-6 py-4">

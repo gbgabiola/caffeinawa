@@ -8,16 +8,11 @@ import type { Order, PaginationMeta } from '@caffeinawa/types';
 
 import { useAuth } from '@/components/auth/AuthProvider';
 import { getOrderPage } from '@/lib/api/orders';
+import { philippineDateTime } from '@/lib/date-format';
 
 const currencyFormatter = new Intl.NumberFormat('en-PH', {
   style: 'currency',
   currency: 'PHP',
-});
-
-const dateFormatter = new Intl.DateTimeFormat('en-PH', {
-  dateStyle: 'medium',
-  timeStyle: 'short',
-  timeZone: 'Asia/Manila',
 });
 
 const statusLabels: Record<Order['status'], string> = {
@@ -182,7 +177,7 @@ function CustomerOrders({ accessToken }: CustomerOrdersProps) {
                       </h2>
 
                       <time dateTime={order.createdAt} className="mt-3 block text-sm text-cafe-muted">
-                        {dateFormatter.format(new Date(order.createdAt))}
+                        {philippineDateTime.format(new Date(order.createdAt))}
                       </time>
                     </div>
 

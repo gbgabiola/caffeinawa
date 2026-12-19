@@ -14,6 +14,7 @@ import { ADMIN_PAGE_SIZE } from '@/constants/admin';
 import { useAdminListQuery } from '@/hooks/useAdminListQuery';
 import { useAdminListState } from '@/hooks/useAdminListState';
 import { invalidateAdminSales } from '@/lib/admin-queries';
+import { philippineDateTime } from '@/lib/date-format';
 import { getAdminOrders, updateAdminOrder } from '@/lib/api/admin-orders';
 
 import type { OrderStatus } from '@caffeinawa/types';
@@ -35,13 +36,6 @@ function formatCurrency(value: number): string {
   }).format(value);
 }
 
-function formatDate(value: string): string {
-  return new Intl.DateTimeFormat('en-PH', {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-  }).format(new Date(value));
-}
-
 function formatStatus(status: OrderStatus): string {
   return status.replace('_', ' ');
 }
@@ -49,7 +43,7 @@ function formatStatus(status: OrderStatus): string {
 export default function AdminOrdersPage() {
   const { accessToken } = useAuth();
   const queryClient = useQueryClient();
-  const { search, deferredSearch, setSearch, currentPage, setCurrentPage, resetPage } = useAdminListState();
+  const { search, debouncedSearch, setSearch, currentPage, setCurrentPage, resetPage } = useAdminListState();
   const [statusFilter, setStatusFilter] = useState<OrderStatus | ''>('');
   const {
     items: orders,
@@ -64,7 +58,7 @@ export default function AdminOrdersPage() {
       {
         page: currentPage,
         pageSize: ADMIN_PAGE_SIZE,
-        search: deferredSearch,
+        search: debouncedSearch,
         status: statusFilter,
       },
     ],
@@ -72,7 +66,7 @@ export default function AdminOrdersPage() {
       getAdminOrders(token, {
         page: currentPage,
         pageSize: ADMIN_PAGE_SIZE,
-        search: deferredSearch,
+        search: debouncedSearch,
         ...(statusFilter ? { status: statusFilter } : {}),
       }),
   });
@@ -227,7 +221,7 @@ export default function AdminOrdersPage() {
                         </td>
 
                         <td className="whitespace-nowrap px-6 py-4 text-sm text-cafe-muted">
-                          {formatDate(order.createdAt)}
+                          {philippineDateTime.format(new Date(order.createdAt))}
                         </td>
                       </tr>
                     );
