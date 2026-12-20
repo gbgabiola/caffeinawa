@@ -4,12 +4,7 @@
   "packages": {
     ".": {
       "release-type": "node",
-      "include-component-in-tag": false,
-      "extra-files": [
-        { "type": "json", "path": "apps/api/package.json", "jsonpath": "$.version" },
-        { "type": "json", "path": "apps/web/package.json", "jsonpath": "$.version" },
-        { "type": "json", "path": "packages/types/package.json", "jsonpath": "$.version" }
-      ]
+      "include-component-in-tag": false
     }
   }
 }

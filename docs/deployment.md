@@ -1,0 +1,76 @@
+# Deployment
+
+Every service runs on an existing free plan; keep it that way.
+
+| Part        | Host             | URL                              | Configuration                 |
+| ----------- | ---------------- | -------------------------------- | ----------------------------- |
+| Storefront  | Cloudflare Pages | https://caffeinawa.pages.dev     | Cloudflare dashboard          |
+| API         | Render           | The Render service URL           | `render.yaml`                 |
+| Database    | Neon PostgreSQL  | —                                | `DATABASE_URL` on Render      |
+| Drink photos | Cloudinary      | —                                | Cloudinary variables on Render |
+| Email       | Brevo            | —                                | Brevo variables on Render     |
+
+Ordering in production is closed and cash-only. Keep it that way unless a
+release deliberately changes it.
+
+## Storefront on Cloudflare Pages
+
+Cloudflare Pages builds every push to `main`, with `STATIC_EXPORT=true` and the
+deployed API URL in `NEXT_PUBLIC_API_URL`, and publishes `apps/web/out`. Pull
+requests get a preview deployment. Set the API URL before building; it is
+compiled into the storefront. Cloudflare uses the Node.js version in `.nvmrc`
+unless the project sets `NODE_VERSION`.
+
+## API on Render
+
+The `caffeinawa-api` service in `render.yaml` uses the free plan with automatic
+deploys turned off, so deploy a commit by hand after it reaches `main`. The
+build generates the Prisma client, builds the shared types, and compiles the
+API; startup applies committed migrations with `prisma migrate deploy`.
+
+- Store secrets in Render and keep existing values when redeploying.
+- After a deploy, confirm the deployed commit and check
+  `/api/health/ready`. Liveness is `/api/health/live`.
+- Keep ordering closed during incompatible rollouts, and verify deployments
+  with read-only checks, never production test orders.
+
+## Rolling out email verification and Turnstile
+
+1. Deploy with `EMAIL_VERIFICATION_ENABLED=false` and the Brevo sender
+   configured.
+2. From Account, verify the admin email and confirm delivery. Existing
+   accounts are never marked verified automatically.
+3. Enable `EMAIL_VERIFICATION_ENABLED`.
+
+Enable Turnstile only after the API and the storefront are deployed with
+matching configuration.
+
+## Database
+
+Preserve the applied migration history. Never apply the baseline over an older
+history, or reset production, without a separately reviewed operation and a
+verified backup.
+
+- Restore a backup together with its matching migration history and
+  application revision, and verify the restore in an isolated database first.
+- Keep backups encrypted and stored apart from the database, and the
+  encryption keys apart from both.
+- `pnpm --filter api db:seed` upserts the catalog from
+  `apps/api/prisma/catalog.json`, which also records photo sources and
+  Cloudinary references.
+
+## Drink photos
+
+Render does not keep uploaded files, so photos live in Cloudinary. Review
+uncertain uploads and replaced assets in Cloudinary before retrying or deleting
+them.
+
+## Payments
+
+PayMongo checkout is off in production. Use synthetic data and the PayMongo
+simulator for payment checks, never real transfers. Webhooks arrive at
+`/api/webhooks/paymongo`. `pnpm --filter api webhook:verify` checks signed
+webhook handling end to end in PayMongo test mode: `--self-test` signs events
+locally, and without it a temporary cloudflared tunnel receives PayMongo test
+deliveries. It runs only against a local database whose name contains `test`,
+with `DATABASE_URL` equal to `TEST_DATABASE_URL`.

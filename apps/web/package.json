@@ -1,6 +1,5 @@
 {
   "name": "web",
-  "version": "0.13.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -39,6 +38,5 @@
     "tailwindcss": "^4",
     "typescript": "^5",
     "vitest": "^5.0.5"
-  },
-  "packageManager": "pnpm@12.4.1"
+  }
 }
