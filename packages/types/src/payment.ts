@@ -1,6 +1,7 @@
 export type PaymentProvider = 'cash' | 'paymongo';
 
-export type PaymentStatus = 'pending' | 'paid' | 'failed' | 'expired' | 'cancelled';
+export type PaymentStatus =
+  'pending' | 'paid' | 'failed' | 'expired' | 'cancelled';
 
 export interface Payment {
   id: string;

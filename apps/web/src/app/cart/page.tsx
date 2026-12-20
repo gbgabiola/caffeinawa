@@ -8,7 +8,12 @@ import { MAX_CART_ITEM_QUANTITY } from '@caffeinawa/types';
 import type { Cart } from '@caffeinawa/types';
 
 import { useAuth } from '@/components/auth/AuthProvider';
-import { clearCart, getCart, removeCartItem, updateCartItem } from '@/lib/api/cart';
+import {
+  clearCart,
+  getCart,
+  removeCartItem,
+  updateCartItem,
+} from '@/lib/api/cart';
 import { notifyCartChanged } from '@/lib/cart-events';
 
 const currencyFormatter = new Intl.NumberFormat('en-PH', {
@@ -43,7 +48,9 @@ function CustomerCart({ customerId, accessToken }: CustomerCartProps) {
         }
       } catch (err) {
         if (!cancelled) {
-          setError(err instanceof Error ? err.message : 'Unable to load your cart.');
+          setError(
+            err instanceof Error ? err.message : 'Unable to load your cart.',
+          );
         }
       } finally {
         if (!cancelled) {
@@ -74,7 +81,9 @@ function CustomerCart({ customerId, accessToken }: CustomerCartProps) {
       setCart(result);
       notifyCartChanged(customerId, result);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to update the cart item.');
+      setError(
+        err instanceof Error ? err.message : 'Unable to update the cart item.',
+      );
     } finally {
       setBusyAction(null);
     }
@@ -91,7 +100,9 @@ function CustomerCart({ customerId, accessToken }: CustomerCartProps) {
       setCart(result);
       notifyCartChanged(customerId, result);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to clear your cart.');
+      setError(
+        err instanceof Error ? err.message : 'Unable to clear your cart.',
+      );
     } finally {
       setBusyAction(null);
     }
@@ -100,9 +111,12 @@ function CustomerCart({ customerId, accessToken }: CustomerCartProps) {
   const items = cart?.items ?? [];
   const itemCount = items.reduce((total, item) => total + item.quantity, 0);
   const isBusy = busyAction !== null;
-  const hasUnavailableItem = items.some(item => !item.coffee.available);
+  const hasUnavailableItem = items.some((item) => !item.coffee.available);
   const hasInvalidQuantity = items.some(
-    item => !Number.isSafeInteger(item.quantity) || item.quantity < 1 || item.quantity > MAX_CART_ITEM_QUANTITY,
+    (item) =>
+      !Number.isSafeInteger(item.quantity) ||
+      item.quantity < 1 ||
+      item.quantity > MAX_CART_ITEM_QUANTITY,
   );
   const cannotCheckout = isBusy || hasUnavailableItem || hasInvalidQuantity;
 
@@ -120,11 +134,17 @@ function CustomerCart({ customerId, accessToken }: CustomerCartProps) {
 
         <div className="mt-5 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-cafe-accent">Your coffee moment</p>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-cafe-accent">
+              Your coffee moment
+            </p>
 
-            <h1 className="mt-3 font-display text-4xl tracking-[-0.04em] sm:text-5xl">A little cup of happy.</h1>
+            <h1 className="mt-3 font-display text-4xl tracking-[-0.04em] sm:text-5xl">
+              A little cup of happy.
+            </h1>
 
-            <p className="mt-3 text-sm leading-7 text-cafe-muted">Review your drinks before heading to checkout.</p>
+            <p className="mt-3 text-sm leading-7 text-cafe-muted">
+              Review your drinks before heading to checkout.
+            </p>
           </div>
 
           {!loadingCart && items.length > 0 && (
@@ -157,11 +177,13 @@ function CustomerCart({ customerId, accessToken }: CustomerCartProps) {
           </p>
         ) : !cart ? (
           <section className="mt-8 rounded-2xl border border-cafe-border bg-cafe-paper p-8 text-center">
-            <h2 className="font-display text-2xl">We couldn&apos;t open your cart</h2>
+            <h2 className="font-display text-2xl">
+              We couldn&apos;t open your cart
+            </h2>
 
             <button
               type="button"
-              onClick={() => setRefreshCount(count => count + 1)}
+              onClick={() => setRefreshCount((count) => count + 1)}
               className="mt-5 min-h-12 rounded-full bg-cafe-primary px-6 text-sm font-semibold text-cafe-on-primary hover:bg-cafe-primary-hover"
             >
               Try again
@@ -173,7 +195,9 @@ function CustomerCart({ customerId, accessToken }: CustomerCartProps) {
               Room for something good
             </p>
 
-            <h2 className="mt-4 font-display text-3xl">Your cart is waiting.</h2>
+            <h2 className="mt-4 font-display text-3xl">
+              Your cart is waiting.
+            </h2>
 
             <p className="mx-auto mt-3 max-w-sm text-sm leading-7 text-cafe-muted">
               Explore the menu and add something you&apos;ll look forward to.
@@ -190,31 +214,46 @@ function CustomerCart({ customerId, accessToken }: CustomerCartProps) {
         ) : (
           <div className="mt-8 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
             <section aria-label="Cart items" className="space-y-4">
-              {items.map(item => {
+              {items.map((item) => {
                 const updating = busyAction === item.id;
                 const coffeeQuantity = items
-                  .filter(i => i.coffeeId === item.coffeeId)
+                  .filter((i) => i.coffeeId === item.coffeeId)
                   .reduce((sum, i) => sum + i.quantity, 0);
 
                 return (
-                  <article key={item.id} className="rounded-2xl border border-cafe-border bg-cafe-paper p-5 sm:p-6">
+                  <article
+                    key={item.id}
+                    className="rounded-2xl border border-cafe-border bg-cafe-paper p-5 sm:p-6"
+                  >
                     <div className="flex items-start justify-between gap-4">
                       <div className="min-w-0">
-                        <h2 className="break-words font-display text-2xl tracking-tight">{item.coffee.name}</h2>
-                        {item.drink && <p className="mt-2 text-sm text-cafe-muted">{drinkDescription(item.drink)}</p>}
+                        <h2 className="break-words font-display text-2xl tracking-tight">
+                          {item.coffee.name}
+                        </h2>
+                        {item.drink && (
+                          <p className="mt-2 text-sm text-cafe-muted">
+                            {drinkDescription(item.drink)}
+                          </p>
+                        )}
                         {item.optionsRequired && (
                           <p className="mt-2 text-sm text-status-error">
-                            Choose this drink again from the menu with its size and temperature, then remove this old
-                            item.
+                            Choose this drink again from the menu with its size
+                            and temperature, then remove this old item.
                           </p>
                         )}
 
                         <p className="mt-2 text-sm text-cafe-muted">
-                          {currencyFormatter.format(item.unitPrice ?? item.coffee.price)} per drink
+                          {currencyFormatter.format(
+                            item.unitPrice ?? item.coffee.price,
+                          )}{' '}
+                          per drink
                         </p>
 
                         {item.quantity >= MAX_CART_ITEM_QUANTITY && (
-                          <p role="status" className="mt-3 text-sm text-cafe-muted">
+                          <p
+                            role="status"
+                            className="mt-3 text-sm text-cafe-muted"
+                          >
                             Maximum {MAX_CART_ITEM_QUANTITY} drinks per coffee.
                             {item.quantity > MAX_CART_ITEM_QUANTITY &&
                               ` Use minus to reduce to ${MAX_CART_ITEM_QUANTITY}, or remove this item.`}
@@ -222,7 +261,9 @@ function CustomerCart({ customerId, accessToken }: CustomerCartProps) {
                         )}
 
                         {!item.coffee.available && (
-                          <p className="mt-3 text-sm font-medium text-status-error">Currently unavailable</p>
+                          <p className="mt-3 text-sm font-medium text-status-error">
+                            Currently unavailable
+                          </p>
                         )}
                       </div>
 
@@ -247,22 +288,37 @@ function CustomerCart({ customerId, accessToken }: CustomerCartProps) {
                           }
                           disabled={isBusy}
                           onClick={() =>
-                            void changeQuantity(item.id, Math.min(MAX_CART_ITEM_QUANTITY, item.quantity - 1))
+                            void changeQuantity(
+                              item.id,
+                              Math.min(
+                                MAX_CART_ITEM_QUANTITY,
+                                item.quantity - 1,
+                              ),
+                            )
                           }
                           className="flex h-11 w-11 items-center justify-center rounded-full text-xl hover:bg-cafe-soft disabled:opacity-40"
                         >
                           <span aria-hidden="true">−</span>
                         </button>
 
-                        <span aria-live="polite" className="min-w-9 text-center text-sm font-semibold tabular-nums">
+                        <span
+                          aria-live="polite"
+                          className="min-w-9 text-center text-sm font-semibold tabular-nums"
+                        >
                           {updating ? '…' : item.quantity}
                         </span>
 
                         <button
                           type="button"
                           aria-label={`Increase quantity of ${item.coffee.name}`}
-                          disabled={isBusy || !item.coffee.available || coffeeQuantity >= MAX_CART_ITEM_QUANTITY}
-                          onClick={() => void changeQuantity(item.id, item.quantity + 1)}
+                          disabled={
+                            isBusy ||
+                            !item.coffee.available ||
+                            coffeeQuantity >= MAX_CART_ITEM_QUANTITY
+                          }
+                          onClick={() =>
+                            void changeQuantity(item.id, item.quantity + 1)
+                          }
                           className="flex h-11 w-11 items-center justify-center rounded-full text-xl hover:bg-cafe-soft disabled:opacity-40"
                         >
                           <span aria-hidden="true">+</span>
@@ -298,7 +354,9 @@ function CustomerCart({ customerId, accessToken }: CustomerCartProps) {
 
               <div className="mt-5 flex items-center justify-between gap-4 border-t border-cafe-border pt-5">
                 <span className="font-medium">Total</span>
-                <span className="text-2xl font-semibold tabular-nums">{currencyFormatter.format(cart.total)}</span>
+                <span className="text-2xl font-semibold tabular-nums">
+                  {currencyFormatter.format(cart.total)}
+                </span>
               </div>
 
               {hasInvalidQuantity && (
@@ -306,7 +364,8 @@ function CustomerCart({ customerId, accessToken }: CustomerCartProps) {
                   role="status"
                   className="mt-5 rounded-xl bg-status-error-soft p-3 text-sm leading-6 text-status-error"
                 >
-                  Correct quantities to between 1 and {MAX_CART_ITEM_QUANTITY} per coffee before continuing.
+                  Correct quantities to between 1 and {MAX_CART_ITEM_QUANTITY}{' '}
+                  per coffee before continuing.
                 </p>
               )}
 
@@ -323,7 +382,7 @@ function CustomerCart({ customerId, accessToken }: CustomerCartProps) {
                 href="/checkout"
                 aria-disabled={cannotCheckout}
                 tabIndex={cannotCheckout ? -1 : undefined}
-                onClick={event => {
+                onClick={(event) => {
                   if (cannotCheckout) event.preventDefault();
                 }}
                 className={`mt-6 flex min-h-12 items-center justify-center rounded-full px-5 text-sm font-semibold ${
@@ -369,7 +428,9 @@ export default function CartPage() {
         <section className="w-full max-w-lg rounded-3xl border border-cafe-border bg-cafe-paper p-8 text-center">
           <h1 className="font-display text-3xl">Sign in to view your cart</h1>
 
-          <p className="mt-4 text-sm leading-7 text-cafe-muted">Your next coffee moment starts with your account.</p>
+          <p className="mt-4 text-sm leading-7 text-cafe-muted">
+            Your next coffee moment starts with your account.
+          </p>
 
           <Link
             href="/login?next=%2Fcart"
@@ -382,5 +443,11 @@ export default function CartPage() {
     );
   }
 
-  return <CustomerCart key={customer.id} customerId={customer.id} accessToken={accessToken} />;
+  return (
+    <CustomerCart
+      key={customer.id}
+      customerId={customer.id}
+      accessToken={accessToken}
+    />
+  );
 }

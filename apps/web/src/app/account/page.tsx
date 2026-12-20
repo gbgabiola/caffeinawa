@@ -39,7 +39,9 @@ function AccountForm({ customer, updateCustomer }: AccountFormProps) {
   };
 
   const hasChanges =
-    draft !== null && (draft.name.trim() !== customer.name.trim() || draft.email.trim() !== customer.email.trim());
+    draft !== null &&
+    (draft.name.trim() !== customer.name.trim() ||
+      draft.email.trim() !== customer.email.trim());
 
   function startEditing() {
     setDraft({
@@ -57,7 +59,7 @@ function AccountForm({ customer, updateCustomer }: AccountFormProps) {
     setError('');
   }
 
-  const handleSubmit: FormSubmitHandler = async event => {
+  const handleSubmit: FormSubmitHandler = async (event) => {
     event.preventDefault();
 
     if (!draft || !hasChanges || isSaving) return;
@@ -75,12 +77,16 @@ function AccountForm({ customer, updateCustomer }: AccountFormProps) {
     setIsSaving(true);
 
     try {
-      await updateCustomer(customer.emailVerificationRequired ? { name } : { name, email });
+      await updateCustomer(
+        customer.emailVerificationRequired ? { name } : { name, email },
+      );
 
       setDraft(null);
       setMessage('Your profile has been updated.');
     } catch {
-      setError('Unable to update your profile. Check your information and try again.');
+      setError(
+        'Unable to update your profile. Check your information and try again.',
+      );
     } finally {
       setIsSaving(false);
     }
@@ -97,7 +103,9 @@ function AccountForm({ customer, updateCustomer }: AccountFormProps) {
             Profile details
           </h2>
 
-          <p className="mt-2 text-sm leading-6 text-cafe-muted">Keep your name and email address up to date.</p>
+          <p className="mt-2 text-sm leading-6 text-cafe-muted">
+            Keep your name and email address up to date.
+          </p>
         </div>
 
         {!editing && (
@@ -111,7 +119,11 @@ function AccountForm({ customer, updateCustomer }: AccountFormProps) {
         )}
       </div>
 
-      <form onSubmit={handleSubmit} aria-busy={isSaving} className="mt-7 space-y-5">
+      <form
+        onSubmit={handleSubmit}
+        aria-busy={isSaving}
+        className="mt-7 space-y-5"
+      >
         <FormField htmlFor="name" label="Name">
           <input
             id="name"
@@ -123,10 +135,10 @@ function AccountForm({ customer, updateCustomer }: AccountFormProps) {
             readOnly={!editing}
             disabled={isSaving}
             value={values.name}
-            onChange={event => {
+            onChange={(event) => {
               const name = event.target.value;
 
-              setDraft(current => (current ? { ...current, name } : current));
+              setDraft((current) => (current ? { ...current, name } : current));
             }}
             className={inputClassName}
           />
@@ -145,10 +157,12 @@ function AccountForm({ customer, updateCustomer }: AccountFormProps) {
             readOnly={!editing || customer.emailVerificationRequired === true}
             disabled={isSaving}
             value={values.email}
-            onChange={event => {
+            onChange={(event) => {
               const email = event.target.value;
 
-              setDraft(current => (current ? { ...current, email } : current));
+              setDraft((current) =>
+                current ? { ...current, email } : current,
+              );
             }}
             className={inputClassName}
           />
@@ -208,7 +222,14 @@ function AccountForm({ customer, updateCustomer }: AccountFormProps) {
 export default function AccountPage() {
   const router = useRouter();
 
-  const { customer, accessToken, isAuthenticated, isLoading, updateCustomer, logout } = useAuth();
+  const {
+    customer,
+    accessToken,
+    isAuthenticated,
+    isLoading,
+    updateCustomer,
+    logout,
+  } = useAuth();
 
   useEffect(() => {
     if (!isLoading && !isAuthenticated) {
@@ -235,22 +256,30 @@ export default function AccountPage() {
 
   const initials =
     (
-      (nameParts[0]?.[0] ?? '') + (nameParts.length > 1 ? (nameParts[nameParts.length - 1]?.[0] ?? '') : '')
+      (nameParts[0]?.[0] ?? '') +
+      (nameParts.length > 1 ? (nameParts[nameParts.length - 1]?.[0] ?? '') : '')
     ).toUpperCase() || 'C';
 
   return (
     <main className="flex-1 bg-cafe-cream text-cafe-espresso">
       <div className="mx-auto max-w-6xl px-5 py-10 sm:px-8 sm:py-14">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-cafe-accent">Your little corner</p>
+        <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-cafe-accent">
+          Your little corner
+        </p>
 
-        <h1 className="mt-3 font-display text-4xl tracking-[-0.04em] sm:text-5xl">Make yourself at home.</h1>
+        <h1 className="mt-3 font-display text-4xl tracking-[-0.04em] sm:text-5xl">
+          Make yourself at home.
+        </h1>
 
         <p className="mt-4 text-sm leading-7 text-cafe-muted">
           Manage your details and get back to your next coffee moment.
         </p>
 
         <div className="mt-8 grid items-start gap-6 lg:grid-cols-[300px_minmax(0,1fr)]">
-          <aside aria-label="Account overview" className="rounded-2xl border border-cafe-border bg-cafe-paper p-6">
+          <aside
+            aria-label="Account overview"
+            className="rounded-2xl border border-cafe-border bg-cafe-paper p-6"
+          >
             <div
               aria-hidden="true"
               className="flex h-16 w-16 items-center justify-center rounded-full bg-cafe-soft font-display text-2xl text-cafe-brown"
@@ -258,15 +287,22 @@ export default function AccountPage() {
               {initials}
             </div>
 
-            <p className="mt-5 break-words font-display text-2xl">{customer.name}</p>
+            <p className="mt-5 break-words font-display text-2xl">
+              {customer.name}
+            </p>
 
-            <p className="mt-2 break-all text-sm leading-6 text-cafe-muted">{customer.email}</p>
+            <p className="mt-2 break-all text-sm leading-6 text-cafe-muted">
+              {customer.email}
+            </p>
 
             <span className="mt-4 inline-flex rounded-full bg-cafe-soft px-3 py-1.5 text-xs font-medium text-cafe-brown">
               {customer.role === 'ADMIN' ? 'Administrator' : 'Customer'}
             </span>
 
-            <nav aria-label="Account shortcuts" className="mt-6 space-y-2 border-t border-cafe-border pt-5">
+            <nav
+              aria-label="Account shortcuts"
+              className="mt-6 space-y-2 border-t border-cafe-border pt-5"
+            >
               <Link
                 href="/menu"
                 prefetch={false}
@@ -313,9 +349,17 @@ export default function AccountPage() {
           </aside>
 
           <div>
-            <AccountForm key={customer.id} customer={customer} updateCustomer={updateCustomer} />
+            <AccountForm
+              key={customer.id}
+              customer={customer}
+              updateCustomer={updateCustomer}
+            />
             {accessToken && (
-              <AccountEmailVerification key={customer.id} customer={customer} accessToken={accessToken} />
+              <AccountEmailVerification
+                key={customer.id}
+                customer={customer}
+                accessToken={accessToken}
+              />
             )}
           </div>
         </div>

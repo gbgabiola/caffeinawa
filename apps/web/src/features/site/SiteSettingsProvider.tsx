@@ -1,4 +1,4 @@
-"use client";
+'use client';
 import {
   createContext,
   useCallback,
@@ -7,11 +7,11 @@ import {
   useRef,
   useState,
   type ReactNode,
-} from "react";
-import { DEFAULT_SITE_SETTINGS } from "@caffeinawa/types";
-import type { SiteSettings } from "@caffeinawa/types";
-import { getSiteSettings } from "./site.api";
-const EVENT = "caffeinawa_site_changed";
+} from 'react';
+import { DEFAULT_SITE_SETTINGS } from '@caffeinawa/types';
+import type { SiteSettings } from '@caffeinawa/types';
+import { getSiteSettings } from './site.api';
+const EVENT = 'caffeinawa_site_changed';
 const SiteContext = createContext<{
   settings: SiteSettings;
   publish: (value: SiteSettings) => void;
@@ -44,12 +44,12 @@ export function SiteSettingsProvider({ children }: { children: ReactNode }) {
     const storage = (event: StorageEvent) => {
       if (event.key === EVENT) void refresh();
     };
-    window.addEventListener("storage", storage);
-    window.addEventListener("focus", refresh);
+    window.addEventListener('storage', storage);
+    window.addEventListener('focus', refresh);
     return () => {
       pending.current?.abort();
-      window.removeEventListener("storage", storage);
-      window.removeEventListener("focus", refresh);
+      window.removeEventListener('storage', storage);
+      window.removeEventListener('focus', refresh);
     };
   }, [refresh]);
   const publish = useCallback((value: SiteSettings) => {

@@ -12,7 +12,9 @@ const mocks = vi.hoisted(() => ({
   ticket: vi.fn(),
   change: vi.fn(),
 }));
-vi.mock('@/components/auth/AuthProvider', () => ({ useAuth: () => ({ logout: mocks.logout }) }));
+vi.mock('@/components/auth/AuthProvider', () => ({
+  useAuth: () => ({ logout: mocks.logout }),
+}));
 vi.mock('@/lib/api/auth', () => ({
   confirmEmail: mocks.confirm,
   requestVerificationEmail: mocks.request,
@@ -40,7 +42,7 @@ describe('Email ownership interface', () => {
     let finish!: () => void;
     mocks.confirm.mockImplementation(
       () =>
-        new Promise<void>(resolve => {
+        new Promise<void>((resolve) => {
           finish = resolve;
         }),
     );
@@ -52,17 +54,27 @@ describe('Email ownership interface', () => {
     expect(mocks.confirm).toHaveBeenCalledOnce();
     expect(mocks.confirm).toHaveBeenCalledWith(token);
     await act(async () => finish());
-    expect(screen.getByRole('heading', { name: 'Email verified.' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: 'Email verified.' }),
+    ).toBeInTheDocument();
     expect(window.location.hash).toBe('');
     expect(mocks.logout).toHaveBeenCalledOnce();
   });
   it('never claims success for an invalid, expired or failed link', async () => {
-    window.history.replaceState(null, '', '/verify-email/#token=' + 'b'.repeat(64));
+    window.history.replaceState(
+      null,
+      '',
+      '/verify-email/#token=' + 'b'.repeat(64),
+    );
     mocks.confirm.mockRejectedValue(new Error('Invalid or expired link.'));
     render(<VerifyEmailPage />);
     await userEvent.click(screen.getByRole('button', { name: 'Verify email' }));
-    expect(await screen.findByRole('alert')).toHaveTextContent('Invalid or expired');
-    expect(screen.queryByRole('heading', { name: 'Email verified.' })).not.toBeInTheDocument();
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Invalid or expired',
+    );
+    expect(
+      screen.queryByRole('heading', { name: 'Email verified.' }),
+    ).not.toBeInTheDocument();
     expect(mocks.logout).not.toHaveBeenCalled();
     expect(mocks.confirm).toHaveBeenCalledOnce();
   });
@@ -76,34 +88,75 @@ describe('Email ownership interface', () => {
     mocks.request
       .mockRejectedValueOnce(new Error('Check your inbox before retrying.'))
       .mockResolvedValueOnce({ requested: true });
-    render(<EmailVerificationPrompt ticket="limited-ticket" email="customer@example.test" />);
+    render(
+      <EmailVerificationPrompt
+        ticket="limited-ticket"
+        email="customer@example.test"
+      />,
+    );
     expect(mocks.request).not.toHaveBeenCalled();
-    await userEvent.click(screen.getByRole('button', { name: 'Send verification link' }));
-    expect(await screen.findByRole('alert')).toHaveTextContent('Check your inbox');
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Send verification link' }),
+    );
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Check your inbox',
+    );
     expect(mocks.request).toHaveBeenCalledOnce();
-    await userEvent.click(screen.getByRole('button', { name: 'Send verification link' }));
-    expect(await screen.findByRole('status')).toHaveTextContent('Verification email requested');
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Send verification link' }),
+    );
+    expect(await screen.findByRole('status')).toHaveTextContent(
+      'Verification email requested',
+    );
     expect(mocks.request).toHaveBeenLastCalledWith('limited-ticket');
   });
   it('lets an existing signed-in account obtain a limited verification ticket', async () => {
     mocks.ticket.mockResolvedValue({ verificationTicket: 'limited-ticket' });
-    render(<AccountEmailVerification customer={{ ...customer, emailVerified: false }} accessToken="access-token" />);
-    await userEvent.click(screen.getByRole('button', { name: 'Verify current email' }));
-    expect(await screen.findByRole('button', { name: 'Send verification link' })).toBeInTheDocument();
+    render(
+      <AccountEmailVerification
+        customer={{ ...customer, emailVerified: false }}
+        accessToken="access-token"
+      />,
+    );
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Verify current email' }),
+    );
+    expect(
+      await screen.findByRole('button', { name: 'Send verification link' }),
+    ).toBeInTheDocument();
     expect(mocks.ticket).toHaveBeenCalledWith('access-token');
     expect(mocks.request).not.toHaveBeenCalled();
   });
   it('requires the current password for an email change and keeps the old address until confirmation', async () => {
     mocks.change.mockResolvedValue({ requested: true });
-    render(<AccountEmailVerification customer={customer} accessToken="access-token" />);
-    const user = userEvent.setup();
-    await user.type(screen.getByLabelText('New email address'), 'new@example.test');
-    await user.type(screen.getByLabelText('Current password'), 'TestPassword123!');
-    await user.click(screen.getByRole('button', { name: 'Send confirmation link' }));
-    await waitFor(() =>
-      expect(mocks.change).toHaveBeenCalledWith('access-token', 'new@example.test', 'TestPassword123!'),
+    render(
+      <AccountEmailVerification
+        customer={customer}
+        accessToken="access-token"
+      />,
     );
-    expect(await screen.findByRole('status')).toHaveTextContent('current email stays active');
+    const user = userEvent.setup();
+    await user.type(
+      screen.getByLabelText('New email address'),
+      'new@example.test',
+    );
+    await user.type(
+      screen.getByLabelText('Current password'),
+      'TestPassword123!',
+    );
+    await user.click(
+      screen.getByRole('button', { name: 'Send confirmation link' }),
+    );
+    await waitFor(() =>
+      expect(mocks.change).toHaveBeenCalledWith(
+        'access-token',
+        'new@example.test',
+        'TestPassword123!',
+      ),
+    );
+    expect(await screen.findByRole('status')).toHaveTextContent(
+      'current email stays active',
+    );
     expect(screen.getByLabelText('Current password')).toHaveValue('');
     expect(customer.email).toBe('old@example.test');
   });

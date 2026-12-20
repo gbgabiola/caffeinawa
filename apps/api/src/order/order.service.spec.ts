@@ -127,7 +127,11 @@ describe('OrderService', () => {
       harness.prisma.order.count.mockResolvedValue(23);
       harness.prisma.order.findMany.mockResolvedValue([makeOrder()]);
 
-      const result = await harness.service.findPageByCustomer(customerId, 2, 10);
+      const result = await harness.service.findPageByCustomer(
+        customerId,
+        2,
+        10,
+      );
 
       expect(harness.prisma.order.count).toHaveBeenCalledWith({
         where: { customerId },
@@ -152,7 +156,11 @@ describe('OrderService', () => {
       harness.prisma.order.count.mockResolvedValue(3);
       harness.prisma.order.findMany.mockResolvedValue([]);
 
-      const result = await harness.service.findPageByCustomer(customerId, 5, 10);
+      const result = await harness.service.findPageByCustomer(
+        customerId,
+        5,
+        10,
+      );
 
       expect(harness.prisma.order.findMany).toHaveBeenCalledWith(
         expect.objectContaining({ skip: 0, take: 10 }),

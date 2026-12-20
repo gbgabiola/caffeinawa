@@ -16,7 +16,8 @@ interface PayMongoCheckoutResponse {
   checkoutUrl: string;
 }
 
-export type CartCheckoutResponse = Order | PayMongoCheckoutResponse | CheckoutReplayResult;
+export type CartCheckoutResponse =
+  Order | PayMongoCheckoutResponse | CheckoutReplayResult;
 export class PaymentCheckoutUnavailableError extends Error {
   constructor(readonly orderId: string) {
     super('Your order was created, but payment checkout could not be opened.');
@@ -29,14 +30,21 @@ function getErrorMessage(status: number, body: string): string {
     try {
       const parsed: unknown = JSON.parse(body);
 
-      if (typeof parsed === 'object' && parsed !== null && 'message' in parsed) {
+      if (
+        typeof parsed === 'object' &&
+        parsed !== null &&
+        'message' in parsed
+      ) {
         const message = parsed.message;
 
         if (typeof message === 'string') {
           return message;
         }
 
-        if (Array.isArray(message) && message.every(item => typeof item === 'string')) {
+        if (
+          Array.isArray(message) &&
+          message.every((item) => typeof item === 'string')
+        ) {
           return message.join(', ');
         }
       }
@@ -60,7 +68,11 @@ function getErrorMessage(status: number, body: string): string {
   return 'Unable to process the cart request.';
 }
 
-async function request<T>(accessToken: string, path: string, options: RequestInit = {}): Promise<T> {
+async function request<T>(
+  accessToken: string,
+  path: string,
+  options: RequestInit = {},
+): Promise<T> {
   const response = await fetch(`${API_URL}${path}`, {
     ...options,
     headers: {
@@ -106,8 +118,16 @@ async function request<T>(accessToken: string, path: string, options: RequestIni
   return JSON.parse(body) as T;
 }
 
-export function getCart(accessToken: string, customerId: string, signal?: AbortSignal): Promise<Cart> {
-  return request<Cart>(accessToken, `/customers/${encodeURIComponent(customerId)}/cart`, { signal });
+export function getCart(
+  accessToken: string,
+  customerId: string,
+  signal?: AbortSignal,
+): Promise<Cart> {
+  return request<Cart>(
+    accessToken,
+    `/customers/${encodeURIComponent(customerId)}/cart`,
+    { signal },
+  );
 }
 
 export function addCartItem(
@@ -117,14 +137,18 @@ export function addCartItem(
   quantity = 1,
   selection?: DrinkSelection,
 ): Promise<Cart> {
-  return request<Cart>(accessToken, `/customers/${encodeURIComponent(customerId)}/cart/items`, {
-    method: 'POST',
-    body: JSON.stringify({
-      coffeeId,
-      quantity,
-      selection,
-    }),
-  });
+  return request<Cart>(
+    accessToken,
+    `/customers/${encodeURIComponent(customerId)}/cart/items`,
+    {
+      method: 'POST',
+      body: JSON.stringify({
+        coffeeId,
+        quantity,
+        selection,
+      }),
+    },
+  );
 }
 
 export function updateCartItem(
@@ -145,7 +169,11 @@ export function updateCartItem(
   );
 }
 
-export function removeCartItem(accessToken: string, customerId: string, itemId: string): Promise<Cart> {
+export function removeCartItem(
+  accessToken: string,
+  customerId: string,
+  itemId: string,
+): Promise<Cart> {
   return request<Cart>(
     accessToken,
     `/customers/${encodeURIComponent(customerId)}/cart/items/${encodeURIComponent(itemId)}`,
@@ -155,10 +183,17 @@ export function removeCartItem(accessToken: string, customerId: string, itemId: 
   );
 }
 
-export function clearCart(accessToken: string, customerId: string): Promise<Cart> {
-  return request<Cart>(accessToken, `/customers/${encodeURIComponent(customerId)}/cart`, {
-    method: 'DELETE',
-  });
+export function clearCart(
+  accessToken: string,
+  customerId: string,
+): Promise<Cart> {
+  return request<Cart>(
+    accessToken,
+    `/customers/${encodeURIComponent(customerId)}/cart`,
+    {
+      method: 'DELETE',
+    },
+  );
 }
 
 export function checkoutCart(
@@ -166,13 +201,19 @@ export function checkoutCart(
   customerId: string,
   input: CheckoutRequestInput,
 ): Promise<CartCheckoutResponse> {
-  return request<CartCheckoutResponse>(accessToken, `/customers/${encodeURIComponent(customerId)}/cart/checkout`, {
-    method: 'POST',
-    body: JSON.stringify(input),
-  });
+  return request<CartCheckoutResponse>(
+    accessToken,
+    `/customers/${encodeURIComponent(customerId)}/cart/checkout`,
+    {
+      method: 'POST',
+      body: JSON.stringify(input),
+    },
+  );
 }
 
-export function isPayMongoCheckoutResponse(response: CartCheckoutResponse): response is PayMongoCheckoutResponse {
+export function isPayMongoCheckoutResponse(
+  response: CartCheckoutResponse,
+): response is PayMongoCheckoutResponse {
   return (
     typeof response === 'object' &&
     response !== null &&

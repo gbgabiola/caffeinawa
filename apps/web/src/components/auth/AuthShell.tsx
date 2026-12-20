@@ -8,12 +8,20 @@ interface AuthShellProps {
   children: ReactNode;
 }
 
-export default function AuthShell({ eyebrow, title, description, children }: AuthShellProps) {
+export default function AuthShell({
+  eyebrow,
+  title,
+  description,
+  children,
+}: AuthShellProps) {
   return (
     <main className="flex flex-1 items-center justify-center bg-cafe-cream px-5 py-10 text-cafe-espresso sm:px-8 sm:py-16">
       <div className="grid w-full max-w-5xl overflow-hidden rounded-3xl border border-cafe-border bg-cafe-paper lg:grid-cols-[0.9fr_1fr]">
         <aside className="hidden flex-col justify-between bg-cafe-primary p-10 text-cafe-cream lg:flex">
-          <Link href="/" className="w-fit font-display text-3xl font-bold tracking-[-0.06em]">
+          <Link
+            href="/"
+            className="w-fit font-display text-3xl font-bold tracking-[-0.06em]"
+          >
             Caffeinawa
           </Link>
 
@@ -54,11 +62,17 @@ export default function AuthShell({ eyebrow, title, description, children }: Aut
           </Link>
 
           <header className="mb-7 mt-5">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-cafe-accent">{eyebrow}</p>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-cafe-accent">
+              {eyebrow}
+            </p>
 
-            <h1 className="mt-4 font-display text-4xl tracking-[-0.04em]">{title}</h1>
+            <h1 className="mt-4 font-display text-4xl tracking-[-0.04em]">
+              {title}
+            </h1>
 
-            <p className="mt-4 text-sm leading-7 text-cafe-muted">{description}</p>
+            <p className="mt-4 text-sm leading-7 text-cafe-muted">
+              {description}
+            </p>
           </header>
 
           {children}

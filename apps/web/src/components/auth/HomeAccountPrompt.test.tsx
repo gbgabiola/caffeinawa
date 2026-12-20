@@ -24,7 +24,10 @@ describe('HomeAccountPrompt', () => {
 
     render(<HomeAccountPrompt />);
 
-    expect(screen.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/login');
+    expect(screen.getByRole('link', { name: 'Sign in' })).toHaveAttribute(
+      'href',
+      '/login',
+    );
   });
 
   it('hides the prompt for authenticated customers', () => {

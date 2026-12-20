@@ -6,14 +6,20 @@ import { useQueryClient } from '@tanstack/react-query';
 
 import AdminListState from '@/components/admin/AdminListState';
 import AdminListToolbar from '@/components/admin/AdminListToolbar';
-import AdminTable, { AdminTableBody, AdminTableHead } from '@/components/admin/AdminTable';
+import AdminTable, {
+  AdminTableBody,
+  AdminTableHead,
+} from '@/components/admin/AdminTable';
 import Pagination from '@/components/admin/Pagination';
 import { useAuth } from '@/components/auth/AuthProvider';
 import { ADMIN_PAGE_SIZE } from '@/constants/admin';
 import { useAdminListQuery } from '@/hooks/useAdminListQuery';
 import { useAdminListState } from '@/hooks/useAdminListState';
 import { invalidateAdminSales } from '@/lib/admin-queries';
-import { getAdminCustomers, updateAdminCustomer } from '@/lib/api/admin-customers';
+import {
+  getAdminCustomers,
+  updateAdminCustomer,
+} from '@/lib/api/admin-customers';
 
 import type { AdminCustomer } from '@caffeinawa/types';
 
@@ -30,7 +36,8 @@ const EMPTY_CUSTOMER_FORM: CustomerFormState = {
 export default function AdminCustomersPage() {
   const { accessToken, customer: viewer } = useAuth();
   const queryClient = useQueryClient();
-  const { search, debouncedSearch, setSearch, currentPage, setCurrentPage } = useAdminListState();
+  const { search, debouncedSearch, setSearch, currentPage, setCurrentPage } =
+    useAdminListState();
   const {
     items: customers,
     meta,
@@ -38,16 +45,28 @@ export default function AdminCustomersPage() {
     status: fetchStatus,
   } = useAdminListQuery({
     accessToken,
-    queryKey: ['admin', 'customers', { page: currentPage, pageSize: ADMIN_PAGE_SIZE, search: debouncedSearch }],
-    queryFn: token =>
-      getAdminCustomers(token, { page: currentPage, pageSize: ADMIN_PAGE_SIZE, search: debouncedSearch }),
+    queryKey: [
+      'admin',
+      'customers',
+      { page: currentPage, pageSize: ADMIN_PAGE_SIZE, search: debouncedSearch },
+    ],
+    queryFn: (token) =>
+      getAdminCustomers(token, {
+        page: currentPage,
+        pageSize: ADMIN_PAGE_SIZE,
+        search: debouncedSearch,
+      }),
   });
-  const [editingCustomerId, setEditingCustomerId] = useState<string | null>(null);
+  const [editingCustomerId, setEditingCustomerId] = useState<string | null>(
+    null,
+  );
   const [form, setForm] = useState<CustomerFormState>(EMPTY_CUSTOMER_FORM);
   const [isSaving, setIsSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [saveSuccess, setSaveSuccess] = useState<string | null>(null);
-  const editingCustomer = customers.find(customer => customer.id === editingCustomerId);
+  const editingCustomer = customers.find(
+    (customer) => customer.id === editingCustomerId,
+  );
   // Edit, Save and Cancel unmount when pressed, so focus is moved deliberately
   // instead of falling back to the top of the page.
   const nameInput = useRef<HTMLInputElement>(null);
@@ -67,7 +86,8 @@ export default function AdminCustomersPage() {
   });
 
   const hasChanges = editingCustomer
-    ? form.name.trim() !== editingCustomer.name.trim() || form.email.trim() !== editingCustomer.email.trim()
+    ? form.name.trim() !== editingCustomer.name.trim() ||
+      form.email.trim() !== editingCustomer.email.trim()
     : false;
 
   function startEditing(customer: AdminCustomer) {
@@ -116,7 +136,9 @@ export default function AdminCustomersPage() {
       setSaveError(null);
       setSaveSuccess('Customer updated successfully.');
     } catch (error) {
-      setSaveError(error instanceof Error ? error.message : 'Unable to update customer.');
+      setSaveError(
+        error instanceof Error ? error.message : 'Unable to update customer.',
+      );
       // The disabled Save button loses focus while saving; resume at the form.
       nameInput.current?.focus();
     } finally {
@@ -129,9 +151,13 @@ export default function AdminCustomersPage() {
         <div>
           <p className="text-sm font-medium text-cafe-muted">Workspace</p>
 
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight text-cafe-espresso">Customers</h1>
+          <h1 className="mt-2 text-3xl font-semibold tracking-tight text-cafe-espresso">
+            Customers
+          </h1>
 
-          <p className="mt-3 text-cafe-muted">View and manage registered Caffeinawa customers.</p>
+          <p className="mt-3 text-cafe-muted">
+            View and manage registered Caffeinawa customers.
+          </p>
         </div>
 
         {/* Kept mounted so screen readers announce each new message. */}
@@ -153,7 +179,11 @@ export default function AdminCustomersPage() {
         )}
 
         <div className="mt-8 overflow-hidden rounded-xl border border-cafe-border bg-cafe-paper shadow-sm">
-          <AdminListToolbar search={search} onSearchChange={setSearch} searchPlaceholder="Search by name or email..." />
+          <AdminListToolbar
+            search={search}
+            onSearchChange={setSearch}
+            searchPlaceholder="Search by name or email..."
+          />
           <AdminListState
             status={fetchStatus}
             error={error}
@@ -165,15 +195,23 @@ export default function AdminCustomersPage() {
               <AdminTable>
                 <AdminTableHead>
                   <tr>
-                    <th className="px-6 py-3 font-medium text-cafe-muted">Name</th>
-                    <th className="px-6 py-3 font-medium text-cafe-muted">Email</th>
-                    <th className="px-6 py-3 font-medium text-cafe-muted">Role</th>
-                    <th className="px-6 py-3 font-medium text-cafe-muted">Actions</th>
+                    <th className="px-6 py-3 font-medium text-cafe-muted">
+                      Name
+                    </th>
+                    <th className="px-6 py-3 font-medium text-cafe-muted">
+                      Email
+                    </th>
+                    <th className="px-6 py-3 font-medium text-cafe-muted">
+                      Role
+                    </th>
+                    <th className="px-6 py-3 font-medium text-cafe-muted">
+                      Actions
+                    </th>
                   </tr>
                 </AdminTableHead>
 
                 <AdminTableBody>
-                  {customers.map(customer => {
+                  {customers.map((customer) => {
                     const isEditing = editingCustomerId === customer.id;
 
                     return (
@@ -184,8 +222,8 @@ export default function AdminCustomersPage() {
                               ref={nameInput}
                               type="text"
                               value={form.name}
-                              onChange={event =>
-                                setForm(current => ({
+                              onChange={(event) =>
+                                setForm((current) => ({
                                   ...current,
                                   name: event.target.value,
                                 }))
@@ -194,7 +232,9 @@ export default function AdminCustomersPage() {
                               aria-label="Customer name"
                             />
                           ) : (
-                            <span className="font-medium text-cafe-espresso">{customer.name}</span>
+                            <span className="font-medium text-cafe-espresso">
+                              {customer.name}
+                            </span>
                           )}
                         </td>
 
@@ -203,15 +243,17 @@ export default function AdminCustomersPage() {
                             <div>
                               <input
                                 type="email"
-                                readOnly={viewer?.emailVerificationRequired === true}
+                                readOnly={
+                                  viewer?.emailVerificationRequired === true
+                                }
                                 title={
                                   viewer?.emailVerificationRequired
                                     ? 'Email changes must be verified from the customer Account.'
                                     : undefined
                                 }
                                 value={form.email}
-                                onChange={event =>
-                                  setForm(current => ({
+                                onChange={(event) =>
+                                  setForm((current) => ({
                                     ...current,
                                     email: event.target.value,
                                   }))
@@ -221,12 +263,15 @@ export default function AdminCustomersPage() {
                               />
                               {viewer?.emailVerificationRequired && (
                                 <p className="mt-2 text-xs text-cafe-muted">
-                                  The customer must confirm email changes from Account.
+                                  The customer must confirm email changes from
+                                  Account.
                                 </p>
                               )}
                             </div>
                           ) : (
-                            <span className="text-cafe-muted">{customer.email}</span>
+                            <span className="text-cafe-muted">
+                              {customer.email}
+                            </span>
                           )}
                         </td>
 
@@ -259,8 +304,9 @@ export default function AdminCustomersPage() {
                             </div>
                           ) : (
                             <button
-                              ref={button => {
-                                if (button) editButtons.current.set(customer.id, button);
+                              ref={(button) => {
+                                if (button)
+                                  editButtons.current.set(customer.id, button);
                                 return () => {
                                   editButtons.current.delete(customer.id);
                                 };

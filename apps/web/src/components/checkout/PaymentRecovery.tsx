@@ -3,9 +3,18 @@
 import { useEffect, useRef, useState } from 'react';
 import type { PaymentCheckoutStatus } from '@caffeinawa/types';
 import { redirectToPayMongo } from '@/lib/payment-navigation';
-import { getPaymentCheckoutStatus, resumePaymentCheckout } from '@/lib/api/payment-checkout';
+import {
+  getPaymentCheckoutStatus,
+  resumePaymentCheckout,
+} from '@/lib/api/payment-checkout';
 
-export default function PaymentRecovery({ orderId, accessToken }: { orderId: string; accessToken: string }) {
+export default function PaymentRecovery({
+  orderId,
+  accessToken,
+}: {
+  orderId: string;
+  accessToken: string;
+}) {
   const [options, setOptions] = useState<PaymentCheckoutStatus | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -18,14 +27,19 @@ export default function PaymentRecovery({ orderId, accessToken }: { orderId: str
     active.current = true;
     const controller = new AbortController();
     getPaymentCheckoutStatus(accessToken, orderId, controller.signal)
-      .then(result => {
+      .then((result) => {
         if (!cancelled) {
           setOptions(result);
           setError(null);
         }
       })
-      .catch(cause => {
-        if (!cancelled) setError(cause instanceof Error ? cause.message : 'Unable to check payment options.');
+      .catch((cause) => {
+        if (!cancelled)
+          setError(
+            cause instanceof Error
+              ? cause.message
+              : 'Unable to check payment options.',
+          );
       });
     return () => {
       cancelled = true;
@@ -49,7 +63,11 @@ export default function PaymentRecovery({ orderId, accessToken }: { orderId: str
       setOptions({ canResume: false, message: result.message });
     } catch (cause) {
       if (active.current)
-        setError(cause instanceof Error ? cause.message : 'Unable to open payment checkout.');
+        setError(
+          cause instanceof Error
+            ? cause.message
+            : 'Unable to open payment checkout.',
+        );
     }
     if (active.current) {
       inFlight.current = false;
@@ -89,7 +107,7 @@ export default function PaymentRecovery({ orderId, accessToken }: { orderId: str
         <button
           type="button"
           disabled={busy}
-          onClick={() => setRefresh(count => count + 1)}
+          onClick={() => setRefresh((count) => count + 1)}
           className="ml-3 min-h-11 underline"
         >
           Check payment options again

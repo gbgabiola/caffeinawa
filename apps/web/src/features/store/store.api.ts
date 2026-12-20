@@ -18,9 +18,16 @@ export async function getStoreOrdering(): Promise<StoreOrderingStatus> {
   return response.json() as Promise<StoreOrderingStatus>;
 }
 
-export function updateStoreOrdering(accessToken: string, acceptingOrders: boolean): Promise<StoreOrderingStatus> {
-  return adminRequest<StoreOrderingStatus>(accessToken, '/admin/store/ordering', {
-    method: 'PATCH',
-    body: JSON.stringify({ acceptingOrders }),
-  });
+export function updateStoreOrdering(
+  accessToken: string,
+  acceptingOrders: boolean,
+): Promise<StoreOrderingStatus> {
+  return adminRequest<StoreOrderingStatus>(
+    accessToken,
+    '/admin/store/ordering',
+    {
+      method: 'PATCH',
+      body: JSON.stringify({ acceptingOrders }),
+    },
+  );
 }

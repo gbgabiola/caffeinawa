@@ -11,7 +11,9 @@ const mocks = vi.hoisted(() => ({
   clearResolved: vi.fn(),
 }));
 
-vi.mock('@/components/checkout/PaymentRecovery', () => ({ default: () => null }));
+vi.mock('@/components/checkout/PaymentRecovery', () => ({
+  default: () => null,
+}));
 
 vi.mock('next/navigation', () => ({
   useSearchParams: () => new URLSearchParams(mocks.query),
@@ -25,7 +27,9 @@ vi.mock('@/lib/api/orders', () => ({
   getOrder: mocks.getOrder,
 }));
 
-vi.mock('@/lib/checkout-intents', () => ({ clearResolvedCheckout: mocks.clearResolved }));
+vi.mock('@/lib/checkout-intents', () => ({
+  clearResolvedCheckout: mocks.clearResolved,
+}));
 
 beforeEach(() => {
   mocks.clearResolved.mockReset().mockResolvedValue(undefined);
@@ -57,7 +61,10 @@ describe('Checkout order results', () => {
       }),
     ).toBeInTheDocument();
 
-    expect(mocks.getOrder).toHaveBeenCalledExactlyOnceWith('customer-token', 'order-1');
+    expect(mocks.getOrder).toHaveBeenCalledExactlyOnceWith(
+      'customer-token',
+      'order-1',
+    );
 
     expect(screen.queryByText('Payment confirmed')).not.toBeInTheDocument();
     expect(mocks.clearResolved).toHaveBeenCalledWith('customer-1', 'order-1');
@@ -122,7 +129,9 @@ describe('Checkout order results', () => {
 
     render(<CheckoutSuccessPage />);
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('Unable to load order.');
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Unable to load order.',
+    );
     expect(mocks.clearResolved).not.toHaveBeenCalled();
 
     expect(
@@ -171,8 +180,12 @@ describe('Checkout order results', () => {
       }),
     ).toBeInTheDocument();
 
-    expect(screen.getByRole('alert')).toHaveTextContent('Your order already exists.');
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Your order already exists.',
+    );
 
-    expect(screen.getByRole('alert')).toHaveTextContent('does not confirm whether payment completed');
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'does not confirm whether payment completed',
+    );
   });
 });

@@ -6,21 +6,21 @@ browser and calls the API; the API owns every business rule and the database.
 
 ## Directory layout
 
-| Path                      | Contents                                                       |
-| ------------------------- | -------------------------------------------------------------- |
-| `apps/web/`               | Next.js App Router storefront and admin interface              |
-| `apps/web/src/app/`       | Routes and their tests                                         |
+| Path                       | Contents                                                                           |
+| -------------------------- | ---------------------------------------------------------------------------------- |
+| `apps/web/`                | Next.js App Router storefront and admin interface                                  |
+| `apps/web/src/app/`        | Routes and their tests                                                             |
 | `apps/web/src/components/` | UI grouped by area: `admin`, `auth`, `checkout`, `coffee`, `layout`, `theme`, `ui` |
-| `apps/web/src/features/`  | Feature modules: payment reconciliation, site details, store   |
-| `apps/web/src/lib/`       | API clients, checkout recovery, and shared helpers             |
-| `apps/web/e2e/`           | Playwright browser tests                                       |
-| `apps/api/`               | NestJS API                                                     |
-| `apps/api/src/`           | One module per domain, listed below                            |
-| `apps/api/prisma/`        | Schema, migrations, catalog data, and the seed script          |
-| `apps/api/scripts/`       | Local database reset and PayMongo webhook verification         |
-| `apps/api/test/`          | End-to-end tests against an isolated database                  |
-| `packages/types/`         | Shared API types and runtime constants such as cart limits    |
-| `docs/`                   | This documentation                                             |
+| `apps/web/src/features/`   | Feature modules: payment reconciliation, site details, store                       |
+| `apps/web/src/lib/`        | API clients, checkout recovery, and shared helpers                                 |
+| `apps/web/e2e/`            | Playwright browser tests                                                           |
+| `apps/api/`                | NestJS API                                                                         |
+| `apps/api/src/`            | One module per domain, listed below                                                |
+| `apps/api/prisma/`         | Schema, migrations, catalog data, and the seed script                              |
+| `apps/api/scripts/`        | Local database reset and PayMongo webhook verification                             |
+| `apps/api/test/`           | End-to-end tests against an isolated database                                      |
+| `packages/types/`          | Shared API types and runtime constants such as cart limits                         |
+| `docs/`                    | This documentation                                                                 |
 
 Both applications import `@caffeinawa/types`, so request and response shapes
 stay in step. Build it before running either application.
@@ -32,15 +32,15 @@ The storefront is a static export: `STATIC_EXPORT=true` sets Next.js to
 the API in the browser. Server routes, server-side API fetching during builds,
 and Next.js image optimization are not available.
 
-| Route                                    | Purpose                                         |
-| ---------------------------------------- | ----------------------------------------------- |
-| `/`                                      | Home, with editable site details and Facebook posts |
-| `/menu`                                  | Menu with drink sizes, temperatures, and add-ons |
-| `/cart`, `/checkout`                     | Cart review and checkout                        |
-| `/checkout/success`, `/checkout/cancelled` | PayMongo return pages                         |
-| `/orders`                                | Customer order history, loaded a page at a time |
-| `/login`, `/register`, `/verify-email`, `/account` | Accounts and email verification       |
-| `/admin/...`                             | Dashboard, drinks, orders, payments, reconciliation, customers, and settings |
+| Route                                              | Purpose                                                                      |
+| -------------------------------------------------- | ---------------------------------------------------------------------------- |
+| `/`                                                | Home, with editable site details and Facebook posts                          |
+| `/menu`                                            | Menu with drink sizes, temperatures, and add-ons                             |
+| `/cart`, `/checkout`                               | Cart review and checkout                                                     |
+| `/checkout/success`, `/checkout/cancelled`         | PayMongo return pages                                                        |
+| `/orders`                                          | Customer order history, loaded a page at a time                              |
+| `/login`, `/register`, `/verify-email`, `/account` | Accounts and email verification                                              |
+| `/admin/...`                                       | Dashboard, drinks, orders, payments, reconciliation, customers, and settings |
 
 Admin pages share one TanStack Query client; saving in one list refreshes the
 related orders, payments, and customers. The theme follows the system setting
@@ -50,20 +50,20 @@ and remembers a manual choice.
 
 Routes use the `/api` prefix. Each folder in `apps/api/src/` is a Nest module:
 
-| Module     | Responsibility                                                       |
-| ---------- | -------------------------------------------------------------------- |
+| Module     | Responsibility                                                                |
+| ---------- | ----------------------------------------------------------------------------- |
 | `auth`     | Registration, login, JWT sessions, rate limits, Turnstile, email verification |
-| `coffee`   | Drinks, their options, and admin photo uploads to Cloudinary        |
-| `menu`     | The public menu                                                      |
-| `cart`     | Customer carts with quantity limits and serialized changes           |
-| `order`    | Checkout, order status, and customer and admin order lists           |
-| `payment`  | Cash payments, PayMongo checkout, webhooks, and reconciliation       |
-| `customer` | Customer profiles and admin customer management                     |
-| `store`    | Whether ordering is open and which payment methods are offered      |
-| `site`     | Editable homepage and contact details                                |
-| `health`   | Liveness and readiness checks                                        |
-| `database` | The Prisma client                                                    |
-| `config`   | Environment validation at startup                                    |
+| `coffee`   | Drinks, their options, and admin photo uploads to Cloudinary                  |
+| `menu`     | The public menu                                                               |
+| `cart`     | Customer carts with quantity limits and serialized changes                    |
+| `order`    | Checkout, order status, and customer and admin order lists                    |
+| `payment`  | Cash payments, PayMongo checkout, webhooks, and reconciliation                |
+| `customer` | Customer profiles and admin customer management                               |
+| `store`    | Whether ordering is open and which payment methods are offered                |
+| `site`     | Editable homepage and contact details                                         |
+| `health`   | Liveness and readiness checks                                                 |
+| `database` | The Prisma client                                                             |
+| `config`   | Environment validation at startup                                             |
 
 The database is PostgreSQL through Prisma. The main models are `Coffee`,
 `Customer`, `Cart`, `Order`, `Payment`, `CheckoutRequest`,

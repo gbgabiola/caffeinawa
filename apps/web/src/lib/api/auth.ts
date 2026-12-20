@@ -60,14 +60,26 @@ async function checkChallengeError(response: Response) {
     typeof data.verificationTicket === 'string' &&
     data.verificationTicket.length <= 2048
   )
-    throw new AuthRequestError(403, 'Verify your email before signing in.', data.verificationTicket);
+    throw new AuthRequestError(
+      403,
+      'Verify your email before signing in.',
+      data.verificationTicket,
+    );
   if (data.code === 'CAPTCHA_FAILED')
-    throw new AuthRequestError(response.status, 'Please complete the security check and try again.');
+    throw new AuthRequestError(
+      response.status,
+      'Please complete the security check and try again.',
+    );
   if (data.code === 'CAPTCHA_UNAVAILABLE')
-    throw new AuthRequestError(response.status, 'The security check is unavailable. Please try again.');
+    throw new AuthRequestError(
+      response.status,
+      'The security check is unavailable. Please try again.',
+    );
 }
 
-export async function register(input: RegisterInput): Promise<RegisterResponse> {
+export async function register(
+  input: RegisterInput,
+): Promise<RegisterResponse> {
   const response = await fetch(`${API_URL}/auth/register`, {
     method: 'POST',
     headers: {
@@ -77,7 +89,10 @@ export async function register(input: RegisterInput): Promise<RegisterResponse> 
   });
 
   if (response.status === 429) {
-    throw new AuthRequestError(429, 'Too many attempts. Please wait a minute and try again.');
+    throw new AuthRequestError(
+      429,
+      'Too many attempts. Please wait a minute and try again.',
+    );
   }
 
   await checkChallengeError(response);
@@ -98,7 +113,10 @@ export async function login(input: LoginInput): Promise<LoginResponse> {
   });
 
   if (response.status === 429) {
-    throw new AuthRequestError(429, 'Too many attempts. Please wait a minute and try again.');
+    throw new AuthRequestError(
+      429,
+      'Too many attempts. Please wait a minute and try again.',
+    );
   }
 
   await checkChallengeError(response);
@@ -109,7 +127,10 @@ export async function login(input: LoginInput): Promise<LoginResponse> {
   return response.json();
 }
 
-export async function getCurrentCustomer(accessToken: string, signal?: AbortSignal): Promise<LoginCustomer> {
+export async function getCurrentCustomer(
+  accessToken: string,
+  signal?: AbortSignal,
+): Promise<LoginCustomer> {
   const timeout = AbortSignal.timeout(15_000);
   const response = await fetch(`${API_URL}/auth/me`, {
     signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
@@ -131,7 +152,10 @@ export async function getCurrentCustomer(accessToken: string, signal?: AbortSign
   return response.json();
 }
 
-export async function updateCurrentCustomer(accessToken: string, input: UpdateCustomerInput): Promise<Customer> {
+export async function updateCurrentCustomer(
+  accessToken: string,
+  input: UpdateCustomerInput,
+): Promise<Customer> {
   const response = await fetch(`${API_URL}/customers/me`, {
     method: 'PATCH',
     headers: {
@@ -155,7 +179,10 @@ async function emailRequest(
 ): Promise<{ verificationTicket?: string; alreadyVerified?: boolean }> {
   const response = await fetch(`${API_URL}/auth/email/${path}`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}) },
+    headers: {
+      'Content-Type': 'application/json',
+      ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
+    },
     body: JSON.stringify(input),
     cache: 'no-store',
     signal: AbortSignal.timeout(15000),
@@ -170,14 +197,22 @@ async function emailRequest(
     };
     throw new AuthRequestError(
       response.status,
-      messages[response.status] ?? 'Unable to complete email verification. Please try again.',
+      messages[response.status] ??
+        'Unable to complete email verification. Please try again.',
     );
   }
   const result: unknown = await response.json().catch(() => null);
   if (!result || typeof result !== 'object')
-    throw new Error('Unable to confirm the response. Check your inbox or try signing in.');
-  if (path === 'confirm' && (!('verified' in result) || result.verified !== true))
-    throw new Error('Unable to confirm verification. Try signing in or request a new link.');
+    throw new Error(
+      'Unable to confirm the response. Check your inbox or try signing in.',
+    );
+  if (
+    path === 'confirm' &&
+    (!('verified' in result) || result.verified !== true)
+  )
+    throw new Error(
+      'Unable to confirm verification. Try signing in or request a new link.',
+    );
   if (
     path === 'ticket' &&
     (!('verificationTicket' in result) ||
@@ -191,11 +226,19 @@ async function emailRequest(
     !('requested' in result && result.requested === true) &&
     !('alreadyVerified' in result && result.alreadyVerified === true)
   )
-    throw new Error('Unable to confirm the response. Check your inbox before requesting another link.');
+    throw new Error(
+      'Unable to confirm the response. Check your inbox before requesting another link.',
+    );
   return result;
 }
-export const requestVerificationEmail = (ticket: string) => emailRequest('request', { ticket });
-export const confirmEmail = (token: string) => emailRequest('confirm', { token });
-export const getVerificationTicket = (accessToken: string) => emailRequest('ticket', {}, accessToken);
-export const requestEmailChange = (accessToken: string, email: string, password: string) =>
-  emailRequest('change', { email, password }, accessToken);
+export const requestVerificationEmail = (ticket: string) =>
+  emailRequest('request', { ticket });
+export const confirmEmail = (token: string) =>
+  emailRequest('confirm', { token });
+export const getVerificationTicket = (accessToken: string) =>
+  emailRequest('ticket', {}, accessToken);
+export const requestEmailChange = (
+  accessToken: string,
+  email: string,
+  password: string,
+) => emailRequest('change', { email, password }, accessToken);

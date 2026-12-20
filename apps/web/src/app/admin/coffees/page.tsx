@@ -9,7 +9,10 @@ import { useQueryClient } from '@tanstack/react-query';
 import CoffeePhotoPicker from '@/components/admin/CoffeePhotoPicker';
 import AdminListState from '@/components/admin/AdminListState';
 import AdminListToolbar from '@/components/admin/AdminListToolbar';
-import AdminTable, { AdminTableBody, AdminTableHead } from '@/components/admin/AdminTable';
+import AdminTable, {
+  AdminTableBody,
+  AdminTableHead,
+} from '@/components/admin/AdminTable';
 import Pagination from '@/components/admin/Pagination';
 import { useAuth } from '@/components/auth/AuthProvider';
 import Dialog from '@/components/ui/Dialog';
@@ -60,7 +63,14 @@ const FORM_CONTROL_CLASS_NAME =
 export default function AdminCoffeesPage() {
   const { accessToken } = useAuth();
   const queryClient = useQueryClient();
-  const { search, debouncedSearch, setSearch, currentPage, setCurrentPage, resetPage } = useAdminListState();
+  const {
+    search,
+    debouncedSearch,
+    setSearch,
+    currentPage,
+    setCurrentPage,
+    resetPage,
+  } = useAdminListState();
   const [categoryFilter, setCategoryFilter] = useState<CoffeeCategory | ''>('');
   const [availableFilter, setAvailableFilter] = useState('');
   const {
@@ -81,7 +91,7 @@ export default function AdminCoffeesPage() {
         available: availableFilter,
       },
     ],
-    queryFn: token =>
+    queryFn: (token) =>
       getAdminCoffees(token, {
         page: currentPage,
         pageSize: ADMIN_PAGE_SIZE,
@@ -99,15 +109,17 @@ export default function AdminCoffeesPage() {
   const [isSaving, setIsSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [saveSuccess, setSaveSuccess] = useState<string | null>(null);
-  const [coffeePendingDeletion, setCoffeePendingDeletion] = useState<Coffee | null>(null);
+  const [coffeePendingDeletion, setCoffeePendingDeletion] =
+    useState<Coffee | null>(null);
   const [deletingCoffeeId, setDeletingCoffeeId] = useState<string | null>(null);
 
-  const editingCoffee = coffees.find(coffee => coffee.id === editingCoffeeId);
+  const editingCoffee = coffees.find((coffee) => coffee.id === editingCoffeeId);
 
   const hasChanges =
     Boolean(imageFile) ||
     (editingCoffee
-      ? JSON.stringify(form.options) !== JSON.stringify(editingCoffee.options ?? null) ||
+      ? JSON.stringify(form.options) !==
+          JSON.stringify(editingCoffee.options ?? null) ||
         form.name.trim() !== editingCoffee.name.trim() ||
         form.description.trim() !== editingCoffee.description.trim() ||
         form.category !== editingCoffee.category ||
@@ -126,7 +138,7 @@ export default function AdminCoffeesPage() {
   }
 
   function startCreating() {
-    setEditorKey(value => value + 1);
+    setEditorKey((value) => value + 1);
     setImageFile(null);
     setForm(EMPTY_COFFEE_FORM);
     setIsCreating(true);
@@ -136,7 +148,7 @@ export default function AdminCoffeesPage() {
   }
 
   function startEditing(coffee: Coffee) {
-    setEditorKey(value => value + 1);
+    setEditorKey((value) => value + 1);
     setImageFile(null);
     setForm({
       options: coffee.options ?? null,
@@ -181,7 +193,9 @@ export default function AdminCoffeesPage() {
     }
 
     if (form.options && !isDrinkOptions(form.options)) {
-      setSaveError('Set both size prices, at least one temperature, and complete add-on details.');
+      setSaveError(
+        'Set both size prices, at least one temperature, and complete add-on details.',
+      );
       return;
     }
     saving.current = true;
@@ -192,7 +206,10 @@ export default function AdminCoffeesPage() {
     try {
       if (imageFile) {
         const status = await getCoffeeImageUploadStatus(accessToken);
-        if (!status.enabled) throw new Error('Photo uploads are not configured. You can still use an image URL.');
+        if (!status.enabled)
+          throw new Error(
+            'Photo uploads are not configured. You can still use an image URL.',
+          );
       }
       const input = {
         options: form.options,
@@ -223,9 +240,15 @@ export default function AdminCoffeesPage() {
       }
       await queryClient.invalidateQueries({ queryKey: ['admin', 'coffees'] });
       resetForm();
-      setSaveSuccess(editingCoffeeId ? 'Drink updated successfully.' : 'Drink created successfully.');
+      setSaveSuccess(
+        editingCoffeeId
+          ? 'Drink updated successfully.'
+          : 'Drink created successfully.',
+      );
     } catch (error) {
-      setSaveError(error instanceof Error ? error.message : 'Unable to save coffee.');
+      setSaveError(
+        error instanceof Error ? error.message : 'Unable to save coffee.',
+      );
     } finally {
       saving.current = false;
       setIsSaving(false);
@@ -257,7 +280,9 @@ export default function AdminCoffeesPage() {
       setSaveSuccess('Coffee deleted successfully.');
       setCoffeePendingDeletion(null);
     } catch (error) {
-      setSaveError(error instanceof Error ? error.message : 'Unable to delete coffee.');
+      setSaveError(
+        error instanceof Error ? error.message : 'Unable to delete coffee.',
+      );
     } finally {
       setDeletingCoffeeId(null);
     }
@@ -270,9 +295,13 @@ export default function AdminCoffeesPage() {
           <div>
             <p className="text-sm font-medium text-cafe-muted">Workspace</p>
 
-            <h1 className="mt-2 text-3xl font-semibold tracking-tight text-cafe-espresso">Drinks</h1>
+            <h1 className="mt-2 text-3xl font-semibold tracking-tight text-cafe-espresso">
+              Drinks
+            </h1>
 
-            <p className="mt-3 text-cafe-muted">Create, edit, and manage the coffee menu.</p>
+            <p className="mt-3 text-cafe-muted">
+              Create, edit, and manage the coffee menu.
+            </p>
           </div>
 
           {!isCreating && !editingCoffeeId && (
@@ -313,7 +342,9 @@ export default function AdminCoffeesPage() {
                 </h2>
 
                 <p className="mt-1 text-sm text-cafe-muted">
-                  {editingCoffeeId ? 'Update the selected coffee.' : 'Add a new coffee to the menu.'}
+                  {editingCoffeeId
+                    ? 'Update the selected coffee.'
+                    : 'Add a new coffee to the menu.'}
                 </p>
               </div>
             </div>
@@ -324,8 +355,8 @@ export default function AdminCoffeesPage() {
                   id="coffee-name"
                   type="text"
                   value={form.name}
-                  onChange={event =>
-                    setForm(current => ({
+                  onChange={(event) =>
+                    setForm((current) => ({
                       ...current,
                       name: event.target.value,
                     }))
@@ -338,8 +369,8 @@ export default function AdminCoffeesPage() {
                 <select
                   id="coffee-category"
                   value={form.category}
-                  onChange={event =>
-                    setForm(current => ({
+                  onChange={(event) =>
+                    setForm((current) => ({
                       ...current,
                       category: event.target.value as CoffeeCategory,
                       options:
@@ -350,7 +381,7 @@ export default function AdminCoffeesPage() {
                   }
                   className={FORM_CONTROL_CLASS_NAME}
                 >
-                  {COFFEE_CATEGORIES.map(category => (
+                  {COFFEE_CATEGORIES.map((category) => (
                     <option key={category} value={category}>
                       {CATEGORY_LABELS[category]}
                     </option>
@@ -366,8 +397,8 @@ export default function AdminCoffeesPage() {
                   min="0"
                   step="0.01"
                   value={form.price}
-                  onChange={event =>
-                    setForm(current => ({
+                  onChange={(event) =>
+                    setForm((current) => ({
                       ...current,
                       price: event.target.value,
                     }))
@@ -381,8 +412,8 @@ export default function AdminCoffeesPage() {
                 allowAddOns={form.category !== 'non_coffee'}
                 disabled={isSaving}
                 legacyPrice={Number(form.price)}
-                onChange={options =>
-                  setForm(current => ({
+                onChange={(options) =>
+                  setForm((current) => ({
                     ...current,
                     options,
                     price: String(options.price12oz),
@@ -404,8 +435,8 @@ export default function AdminCoffeesPage() {
                   disabled={isSaving || Boolean(imageFile)}
                   type="url"
                   value={form.imageUrl}
-                  onChange={event =>
-                    setForm(current => ({
+                  onChange={(event) =>
+                    setForm((current) => ({
                       ...current,
                       imageUrl: event.target.value,
                     }))
@@ -421,8 +452,8 @@ export default function AdminCoffeesPage() {
                     id="coffee-description"
                     rows={4}
                     value={form.description}
-                    onChange={event =>
-                      setForm(current => ({
+                    onChange={(event) =>
+                      setForm((current) => ({
                         ...current,
                         description: event.target.value,
                       }))
@@ -436,8 +467,8 @@ export default function AdminCoffeesPage() {
                 <input
                   type="checkbox"
                   checked={form.available}
-                  onChange={event =>
-                    setForm(current => ({
+                  onChange={(event) =>
+                    setForm((current) => ({
                       ...current,
                       available: event.target.checked,
                     }))
@@ -445,7 +476,9 @@ export default function AdminCoffeesPage() {
                   className="h-4 w-4 rounded border-cafe-input-border"
                 />
 
-                <span className="text-sm font-medium text-cafe-brown">Available for customers</span>
+                <span className="text-sm font-medium text-cafe-brown">
+                  Available for customers
+                </span>
               </label>
             </div>
 
@@ -456,7 +489,11 @@ export default function AdminCoffeesPage() {
                 disabled={isSaving || (Boolean(editingCoffeeId) && !hasChanges)}
                 className="rounded-lg bg-cafe-primary px-4 py-2.5 text-sm font-medium text-cafe-on-primary transition hover:bg-cafe-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
               >
-                {isSaving ? 'Saving...' : editingCoffeeId ? 'Save Changes' : 'Create Drink'}
+                {isSaving
+                  ? 'Saving...'
+                  : editingCoffeeId
+                    ? 'Save Changes'
+                    : 'Create Drink'}
               </button>
 
               <button
@@ -478,17 +515,19 @@ export default function AdminCoffeesPage() {
             searchPlaceholder="Search by coffee name or description..."
           >
             <label className="block">
-              <span className="text-xs font-semibold uppercase tracking-wide text-cafe-muted">Category</span>
+              <span className="text-xs font-semibold uppercase tracking-wide text-cafe-muted">
+                Category
+              </span>
               <select
                 value={categoryFilter}
-                onChange={event => {
+                onChange={(event) => {
                   setCategoryFilter(event.target.value as CoffeeCategory | '');
                   resetPage();
                 }}
                 className="mt-1 rounded-lg border border-cafe-input-border bg-cafe-paper px-3 py-2 text-sm text-cafe-espresso shadow-sm"
               >
                 <option value="">All categories</option>
-                {COFFEE_CATEGORIES.map(category => (
+                {COFFEE_CATEGORIES.map((category) => (
                   <option key={category} value={category}>
                     {CATEGORY_LABELS[category]}
                   </option>
@@ -496,10 +535,12 @@ export default function AdminCoffeesPage() {
               </select>
             </label>
             <label className="block">
-              <span className="text-xs font-semibold uppercase tracking-wide text-cafe-muted">Availability</span>
+              <span className="text-xs font-semibold uppercase tracking-wide text-cafe-muted">
+                Availability
+              </span>
               <select
                 value={availableFilter}
-                onChange={event => {
+                onChange={(event) => {
                   setAvailableFilter(event.target.value);
                   resetPage();
                 }}
@@ -522,22 +563,36 @@ export default function AdminCoffeesPage() {
               <AdminTable>
                 <AdminTableHead>
                   <tr>
-                    <th className="px-6 py-3 font-medium text-cafe-muted">Name</th>
-                    <th className="px-6 py-3 font-medium text-cafe-muted">Category</th>
-                    <th className="px-6 py-3 font-medium text-cafe-muted">Price</th>
-                    <th className="px-6 py-3 font-medium text-cafe-muted">Availability</th>
-                    <th className="px-6 py-3 font-medium text-cafe-muted">Actions</th>
+                    <th className="px-6 py-3 font-medium text-cafe-muted">
+                      Name
+                    </th>
+                    <th className="px-6 py-3 font-medium text-cafe-muted">
+                      Category
+                    </th>
+                    <th className="px-6 py-3 font-medium text-cafe-muted">
+                      Price
+                    </th>
+                    <th className="px-6 py-3 font-medium text-cafe-muted">
+                      Availability
+                    </th>
+                    <th className="px-6 py-3 font-medium text-cafe-muted">
+                      Actions
+                    </th>
                   </tr>
                 </AdminTableHead>
 
                 <AdminTableBody>
-                  {coffees.map(coffee => (
+                  {coffees.map((coffee) => (
                     <tr key={coffee.id}>
                       <td className="px-6 py-4 align-top">
                         <div>
-                          <p className="font-medium text-cafe-espresso">{coffee.name}</p>
+                          <p className="font-medium text-cafe-espresso">
+                            {coffee.name}
+                          </p>
 
-                          <p className="mt-1 max-w-md text-xs text-cafe-muted">{coffee.description}</p>
+                          <p className="mt-1 max-w-md text-xs text-cafe-muted">
+                            {coffee.description}
+                          </p>
                         </div>
                       </td>
 
@@ -547,7 +602,9 @@ export default function AdminCoffeesPage() {
                         </span>
                       </td>
 
-                      <td className="px-6 py-4 align-top font-medium text-cafe-espresso">₱{coffee.price.toFixed(2)}</td>
+                      <td className="px-6 py-4 align-top font-medium text-cafe-espresso">
+                        ₱{coffee.price.toFixed(2)}
+                      </td>
 
                       <td className="px-6 py-4 align-top">
                         <span
@@ -577,7 +634,9 @@ export default function AdminCoffeesPage() {
                             disabled={deletingCoffeeId === coffee.id}
                             className="rounded-lg border border-status-error-border px-3 py-2 text-xs font-medium text-status-error transition hover:bg-status-error-soft disabled:cursor-not-allowed disabled:opacity-50"
                           >
-                            {deletingCoffeeId === coffee.id ? 'Deleting...' : 'Delete'}
+                            {deletingCoffeeId === coffee.id
+                              ? 'Deleting...'
+                              : 'Delete'}
                           </button>
                         </div>
                       </td>

@@ -4,10 +4,18 @@ import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { Cart, PaymentProvider, StoreOrderingStatus } from '@caffeinawa/types';
+import type {
+  Cart,
+  PaymentProvider,
+  StoreOrderingStatus,
+} from '@caffeinawa/types';
 
 import CheckoutPage from './page';
-import { getOrCreateCheckoutIntent, readCheckoutIntent, markCheckoutResolved } from '@/lib/checkout-intents';
+import {
+  getOrCreateCheckoutIntent,
+  readCheckoutIntent,
+  markCheckoutResolved,
+} from '@/lib/checkout-intents';
 import { PaymentCheckoutUnavailableError } from '@/lib/api/cart';
 
 const mocks = vi.hoisted(() => ({
@@ -19,7 +27,12 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock('next/link', () => ({
-  default: ({ href, children, prefetch, ...props }: ComponentProps<'a'> & { prefetch?: boolean }) => {
+  default: ({
+    href,
+    children,
+    prefetch,
+    ...props
+  }: ComponentProps<'a'> & { prefetch?: boolean }) => {
     void prefetch;
     return (
       <a href={href} {...props}>
@@ -56,7 +69,7 @@ vi.mock('@/lib/cart-events', () => ({
   notifyCartChanged: vi.fn(),
 }));
 
-vi.mock('@/lib/api/cart', async importOriginal => {
+vi.mock('@/lib/api/cart', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/lib/api/cart')>();
 
   return {
@@ -106,7 +119,9 @@ beforeEach(() => {
   vi.stubGlobal('indexedDB', new IDBFactory());
   mocks.getCart.mockReset().mockResolvedValue(cart);
   mocks.checkoutCart.mockReset().mockResolvedValue({ id: 'order-1' });
-  mocks.recoverCheckout.mockReset().mockResolvedValue({ checkoutNotCreated: true });
+  mocks.recoverCheckout
+    .mockReset()
+    .mockResolvedValue({ checkoutNotCreated: true });
   mocks.replace.mockReset();
   mocks.useOrdering.mockReset();
 
@@ -115,7 +130,11 @@ beforeEach(() => {
 
 async function submit() {
   const user = userEvent.setup();
-  await waitFor(() => expect(screen.getByRole('button', { name: 'Place cash order' })).toBeEnabled());
+  await waitFor(() =>
+    expect(
+      screen.getByRole('button', { name: 'Place cash order' }),
+    ).toBeEnabled(),
+  );
   await user.click(screen.getByRole('button', { name: 'Place cash order' }));
 }
 
@@ -127,8 +146,14 @@ describe('Checkout recovery', () => {
     });
     render(<CheckoutPage />);
     await submit();
-    await waitFor(() => expect(mocks.replace).toHaveBeenCalledWith('/checkout/success?orderId=order-1'));
-    expect(await readCheckoutIntent('customer-1')).toMatchObject({ resolvedOrderId: 'order-1' });
+    await waitFor(() =>
+      expect(mocks.replace).toHaveBeenCalledWith(
+        '/checkout/success?orderId=order-1',
+      ),
+    );
+    expect(await readCheckoutIntent('customer-1')).toMatchObject({
+      resolvedOrderId: 'order-1',
+    });
   });
 
   it('recovers a committed order after a lost response without another checkout', async () => {
@@ -140,17 +165,29 @@ describe('Checkout recovery', () => {
     });
     render(<CheckoutPage />);
     await submit();
-    await waitFor(() => expect(mocks.replace).toHaveBeenCalledWith('/checkout/success?orderId=original'));
+    await waitFor(() =>
+      expect(mocks.replace).toHaveBeenCalledWith(
+        '/checkout/success?orderId=original',
+      ),
+    );
     expect(mocks.checkoutCart).toHaveBeenCalledTimes(1);
-    expect(mocks.recoverCheckout.mock.calls[0]![2]).toEqual(mocks.checkoutCart.mock.calls[0]![2]);
+    expect(mocks.recoverCheckout.mock.calls[0]![2]).toEqual(
+      mocks.checkoutCart.mock.calls[0]![2],
+    );
   });
 
   it('closes an uncommitted request before allowing a fresh checkout', async () => {
     mocks.checkoutCart.mockRejectedValue(new Error('Your cart changed.'));
     render(<CheckoutPage />);
     await submit();
-    expect(await screen.findByRole('alert')).toHaveTextContent('Your cart changed.');
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Place cash order' })).toBeEnabled());
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Your cart changed.',
+    );
+    await waitFor(() =>
+      expect(
+        screen.getByRole('button', { name: 'Place cash order' }),
+      ).toBeEnabled(),
+    );
     expect(await readCheckoutIntent('customer-1')).toBeNull();
     expect(mocks.checkoutCart).toHaveBeenCalledTimes(1);
     expect(mocks.getCart).toHaveBeenCalledTimes(2);
@@ -162,7 +199,9 @@ describe('Checkout recovery', () => {
     const view = render(<CheckoutPage />);
     await submit();
     await waitFor(() =>
-      expect(screen.getByRole('button', { name: 'Check previous checkout' })).toBeEnabled(),
+      expect(
+        screen.getByRole('button', { name: 'Check previous checkout' }),
+      ).toBeEnabled(),
     );
     let saved: Awaited<ReturnType<typeof readCheckoutIntent>> = null;
     await act(async () => {
@@ -170,7 +209,12 @@ describe('Checkout recovery', () => {
     });
     expect(saved).not.toBeNull();
     view.unmount();
-    mocks.getCart.mockResolvedValue({ ...cart, revision: 2, items: [], total: 0 });
+    mocks.getCart.mockResolvedValue({
+      ...cart,
+      revision: 2,
+      items: [],
+      total: 0,
+    });
     mocks.useOrdering.mockReturnValue({
       data: { acceptingOrders: false, paymentMethods: ['cash'] },
       isPending: false,
@@ -183,18 +227,29 @@ describe('Checkout recovery', () => {
     });
     render(<CheckoutPage />);
     const user = userEvent.setup();
-    await user.click(await screen.findByRole('button', { name: 'Check previous checkout' }));
-    await waitFor(() => expect(mocks.replace).toHaveBeenCalledWith('/checkout/success?orderId=recovered'));
+    await user.click(
+      await screen.findByRole('button', { name: 'Check previous checkout' }),
+    );
+    await waitFor(() =>
+      expect(mocks.replace).toHaveBeenCalledWith(
+        '/checkout/success?orderId=recovered',
+      ),
+    );
     expect(mocks.checkoutCart).toHaveBeenCalledTimes(1);
     expect(mocks.recoverCheckout.mock.calls.at(-1)![2]).toMatchObject({
-      idempotencyKey: (saved as unknown as { idempotencyKey: string }).idempotencyKey,
+      idempotencyKey: (saved as unknown as { idempotencyKey: string })
+        .idempotencyKey,
       cartRevision: 0,
     });
   });
 
   it('recovers an intent created in another tab instead of checking out a refilled cart', async () => {
     render(<CheckoutPage />);
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Place cash order' })).toBeEnabled());
+    await waitFor(() =>
+      expect(
+        screen.getByRole('button', { name: 'Place cash order' }),
+      ).toBeEnabled(),
+    );
     const saved = await getOrCreateCheckoutIntent('customer-1', 'paymongo', 7);
     mocks.recoverCheckout.mockResolvedValue({
       checkoutReplayed: true,
@@ -219,14 +274,24 @@ describe('Checkout recovery', () => {
     const { intent } = await getOrCreateCheckoutIntent('customer-1', 'cash', 0);
     await markCheckoutResolved(intent, 'known-order');
     render(<CheckoutPage />);
-    await userEvent.setup().click(await screen.findByRole('button', { name: 'Check previous checkout' }));
-    await waitFor(() => expect(mocks.replace).toHaveBeenCalledWith('/checkout/success?orderId=known-order'));
+    await userEvent
+      .setup()
+      .click(
+        await screen.findByRole('button', { name: 'Check previous checkout' }),
+      );
+    await waitFor(() =>
+      expect(mocks.replace).toHaveBeenCalledWith(
+        '/checkout/success?orderId=known-order',
+      ),
+    );
     expect(mocks.checkoutCart).not.toHaveBeenCalled();
     expect(mocks.recoverCheckout).not.toHaveBeenCalled();
   });
 
   it('preserves the order reference from a payment checkout failure', async () => {
-    mocks.checkoutCart.mockRejectedValue(new PaymentCheckoutUnavailableError('created-order'));
+    mocks.checkoutCart.mockRejectedValue(
+      new PaymentCheckoutUnavailableError('created-order'),
+    );
     render(<CheckoutPage />);
     await submit();
     await waitFor(() =>
@@ -235,15 +300,23 @@ describe('Checkout recovery', () => {
       ),
     );
     expect(mocks.recoverCheckout).not.toHaveBeenCalled();
-    expect(await readCheckoutIntent('customer-1')).toMatchObject({ resolvedOrderId: 'created-order' });
+    expect(await readCheckoutIntent('customer-1')).toMatchObject({
+      resolvedOrderId: 'created-order',
+    });
   });
 
   it('does not send checkout when saving progress fails after the initial storage read', async () => {
     render(<CheckoutPage />);
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Place cash order' })).toBeEnabled());
+    await waitFor(() =>
+      expect(
+        screen.getByRole('button', { name: 'Place cash order' }),
+      ).toBeEnabled(),
+    );
     vi.stubGlobal('indexedDB', undefined);
     await submit();
-    expect(await screen.findByRole('alert')).toHaveTextContent('Allow site storage');
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Allow site storage',
+    );
     expect(mocks.checkoutCart).not.toHaveBeenCalled();
     expect(mocks.recoverCheckout).not.toHaveBeenCalled();
   });
@@ -251,8 +324,12 @@ describe('Checkout recovery', () => {
   it('blocks checkout if progress cannot be stored', async () => {
     vi.stubGlobal('indexedDB', undefined);
     render(<CheckoutPage />);
-    expect(await screen.findByRole('alert')).toHaveTextContent('Allow site storage');
-    expect(screen.getByRole('button', { name: 'Place cash order' })).toBeDisabled();
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Allow site storage',
+    );
+    expect(
+      screen.getByRole('button', { name: 'Place cash order' }),
+    ).toBeDisabled();
     expect(mocks.checkoutCart).not.toHaveBeenCalled();
   });
 });

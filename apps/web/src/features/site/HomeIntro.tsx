@@ -1,6 +1,6 @@
-"use client";
-import Image from "next/image";
-import { useSiteSettings } from "./SiteSettingsProvider";
+'use client';
+import Image from 'next/image';
+import { useSiteSettings } from './SiteSettingsProvider';
 export function HomeHeroImage() {
   const { settings } = useSiteSettings();
   return (

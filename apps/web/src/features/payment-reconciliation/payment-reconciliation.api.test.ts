@@ -143,11 +143,15 @@ describe('payment reconciliation API', () => {
 
     fetchMock.mockResolvedValueOnce(jsonResponse(reviewedIssue));
 
-    await expect(api.markPaymentReconciliationIssueReviewed(ACCESS_TOKEN, issueId)).resolves.toEqual(reviewedIssue);
+    await expect(
+      api.markPaymentReconciliationIssueReviewed(ACCESS_TOKEN, issueId),
+    ).resolves.toEqual(reviewedIssue);
 
     const { url, options, headers } = getOnlyRequest();
 
-    expect(url.href).toBe(`${API_URL}${BASE_PATH}/${encodeURIComponent(issueId)}/review`);
+    expect(url.href).toBe(
+      `${API_URL}${BASE_PATH}/${encodeURIComponent(issueId)}/review`,
+    );
     expect(url.search).toBe('');
     expect(url.hash).toBe('');
 
@@ -168,28 +172,35 @@ describe('payment reconciliation API', () => {
       status: 403,
       message: 'Administrator access required.',
     },
-  ])('preserves HTTP $status and uses its fallback message', async ({ status, message }) => {
-    fetchMock.mockResolvedValueOnce(new Response('', { status }));
+  ])(
+    'preserves HTTP $status and uses its fallback message',
+    async ({ status, message }) => {
+      fetchMock.mockResolvedValueOnce(new Response('', { status }));
 
-    await expect(
-      api.getPaymentReconciliationIssues(ACCESS_TOKEN, {
-        page: 1,
-        pageSize: 10,
-      }),
-    ).rejects.toMatchObject({
-      name: 'ApiError',
-      status,
-      message,
-    });
+      await expect(
+        api.getPaymentReconciliationIssues(ACCESS_TOKEN, {
+          page: 1,
+          pageSize: 10,
+        }),
+      ).rejects.toMatchObject({
+        name: 'ApiError',
+        status,
+        message,
+      });
 
-    // The shared HTTP client makes one attempt.
-    expect(fetchMock).toHaveBeenCalledTimes(1);
-  });
+      // The shared HTTP client makes one attempt.
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+    },
+  );
 
   it('preserves a server-provided authorization error message', async () => {
-    fetchMock.mockResolvedValueOnce(jsonResponse({ message: 'Your session has expired.' }, 401));
+    fetchMock.mockResolvedValueOnce(
+      jsonResponse({ message: 'Your session has expired.' }, 401),
+    );
 
-    await expect(api.markPaymentReconciliationIssueReviewed(ACCESS_TOKEN, issue.id)).rejects.toMatchObject({
+    await expect(
+      api.markPaymentReconciliationIssueReviewed(ACCESS_TOKEN, issue.id),
+    ).rejects.toMatchObject({
       name: 'ApiError',
       status: 401,
       message: 'Your session has expired.',
@@ -202,7 +213,10 @@ describe('payment reconciliation API', () => {
     fetchMock.mockResolvedValueOnce(
       jsonResponse(
         {
-          message: ['page must be a positive number', 'status must be a valid enum value'],
+          message: [
+            'page must be a positive number',
+            'status must be a valid enum value',
+          ],
         },
         400,
       ),
@@ -216,7 +230,9 @@ describe('payment reconciliation API', () => {
     ).rejects.toMatchObject({
       name: 'ApiError',
       status: 400,
-      message: 'page must be a positive number, ' + 'status must be a valid enum value',
+      message:
+        'page must be a positive number, ' +
+        'status must be a valid enum value',
     });
   });
 
@@ -227,7 +243,9 @@ describe('payment reconciliation API', () => {
       }),
     );
 
-    await expect(api.markPaymentReconciliationIssueReviewed(ACCESS_TOKEN, issue.id)).rejects.toMatchObject({
+    await expect(
+      api.markPaymentReconciliationIssueReviewed(ACCESS_TOKEN, issue.id),
+    ).rejects.toMatchObject({
       name: 'ApiError',
       status: 403,
       message: 'Administrator access required.',

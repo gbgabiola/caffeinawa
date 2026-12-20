@@ -11,7 +11,14 @@ interface DialogProps {
   closeDisabled?: boolean;
 }
 
-export default function Dialog({ open, onClose, title, description, children, closeDisabled = false }: DialogProps) {
+export default function Dialog({
+  open,
+  onClose,
+  title,
+  description,
+  children,
+  closeDisabled = false,
+}: DialogProps) {
   const titleId = useId();
   const descriptionId = useId();
 
@@ -55,14 +62,17 @@ export default function Dialog({ open, onClose, title, description, children, cl
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={description ? descriptionId : undefined}
-        onClick={event => event.stopPropagation()}
+        onClick={(event) => event.stopPropagation()}
       >
         <h2 id={titleId} className="text-lg font-semibold text-cafe-espresso">
           {title}
         </h2>
 
         {description && (
-          <p id={descriptionId} className="mt-2 text-sm leading-6 text-cafe-muted">
+          <p
+            id={descriptionId}
+            className="mt-2 text-sm leading-6 text-cafe-muted"
+          >
             {description}
           </p>
         )}

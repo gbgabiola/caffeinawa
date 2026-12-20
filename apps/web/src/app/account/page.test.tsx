@@ -51,9 +51,13 @@ describe('AccountPage', () => {
     expect(screen.getByLabelText('Name')).toHaveAttribute('readonly');
     expect(screen.getByLabelText('Email address')).toHaveAttribute('readonly');
 
-    expect(screen.getByRole('button', { name: 'Edit profile' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Edit profile' }),
+    ).toBeInTheDocument();
 
-    expect(screen.queryByRole('button', { name: 'Save changes' })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Save changes' }),
+    ).not.toBeInTheDocument();
   });
 
   it('discards unsaved changes when editing is cancelled', async () => {
@@ -96,9 +100,13 @@ describe('AccountPage', () => {
       });
     });
 
-    expect(await screen.findByRole('status')).toHaveTextContent('Your profile has been updated.');
+    expect(await screen.findByRole('status')).toHaveTextContent(
+      'Your profile has been updated.',
+    );
 
-    expect(screen.getByRole('button', { name: 'Edit profile' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Edit profile' }),
+    ).toBeInTheDocument();
   });
 
   it('preserves the draft when saving fails', async () => {
@@ -117,7 +125,9 @@ describe('AccountPage', () => {
 
     await user.click(screen.getByRole('button', { name: 'Save changes' }));
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('Unable to update your profile.');
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Unable to update your profile.',
+    );
 
     expect(screen.getByLabelText('Name')).toHaveValue('Updated Customer');
 
@@ -139,7 +149,9 @@ describe('AccountPage', () => {
       expect(mocks.replace).toHaveBeenCalledWith('/login?next=%2Faccount');
     });
 
-    expect(screen.queryByRole('heading', { name: 'Profile details' })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('heading', { name: 'Profile details' }),
+    ).not.toBeInTheDocument();
   });
 
   it('signs out using the existing authentication provider', async () => {
@@ -154,7 +166,10 @@ describe('AccountPage', () => {
   });
   it('keeps profile email read-only when ownership verification is required', async () => {
     const auth = mocks.useAuth();
-    mocks.useAuth.mockReturnValue({ ...auth, customer: { ...auth.customer, emailVerificationRequired: true } });
+    mocks.useAuth.mockReturnValue({
+      ...auth,
+      customer: { ...auth.customer, emailVerificationRequired: true },
+    });
     render(<AccountPage />);
     await userEvent.click(screen.getByRole('button', { name: 'Edit profile' }));
     expect(screen.getByLabelText('Email address')).toHaveAttribute('readonly');
@@ -162,6 +177,10 @@ describe('AccountPage', () => {
     await userEvent.clear(name);
     await userEvent.type(name, 'Changed name');
     await userEvent.click(screen.getByRole('button', { name: 'Save changes' }));
-    await waitFor(() => expect(mocks.updateCustomer).toHaveBeenCalledWith({ name: 'Changed name' }));
+    await waitFor(() =>
+      expect(mocks.updateCustomer).toHaveBeenCalledWith({
+        name: 'Changed name',
+      }),
+    );
   });
 });

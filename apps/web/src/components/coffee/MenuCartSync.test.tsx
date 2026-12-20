@@ -1,4 +1,8 @@
-import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query';
+import {
+  QueryClient,
+  QueryClientProvider,
+  useQuery,
+} from '@tanstack/react-query';
 import { act, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -22,7 +26,8 @@ vi.mock('@/components/auth/AuthProvider', () => ({
 
 function makeCart(total: number): Cart {
   return {
-    id: 'cart-1', revision: 0,
+    id: 'cart-1',
+    revision: 0,
     customerId: 'customer-1',
     items: [],
     total,
@@ -36,7 +41,11 @@ function CartProbe() {
     staleTime: Infinity,
   });
 
-  return <p role="status">{query.data ? `Cart total: ${query.data.total}` : 'Loading cart...'}</p>;
+  return (
+    <p role="status">
+      {query.data ? `Cart total: ${query.data.total}` : 'Loading cart...'}
+    </p>
+  );
 }
 
 function renderCart() {
@@ -76,7 +85,9 @@ beforeEach(() => {
 
 describe('MenuCartSync', () => {
   it('refreshes the active customer cart after another tab changes it', async () => {
-    mocks.loadCart.mockResolvedValueOnce(makeCart(150)).mockResolvedValueOnce(makeCart(300));
+    mocks.loadCart
+      .mockResolvedValueOnce(makeCart(150))
+      .mockResolvedValueOnce(makeCart(300));
 
     renderCart();
 
@@ -103,7 +114,7 @@ describe('MenuCartSync', () => {
       customerId: 'another-customer',
       eventId: 'event-2',
     }),
-  ])('ignores unrelated or invalid notifications: %s', async value => {
+  ])('ignores unrelated or invalid notifications: %s', async (value) => {
     mocks.loadCart.mockResolvedValue(makeCart(150));
 
     renderCart();

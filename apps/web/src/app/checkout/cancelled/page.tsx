@@ -21,7 +21,8 @@ function CancelledContent() {
           </h1>
 
           <p className="mt-4 text-sm leading-7 text-cafe-muted">
-            Before starting another checkout, check the latest status of your order.
+            Before starting another checkout, check the latest status of your
+            order.
           </p>
         </div>
 
@@ -29,7 +30,9 @@ function CancelledContent() {
           {orderId ? (
             <>
               <dl className="rounded-xl bg-cafe-cream p-4">
-                <dt className="text-[11px] font-semibold uppercase tracking-wider text-cafe-muted">Order reference</dt>
+                <dt className="text-[11px] font-semibold uppercase tracking-wider text-cafe-muted">
+                  Order reference
+                </dt>
 
                 <dd className="mt-2 break-all font-mono text-sm">{orderId}</dd>
               </dl>
@@ -42,13 +45,14 @@ function CancelledContent() {
               </Link>
 
               <p className="mt-4 text-xs leading-6 text-cafe-muted">
-                Returning to this page does not confirm whether your payment completed or your order was cancelled.
+                Returning to this page does not confirm whether your payment
+                completed or your order was cancelled.
               </p>
             </>
           ) : (
             <p className="text-sm leading-7 text-cafe-muted">
-              No order reference was included in this link. Keep any reference provided during checkout if you need help
-              checking an order.
+              No order reference was included in this link. Keep any reference
+              provided during checkout if you need help checking an order.
             </p>
           )}
 

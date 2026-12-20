@@ -56,36 +56,67 @@ beforeEach(() => {
 describe('AdminPaymentsPage', () => {
   it('marks cached orders and customers stale after settling a cash payment', async () => {
     const client = new QueryClient({
-      defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+      defaultOptions: {
+        queries: { retry: false },
+        mutations: { retry: false },
+      },
     });
-    const ordersKey = ['admin', 'orders', { page: 1, pageSize: 10, search: '', status: '' }];
-    const customersKey = ['admin', 'customers', { page: 1, pageSize: 10, search: '' }];
-    client.setQueryData(ordersKey, { data: [], meta: { page: 1, pageSize: 10, total: 0, totalPages: 1 } });
-    client.setQueryData(customersKey, { data: [], meta: { page: 1, pageSize: 10, total: 0, totalPages: 1 } });
+    const ordersKey = [
+      'admin',
+      'orders',
+      { page: 1, pageSize: 10, search: '', status: '' },
+    ];
+    const customersKey = [
+      'admin',
+      'customers',
+      { page: 1, pageSize: 10, search: '' },
+    ];
+    client.setQueryData(ordersKey, {
+      data: [],
+      meta: { page: 1, pageSize: 10, total: 0, totalPages: 1 },
+    });
+    client.setQueryData(customersKey, {
+      data: [],
+      meta: { page: 1, pageSize: 10, total: 0, totalPages: 1 },
+    });
     render(
       <QueryClientProvider client={client}>
         <AdminPaymentsPage />
       </QueryClientProvider>,
     );
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Mark as paid' }));
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Mark as paid' }),
+    );
 
     expect(mocks.markPaid).toHaveBeenCalledWith('admin-token', 'payment-1');
-    await waitFor(() => expect(client.getQueryState(ordersKey)?.isInvalidated).toBe(true));
+    await waitFor(() =>
+      expect(client.getQueryState(ordersKey)?.isInvalidated).toBe(true),
+    );
     expect(client.getQueryState(customersKey)?.isInvalidated).toBe(true);
     expect(mocks.get).toHaveBeenCalledTimes(2);
   });
 
   it('shows payment times in Philippine time on devices in other time zones', async () => {
-    mocks.get.mockResolvedValue(page([{ ...payment, status: 'paid', paidAt: '2026-12-01T16:30:00.000Z' }]));
+    mocks.get.mockResolvedValue(
+      page([
+        { ...payment, status: 'paid', paidAt: '2026-12-01T16:30:00.000Z' },
+      ]),
+    );
     render(
-      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+      <QueryClientProvider
+        client={
+          new QueryClient({ defaultOptions: { queries: { retry: false } } })
+        }
+      >
         <AdminPaymentsPage />
       </QueryClientProvider>,
     );
 
     // 02:00 and 16:30 UTC are 10:00 AM on Dec 1 and 12:30 AM on Dec 2 in Manila.
-    expect(await screen.findByText(/Created Dec 1, 2026, 10:00\sAM/)).toBeInTheDocument();
+    expect(
+      await screen.findByText(/Created Dec 1, 2026, 10:00\sAM/),
+    ).toBeInTheDocument();
     expect(screen.getByText(/^Dec 2, 2026, 12:30\sAM$/)).toBeInTheDocument();
   });
 });

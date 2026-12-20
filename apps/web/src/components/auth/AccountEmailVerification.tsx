@@ -1,6 +1,10 @@
 'use client';
 import { useRef, useState, type FormEvent } from 'react';
-import { getVerificationTicket, requestEmailChange, type LoginCustomer } from '@/lib/api/auth';
+import {
+  getVerificationTicket,
+  requestEmailChange,
+  type LoginCustomer,
+} from '@/lib/api/auth';
 import EmailVerificationPrompt from './EmailVerificationPrompt';
 
 export default function AccountEmailVerification({
@@ -25,10 +29,15 @@ export default function AccountEmailVerification({
     setError('');
     try {
       const result = await getVerificationTicket(accessToken);
-      if (!result.verificationTicket) throw Error('Unable to start verification.');
+      if (!result.verificationTicket)
+        throw Error('Unable to start verification.');
       setTicket(result.verificationTicket);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Unable to start verification.');
+      setError(
+        cause instanceof Error
+          ? cause.message
+          : 'Unable to start verification.',
+      );
     } finally {
       pending.current = false;
       setBusy(false);
@@ -48,13 +57,18 @@ export default function AccountEmailVerification({
         'Verification email requested for the new address. Your current email stays active until you confirm the newest link.',
       );
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Unable to request the email change.');
+      setError(
+        cause instanceof Error
+          ? cause.message
+          : 'Unable to request the email change.',
+      );
     } finally {
       pending.current = false;
       setBusy(false);
     }
   }
-  const input = 'mt-2 min-h-12 w-full rounded-xl border border-cafe-border bg-cafe-paper px-4 py-3 disabled:opacity-50';
+  const input =
+    'mt-2 min-h-12 w-full rounded-xl border border-cafe-border bg-cafe-paper px-4 py-3 disabled:opacity-50';
   return (
     <section
       aria-labelledby="email-security-heading"
@@ -64,7 +78,9 @@ export default function AccountEmailVerification({
         Email security
       </h2>
       <p className="text-sm text-cafe-muted">
-        {customer.emailVerified ? 'Your current email is verified.' : 'Your current email is not verified.'}
+        {customer.emailVerified
+          ? 'Your current email is verified.'
+          : 'Your current email is not verified.'}
       </p>
       {!customer.emailVerified &&
         (ticket ? (
@@ -81,7 +97,9 @@ export default function AccountEmailVerification({
         ))}
       <form onSubmit={change} className="space-y-4">
         <h3 className="font-semibold">Change email</h3>
-        <p className="text-sm text-cafe-muted">Your password and confirmation of the new address are required.</p>
+        <p className="text-sm text-cafe-muted">
+          Your password and confirmation of the new address are required.
+        </p>
         <label className="block text-sm" htmlFor="new-email">
           New email address
           <input
@@ -91,7 +109,7 @@ export default function AccountEmailVerification({
             maxLength={255}
             required
             value={email}
-            onChange={event => setEmail(event.target.value)}
+            onChange={(event) => setEmail(event.target.value)}
             disabled={busy}
             className={input}
           />
@@ -105,7 +123,7 @@ export default function AccountEmailVerification({
             maxLength={128}
             required
             value={password}
-            onChange={event => setPassword(event.target.value)}
+            onChange={(event) => setPassword(event.target.value)}
             disabled={busy}
             className={input}
           />

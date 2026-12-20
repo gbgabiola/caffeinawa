@@ -13,15 +13,31 @@ export default defineConfig({
     screenshot: 'only-on-failure',
   },
   projects: [
-    { name: 'desktop-light', use: { viewport: { width: 1280, height: 900 }, colorScheme: 'light' } },
-    { name: 'desktop-dark', use: { viewport: { width: 1280, height: 900 }, colorScheme: 'dark' } },
+    {
+      name: 'desktop-light',
+      use: { viewport: { width: 1280, height: 900 }, colorScheme: 'light' },
+    },
+    {
+      name: 'desktop-dark',
+      use: { viewport: { width: 1280, height: 900 }, colorScheme: 'dark' },
+    },
     {
       name: 'mobile-light',
-      use: { viewport: { width: 390, height: 740 }, isMobile: true, hasTouch: true, colorScheme: 'light' },
+      use: {
+        viewport: { width: 390, height: 740 },
+        isMobile: true,
+        hasTouch: true,
+        colorScheme: 'light',
+      },
     },
     {
       name: 'mobile-dark',
-      use: { viewport: { width: 390, height: 740 }, isMobile: true, hasTouch: true, colorScheme: 'dark' },
+      use: {
+        viewport: { width: 390, height: 740 },
+        isMobile: true,
+        hasTouch: true,
+        colorScheme: 'dark',
+      },
     },
   ],
   webServer: {

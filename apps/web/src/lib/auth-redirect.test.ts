@@ -17,7 +17,7 @@ describe('getSafeReturnPath', () => {
     '/%6cogin',
     '/%2Fexample.com',
     '/%E0%A4%A',
-  ])('uses the menu fallback for %s', value => {
+  ])('uses the menu fallback for %s', (value) => {
     expect(getSafeReturnPath(value)).toBe('/menu');
   });
 
@@ -29,7 +29,7 @@ describe('getSafeReturnPath', () => {
     '/account',
     '/admin/payments/reconciliation',
     '/checkout/success?orderId=order%2F1#details',
-  ])('preserves the internal destination %s', value => {
+  ])('preserves the internal destination %s', (value) => {
     expect(getSafeReturnPath(value)).toBe(value);
   });
 });

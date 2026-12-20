@@ -10,7 +10,10 @@ interface AdminItem {
 }
 
 const adminGroups: { label: string; items: AdminItem[] }[] = [
-  { label: 'Workspace', items: [{ href: '/admin', label: 'Dashboard', symbol: 'overview' }] },
+  {
+    label: 'Workspace',
+    items: [{ href: '/admin', label: 'Dashboard', symbol: 'overview' }],
+  },
   {
     label: 'Content',
     items: [
@@ -23,18 +26,25 @@ const adminGroups: { label: string; items: AdminItem[] }[] = [
     items: [
       { href: '/admin/orders', label: 'Orders', symbol: 'orders' },
       { href: '/admin/payments', label: 'Payments', symbol: 'payments' },
-      { href: '/admin/payments/reconciliation', label: 'Payment checks', symbol: 'checks' },
+      {
+        href: '/admin/payments/reconciliation',
+        label: 'Payment checks',
+        symbol: 'checks',
+      },
     ],
   },
   {
     label: 'People',
-    items: [{ href: '/admin/customers', label: 'Customers', symbol: 'customers' }],
+    items: [
+      { href: '/admin/customers', label: 'Customers', symbol: 'customers' },
+    ],
   },
 ];
 
 const paths: Record<string, string> = {
   overview: 'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
-  drinks: 'M4 8h13v8a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z M17 9h2a3 3 0 0 1 0 6h-2 M7 3v2 M12 3v2',
+  drinks:
+    'M4 8h13v8a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z M17 9h2a3 3 0 0 1 0 6h-2 M7 3v2 M12 3v2',
   site: 'M3 4h18v16H3z M3 9h18 M8 9v11 M6 6.5h.01 M9 6.5h.01',
   orders: 'M6 3h12v18l-3-2-3 2-3-2-3 2z M9 7h6 M9 11h6 M9 15h3',
   payments: 'M3 5h18v14H3z M3 10h18 M7 15h3',
@@ -43,7 +53,13 @@ const paths: Record<string, string> = {
     'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M13 3a4 4 0 0 1 0 8 M22 21v-2a4 4 0 0 0-4-4 M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0',
 };
 
-export function AdminIcon({ name, className = 'h-5 w-5' }: { name: string; className?: string }) {
+export function AdminIcon({
+  name,
+  className = 'h-5 w-5',
+}: {
+  name: string;
+  className?: string;
+}) {
   return (
     <svg
       aria-hidden="true"
@@ -66,7 +82,9 @@ export function adminSection(pathname: string) {
   return adminGroups
     .flatMap((group) => group.items)
     .filter(
-      (item) => path === item.href || (item.href !== '/admin' && path.startsWith(`${item.href}/`)),
+      (item) =>
+        path === item.href ||
+        (item.href !== '/admin' && path.startsWith(`${item.href}/`)),
     )
     .sort((a, b) => b.href.length - a.href.length)[0];
 }

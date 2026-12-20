@@ -18,14 +18,18 @@ describe('Durable checkout progress', () => {
       getOrCreateCheckoutIntent('customer', 'cash', 1),
       getOrCreateCheckoutIntent('customer', 'paymongo', 2),
     ]);
-    expect(results.filter(result => result.created)).toHaveLength(1);
+    expect(results.filter((result) => result.created)).toHaveLength(1);
     expect(results[0]!.intent).toEqual(results[1]!.intent);
     expect(await readCheckoutIntent('customer')).toEqual(results[0]!.intent);
   });
 
   it('keeps the original payload across reloads and cart changes', async () => {
     const first = await getOrCreateCheckoutIntent('customer', 'cash', 1);
-    const reloaded = await getOrCreateCheckoutIntent('customer', 'paymongo', 99);
+    const reloaded = await getOrCreateCheckoutIntent(
+      'customer',
+      'paymongo',
+      99,
+    );
     expect(reloaded).toEqual({ intent: first.intent, created: false });
   });
 
@@ -40,7 +44,10 @@ describe('Durable checkout progress', () => {
     const { intent } = await getOrCreateCheckoutIntent('customer', 'cash', 1);
     await markCheckoutResolved(intent, 'order');
     await clearResolvedCheckout('customer', 'different-order');
-    expect(await readCheckoutIntent('customer')).toEqual({ ...intent, resolvedOrderId: 'order' });
+    expect(await readCheckoutIntent('customer')).toEqual({
+      ...intent,
+      resolvedOrderId: 'order',
+    });
     await clearResolvedCheckout('customer', 'order');
     expect(await readCheckoutIntent('customer')).toBeNull();
   });
@@ -56,8 +63,12 @@ describe('Durable checkout progress', () => {
 
   it('fails closed when storage is unavailable', async () => {
     vi.stubGlobal('indexedDB', undefined);
-    await expect(getOrCreateCheckoutIntent('customer', 'cash', 1)).rejects.toThrow('Allow site storage');
-    await expect(readCheckoutIntent('customer')).rejects.toThrow('Allow site storage');
+    await expect(
+      getOrCreateCheckoutIntent('customer', 'cash', 1),
+    ).rejects.toThrow('Allow site storage');
+    await expect(readCheckoutIntent('customer')).rejects.toThrow(
+      'Allow site storage',
+    );
   });
 
   it('does not silently replace corrupt saved progress', async () => {
@@ -68,7 +79,10 @@ describe('Durable checkout progress', () => {
       opening.onsuccess = () => {
         const db = opening.result;
         const tx = db.transaction('intents', 'readwrite');
-        tx.objectStore('intents').put({ customerId: 'customer', idempotencyKey: 'broken' });
+        tx.objectStore('intents').put({
+          customerId: 'customer',
+          idempotencyKey: 'broken',
+        });
         tx.oncomplete = () => {
           db.close();
           resolve();
@@ -76,7 +90,11 @@ describe('Durable checkout progress', () => {
         tx.onerror = () => reject(tx.error);
       };
     });
-    await expect(getOrCreateCheckoutIntent('customer', 'cash', 2)).rejects.toThrow('Check your orders');
-    await expect(readCheckoutIntent('customer')).rejects.toThrow('Check your orders');
+    await expect(
+      getOrCreateCheckoutIntent('customer', 'cash', 2),
+    ).rejects.toThrow('Check your orders');
+    await expect(readCheckoutIntent('customer')).rejects.toThrow(
+      'Check your orders',
+    );
   });
 });

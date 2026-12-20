@@ -7,7 +7,10 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 import AdminListState from '@/components/admin/AdminListState';
 import AdminListToolbar from '@/components/admin/AdminListToolbar';
-import AdminTable, { AdminTableBody, AdminTableHead } from '@/components/admin/AdminTable';
+import AdminTable, {
+  AdminTableBody,
+  AdminTableHead,
+} from '@/components/admin/AdminTable';
 import Pagination from '@/components/admin/Pagination';
 
 import { useAuth } from '@/components/auth/AuthProvider';
@@ -56,9 +59,13 @@ function IssueDetails({ issue }: { issue: PaymentReconciliationIssue }) {
     <dl className="grid gap-4 rounded-lg bg-cafe-cream p-4 sm:grid-cols-2">
       {details.map(([label, value]) => (
         <div key={label}>
-          <dt className="text-xs font-semibold uppercase tracking-wide text-cafe-muted">{label}</dt>
+          <dt className="text-xs font-semibold uppercase tracking-wide text-cafe-muted">
+            {label}
+          </dt>
 
-          <dd className="mt-1 break-all font-mono text-xs text-cafe-espresso">{value || '—'}</dd>
+          <dd className="mt-1 break-all font-mono text-xs text-cafe-espresso">
+            {value || '—'}
+          </dd>
         </div>
       ))}
     </dl>
@@ -69,9 +76,18 @@ export default function AdminPaymentReconciliationPage() {
   const { accessToken } = useAuth();
   const queryClient = useQueryClient();
 
-  const { search, debouncedSearch, setSearch, currentPage, setCurrentPage, resetPage } = useAdminListState();
+  const {
+    search,
+    debouncedSearch,
+    setSearch,
+    currentPage,
+    setCurrentPage,
+    resetPage,
+  } = useAdminListState();
 
-  const [statusFilter, setStatusFilter] = useState<PaymentIssueStatus | ''>('OPEN');
+  const [statusFilter, setStatusFilter] = useState<PaymentIssueStatus | ''>(
+    'OPEN',
+  );
 
   const [expandedIssueId, setExpandedIssueId] = useState<string | null>(null);
 
@@ -98,7 +114,7 @@ export default function AdminPaymentReconciliationPage() {
         status: statusFilter,
       },
     ],
-    queryFn: token =>
+    queryFn: (token) =>
       getPaymentReconciliationIssues(token, {
         page: currentPage,
         pageSize: ADMIN_PAGE_SIZE,
@@ -113,11 +129,14 @@ export default function AdminPaymentReconciliationPage() {
     queryKey: ['admin', 'payment-reconciliation', 'open-count'],
     enabled: Boolean(accessToken),
     queryFn: async () => {
-      const result = await getPaymentReconciliationIssues(accessToken as string, {
-        page: 1,
-        pageSize: 1,
-        status: 'OPEN',
-      });
+      const result = await getPaymentReconciliationIssues(
+        accessToken as string,
+        {
+          page: 1,
+          pageSize: 1,
+          status: 'OPEN',
+        },
+      );
 
       return result.meta.total;
     },
@@ -145,7 +164,11 @@ export default function AdminPaymentReconciliationPage() {
         queryKey: ['admin', 'payment-reconciliation'],
       });
     } catch (cause: unknown) {
-      setActionError(cause instanceof Error ? cause.message : 'Unable to mark issue as reviewed.');
+      setActionError(
+        cause instanceof Error
+          ? cause.message
+          : 'Unable to mark issue as reviewed.',
+      );
     } finally {
       setReviewingIssueId(null);
     }
@@ -160,11 +183,14 @@ export default function AdminPaymentReconciliationPage() {
           <div>
             <p className="text-sm font-medium text-cafe-muted">Workspace</p>
 
-            <h1 className="mt-2 text-3xl font-semibold tracking-tight text-cafe-espresso">Payment checks</h1>
+            <h1 className="mt-2 text-3xl font-semibold tracking-tight text-cafe-espresso">
+              Payment checks
+            </h1>
 
             <p className="mt-3 max-w-2xl text-cafe-muted">
-              Payment notifications that need a manual check appear here. Compare the payment in PayMongo with the order
-              before recording your review.
+              Payment notifications that need a manual check appear here.
+              Compare the payment in PayMongo with the order before recording
+              your review.
             </p>
           </div>
 
@@ -177,22 +203,38 @@ export default function AdminPaymentReconciliationPage() {
         </div>
 
         <ol className="mt-6 list-decimal space-y-2 pl-5 text-sm text-cafe-muted">
-          <li>Open the details below and find the checkout session in PayMongo.</li>
           <li>
-            Check the amount, currency and payment status against the order. A cancelled order may need a refund handled
-            separately in PayMongo.
+            Open the details below and find the checkout session in PayMongo.
           </li>
-          <li>Resolve any discrepancy before recording your review. If unsure, leave it marked as needing review.</li>
+          <li>
+            Check the amount, currency and payment status against the order. A
+            cancelled order may need a refund handled separately in PayMongo.
+          </li>
+          <li>
+            Resolve any discrepancy before recording your review. If unsure,
+            leave it marked as needing review.
+          </li>
         </ol>
 
         <div className="mt-8 rounded-xl border border-cafe-border bg-cafe-paper p-6 shadow-sm">
-          <p className="text-sm font-medium text-cafe-muted">Checks needing review</p>
-
-          <p aria-live="polite" className="mt-2 text-3xl font-semibold text-cafe-espresso">
-            {openCountQuery.isPending ? '—' : openCountQuery.isError ? 'Unavailable' : openCountQuery.data}
+          <p className="text-sm font-medium text-cafe-muted">
+            Checks needing review
           </p>
 
-          <p className="mt-2 text-sm text-cafe-muted">All checks needing review, regardless of the filters below.</p>
+          <p
+            aria-live="polite"
+            className="mt-2 text-3xl font-semibold text-cafe-espresso"
+          >
+            {openCountQuery.isPending
+              ? '—'
+              : openCountQuery.isError
+                ? 'Unavailable'
+                : openCountQuery.data}
+          </p>
+
+          <p className="mt-2 text-sm text-cafe-muted">
+            All checks needing review, regardless of the filters below.
+          </p>
         </div>
 
         {actionError && (
@@ -211,12 +253,16 @@ export default function AdminPaymentReconciliationPage() {
             searchPlaceholder="Search event, session, payment or order ID..."
           >
             <label className="block">
-              <span className="text-xs font-semibold uppercase tracking-wide text-cafe-muted">Status</span>
+              <span className="text-xs font-semibold uppercase tracking-wide text-cafe-muted">
+                Status
+              </span>
 
               <select
                 value={statusFilter}
-                onChange={event => {
-                  setStatusFilter(event.target.value as PaymentIssueStatus | '');
+                onChange={(event) => {
+                  setStatusFilter(
+                    event.target.value as PaymentIssueStatus | '',
+                  );
                   resetPage();
                 }}
                 className="mt-1 rounded-lg border border-cafe-input-border bg-cafe-paper px-3 py-2 text-sm text-cafe-espresso shadow-sm"
@@ -266,7 +312,13 @@ export default function AdminPaymentReconciliationPage() {
               <AdminTable>
                 <AdminTableHead>
                   <tr>
-                    {['Recorded', 'Reason', 'Checkout session', 'Status', 'Action'].map(label => (
+                    {[
+                      'Recorded',
+                      'Reason',
+                      'Checkout session',
+                      'Status',
+                      'Action',
+                    ].map((label) => (
                       <th
                         key={label}
                         scope="col"
@@ -279,19 +331,23 @@ export default function AdminPaymentReconciliationPage() {
                 </AdminTableHead>
 
                 <AdminTableBody>
-                  {issues.map(issue => {
+                  {issues.map((issue) => {
                     const expanded = expandedIssueId === issue.id;
 
                     return (
                       <tr key={issue.id} className="align-top">
-                        <td className="px-6 py-4 text-sm text-cafe-muted">{formatDate(issue.recordedAt)}</td>
+                        <td className="px-6 py-4 text-sm text-cafe-muted">
+                          {formatDate(issue.recordedAt)}
+                        </td>
 
                         <td className="px-6 py-4 text-sm font-medium text-cafe-espresso">
                           {REASON_LABELS[issue.reason]}
                         </td>
 
                         <td className="px-6 py-4">
-                          <span className="break-all font-mono text-xs text-cafe-muted">{issue.checkoutSessionId}</span>
+                          <span className="break-all font-mono text-xs text-cafe-muted">
+                            {issue.checkoutSessionId}
+                          </span>
                         </td>
 
                         <td className="px-6 py-4">
@@ -302,7 +358,9 @@ export default function AdminPaymentReconciliationPage() {
                                 : 'bg-status-success-soft text-status-success'
                             }`}
                           >
-                            {issue.status === 'OPEN' ? 'Needs review' : 'Reviewed'}
+                            {issue.status === 'OPEN'
+                              ? 'Needs review'
+                              : 'Reviewed'}
                           </span>
                         </td>
 
@@ -311,7 +369,9 @@ export default function AdminPaymentReconciliationPage() {
                             <button
                               type="button"
                               aria-expanded={expanded}
-                              onClick={() => setExpandedIssueId(expanded ? null : issue.id)}
+                              onClick={() =>
+                                setExpandedIssueId(expanded ? null : issue.id)
+                              }
                               className="rounded-md border border-cafe-input-border px-3 py-1.5 text-xs font-medium text-cafe-brown hover:bg-cafe-cream"
                             >
                               {expanded ? 'Hide details' : 'View details'}
@@ -324,7 +384,9 @@ export default function AdminPaymentReconciliationPage() {
                                 onClick={() => void handleMarkReviewed(issue)}
                                 className="rounded-md bg-cafe-primary px-3 py-1.5 text-xs font-medium text-cafe-on-primary hover:bg-cafe-primary-hover disabled:opacity-50"
                               >
-                                {reviewingIssueId === issue.id ? 'Updating...' : 'Record review'}
+                                {reviewingIssueId === issue.id
+                                  ? 'Updating...'
+                                  : 'Record review'}
                               </button>
                             )}
 
@@ -353,7 +415,8 @@ export default function AdminPaymentReconciliationPage() {
         </div>
 
         <p className="mt-4 text-sm text-cafe-muted">
-          Marking an issue as reviewed acknowledges the record. It does not confirm a refund or change payment status.
+          Marking an issue as reviewed acknowledges the record. It does not
+          confirm a refund or change payment status.
         </p>
       </div>
     </main>

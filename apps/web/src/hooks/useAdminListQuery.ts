@@ -13,7 +13,12 @@ interface UseAdminListQueryOptions<T> {
   enabled?: boolean;
 }
 
-export function useAdminListQuery<T>({ accessToken, queryKey, queryFn, enabled = true }: UseAdminListQueryOptions<T>) {
+export function useAdminListQuery<T>({
+  accessToken,
+  queryKey,
+  queryFn,
+  enabled = true,
+}: UseAdminListQueryOptions<T>) {
   const query = useQuery({
     queryKey,
     queryFn: () => queryFn(accessToken as string),
@@ -21,7 +26,11 @@ export function useAdminListQuery<T>({ accessToken, queryKey, queryFn, enabled =
     placeholderData: keepPreviousData,
     staleTime: 30000,
   });
-  const status: AdminListStatus = query.isPending ? 'loading' : query.isError ? 'error' : 'success';
+  const status: AdminListStatus = query.isPending
+    ? 'loading'
+    : query.isError
+      ? 'error'
+      : 'success';
 
   return {
     ...query,

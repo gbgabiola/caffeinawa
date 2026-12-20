@@ -33,7 +33,10 @@ export function useAdminListState({
     setSearchState(value);
     clearTimeout(timer.current);
     if (value.trim()) {
-      timer.current = setTimeout(() => applySearch(value), ADMIN_SEARCH_DELAY_MS);
+      timer.current = setTimeout(
+        () => applySearch(value),
+        ADMIN_SEARCH_DELAY_MS,
+      );
     } else {
       // Clearing is deliberate, often alongside other filters: apply at once.
       applySearch(value);

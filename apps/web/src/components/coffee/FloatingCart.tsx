@@ -1,14 +1,14 @@
-"use client";
-import { useEffect, useState } from "react";
-import Link from "next/link";
-import { useCartCount } from "./CartSummaryProvider";
+'use client';
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { useCartCount } from './CartSummaryProvider';
 
 export default function FloatingCart() {
   const count = useCartCount();
   const [footerVisible, setFooterVisible] = useState(false);
   useEffect(() => {
-    const footer = document.querySelector("footer");
-    if (!footer || typeof IntersectionObserver === "undefined") return;
+    const footer = document.querySelector('footer');
+    if (!footer || typeof IntersectionObserver === 'undefined') return;
     const observer = new IntersectionObserver(([entry]) =>
       setFooterVisible(entry.isIntersecting),
     );
@@ -19,7 +19,7 @@ export default function FloatingCart() {
   return (
     <Link
       href="/cart"
-      aria-label={`View cart, ${count} ${count === 1 ? "drink" : "drinks"}`}
+      aria-label={`View cart, ${count} ${count === 1 ? 'drink' : 'drinks'}`}
       className="fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-20 inline-flex min-h-12 items-center gap-3 rounded-full border border-cafe-border bg-cafe-primary px-5 py-3 text-sm font-semibold text-cafe-on-primary shadow-lg"
     >
       <svg
@@ -38,7 +38,7 @@ export default function FloatingCart() {
         <circle cx="9" cy="20" r="1" />
         <circle cx="18" cy="20" r="1" />
       </svg>
-      View cart{" "}
+      View cart{' '}
       <span
         aria-hidden="true"
         className="rounded-full bg-cafe-paper px-2 py-0.5 tabular-nums text-cafe-espresso"

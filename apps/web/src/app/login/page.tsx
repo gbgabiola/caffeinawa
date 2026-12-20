@@ -7,7 +7,9 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '@/components/auth/AuthProvider';
 import AuthShell from '@/components/auth/AuthShell';
 import EmailVerificationPrompt from '@/components/auth/EmailVerificationPrompt';
-import AuthChallenge, { type ChallengeState } from '@/components/auth/AuthChallenge';
+import AuthChallenge, {
+  type ChallengeState,
+} from '@/components/auth/AuthChallenge';
 import FormField from '@/components/ui/FormField';
 import { AuthRequestError } from '@/lib/api/auth';
 import { getSafeReturnPath } from '@/lib/auth-redirect';
@@ -40,7 +42,9 @@ function LoginContent() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
-  const [verificationTicket, setVerificationTicket] = useState<string | null>(null);
+  const [verificationTicket, setVerificationTicket] = useState<string | null>(
+    null,
+  );
   const [challenge, setChallenge] = useState<ChallengeState>({ ready: false });
   const [challengeAttempt, setChallengeAttempt] = useState(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -51,7 +55,7 @@ function LoginContent() {
     }
   }, [destination, isAuthenticated, isLoading, router]);
 
-  const handleSubmit: FormSubmitHandler = async event => {
+  const handleSubmit: FormSubmitHandler = async (event) => {
     event.preventDefault();
 
     if (isSubmitting || !challenge.ready) return;
@@ -78,7 +82,7 @@ function LoginContent() {
       );
     } finally {
       setChallenge({ ready: false });
-      setChallengeAttempt(value => value + 1);
+      setChallengeAttempt((value) => value + 1);
       setIsSubmitting(false);
     }
   };
@@ -106,7 +110,11 @@ function LoginContent() {
     );
 
   return (
-    <AuthShell eyebrow="Your usual awaits" title="Welcome back." description="Sign in to pick up where you left off.">
+    <AuthShell
+      eyebrow="Your usual awaits"
+      title="Welcome back."
+      description="Sign in to pick up where you left off."
+    >
       {registrationCompleted && (
         <p
           role="status"
@@ -128,7 +136,7 @@ function LoginContent() {
             required
             disabled={isSubmitting}
             value={email}
-            onChange={event => setEmail(event.target.value)}
+            onChange={(event) => setEmail(event.target.value)}
             className={inputClassName}
           />
         </FormField>
@@ -142,12 +150,16 @@ function LoginContent() {
             required
             disabled={isSubmitting}
             value={password}
-            onChange={event => setPassword(event.target.value)}
+            onChange={(event) => setPassword(event.target.value)}
             className={inputClassName}
           />
         </FormField>
 
-        <AuthChallenge key={challengeAttempt} action="login" onChange={setChallenge} />
+        <AuthChallenge
+          key={challengeAttempt}
+          action="login"
+          onChange={setChallenge}
+        />
 
         {error && (
           <p

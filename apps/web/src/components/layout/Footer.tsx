@@ -14,7 +14,10 @@ export function Footer() {
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-8">
         <div className="grid gap-8 md:grid-cols-2 md:gap-12">
           <div>
-            <Link href="/" className="inline-flex min-h-11 items-center rounded-sm">
+            <Link
+              href="/"
+              className="inline-flex min-h-11 items-center rounded-sm"
+            >
               <Image
                 src="/images/caffeinawa-logo.webp"
                 alt="Caffeinawa"
@@ -24,7 +27,9 @@ export function Footer() {
                 className="brand-logo h-40 w-40 object-contain"
               />
             </Link>
-            <p className="mt-3 max-w-sm text-sm leading-6 text-cafe-muted">{settings.footerTagline}</p>
+            <p className="mt-3 max-w-sm text-sm leading-6 text-cafe-muted">
+              {settings.footerTagline}
+            </p>
           </div>
 
           <address className="text-sm not-italic md:justify-self-end">
@@ -63,7 +68,11 @@ export function Footer() {
                     className="h-5 w-5 shrink-0 text-cafe-accent"
                   >
                     <rect x="3" y="5" width="18" height="14" rx="2" />
-                    <path d="m3 6 9 7 9-7" strokeLinecap="round" strokeLinejoin="round" />
+                    <path
+                      d="m3 6 9 7 9-7"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
                   </svg>
                   <span className="break-all">{settings.contactEmail}</span>
                 </a>
@@ -91,7 +100,9 @@ export function Footer() {
                   <span>{settings.contactPhone}</span>
                 </a>
               </li>
-              {settings.openingHours && <li className="whitespace-pre-line">{settings.openingHours}</li>}
+              {settings.openingHours && (
+                <li className="whitespace-pre-line">{settings.openingHours}</li>
+              )}
             </ul>
           </address>
         </div>
@@ -112,8 +123,24 @@ export function Footer() {
                 url: settings.instagramUrl,
                 icon: (
                   <>
-                    <rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" strokeWidth="2" />
-                    <circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" strokeWidth="2" />
+                    <rect
+                      x="3"
+                      y="3"
+                      width="18"
+                      height="18"
+                      rx="5"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                    />
+                    <circle
+                      cx="12"
+                      cy="12"
+                      r="4"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                    />
                     <circle cx="17.5" cy="6.5" r="1.2" />
                   </>
                 ),
@@ -121,7 +148,9 @@ export function Footer() {
               {
                 name: 'TikTok',
                 url: settings.tiktokUrl,
-                icon: <path d="M14 2h3c.3 2.6 1.7 4.1 4 4.5v3a9 9 0 0 1-4-1.2V16a6 6 0 1 1-6-6v3a3 3 0 1 0 3 3V2Z" />,
+                icon: (
+                  <path d="M14 2h3c.3 2.6 1.7 4.1 4 4.5v3a9 9 0 0 1-4-1.2V16a6 6 0 1 1-6-6v3a3 3 0 1 0 3 3V2Z" />
+                ),
               },
               {
                 name: 'X (Twitter)',
@@ -131,15 +160,21 @@ export function Footer() {
                 ),
               },
             ]
-              .filter(social => social.url?.trim())
-              .map(social => (
+              .filter((social) => social.url?.trim())
+              .map((social) => (
                 <a
                   key={social.name}
                   href={social.url}
                   aria-label={`Caffeinawa on ${social.name}`}
                   className="inline-flex h-11 w-11 items-center justify-center rounded-full text-cafe-accent transition-colors hover:bg-cafe-soft hover:text-cafe-espresso"
                 >
-                  <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="currentColor" className="h-5 w-5">
+                  <svg
+                    aria-hidden="true"
+                    focusable="false"
+                    viewBox="0 0 24 24"
+                    fill="currentColor"
+                    className="h-5 w-5"
+                  >
                     {social.icon}
                   </svg>
                 </a>

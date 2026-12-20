@@ -1,4 +1,8 @@
-import { adminRequest, buildQueryString, type AdminListQuery } from '@/lib/api/admin-client';
+import {
+  adminRequest,
+  buildQueryString,
+  type AdminListQuery,
+} from '@/lib/api/admin-client';
 
 import type { PaginatedResponse } from '@caffeinawa/types';
 
@@ -45,7 +49,11 @@ export function markPaymentReconciliationIssueReviewed(
   accessToken: string,
   issueId: string,
 ): Promise<PaymentReconciliationIssue> {
-  return adminRequest<PaymentReconciliationIssue>(accessToken, `${BASE_PATH}/${encodeURIComponent(issueId)}/review`, {
-    method: 'PATCH',
-  });
+  return adminRequest<PaymentReconciliationIssue>(
+    accessToken,
+    `${BASE_PATH}/${encodeURIComponent(issueId)}/review`,
+    {
+      method: 'PATCH',
+    },
+  );
 }

@@ -44,13 +44,20 @@ describe('Route recovery interfaces', () => {
   });
 
   it('shows recovery guidance without exposing internal errors', () => {
-    const error = Object.assign(new Error('Internal database connection details'), { digest: 'internal-reference' });
+    const error = Object.assign(
+      new Error('Internal database connection details'),
+      { digest: 'internal-reference' },
+    );
 
     render(<ErrorPage error={error} reset={vi.fn()} />);
 
-    expect(screen.getByRole('alert')).toHaveTextContent("We couldn't display this page.");
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      "We couldn't display this page.",
+    );
 
-    expect(screen.queryByText(/Internal database connection details/)).not.toBeInTheDocument();
+    expect(
+      screen.queryByText(/Internal database connection details/),
+    ).not.toBeInTheDocument();
 
     expect(screen.queryByText(/internal-reference/)).not.toBeInTheDocument();
 

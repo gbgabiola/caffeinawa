@@ -5,7 +5,10 @@ interface AdminTableProps {
   className?: string;
 }
 
-export default function AdminTable({ children, className = 'w-full text-left text-sm' }: AdminTableProps) {
+export default function AdminTable({
+  children,
+  className = 'w-full text-left text-sm',
+}: AdminTableProps) {
   return (
     <div className="overflow-x-auto">
       <table className={className}>{children}</table>
@@ -18,7 +21,10 @@ interface AdminTableHeadProps {
   className?: string;
 }
 
-export function AdminTableHead({ children, className = 'border-b border-cafe-border bg-cafe-cream' }: AdminTableHeadProps) {
+export function AdminTableHead({
+  children,
+  className = 'border-b border-cafe-border bg-cafe-cream',
+}: AdminTableHeadProps) {
   return <thead className={className}>{children}</thead>;
 }
 
@@ -27,6 +33,9 @@ interface AdminTableBodyProps {
   className?: string;
 }
 
-export function AdminTableBody({ children, className = 'divide-y divide-cafe-border [&>tr:hover]:bg-cafe-soft/40' }: AdminTableBodyProps) {
+export function AdminTableBody({
+  children,
+  className = 'divide-y divide-cafe-border [&>tr:hover]:bg-cafe-soft/40',
+}: AdminTableBodyProps) {
   return <tbody className={className}>{children}</tbody>;
 }

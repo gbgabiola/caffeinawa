@@ -6,7 +6,10 @@ import { useQueryClient } from '@tanstack/react-query';
 
 import AdminListState from '@/components/admin/AdminListState';
 import AdminListToolbar from '@/components/admin/AdminListToolbar';
-import AdminTable, { AdminTableBody, AdminTableHead } from '@/components/admin/AdminTable';
+import AdminTable, {
+  AdminTableBody,
+  AdminTableHead,
+} from '@/components/admin/AdminTable';
 import Pagination from '@/components/admin/Pagination';
 import { useAuth } from '@/components/auth/AuthProvider';
 import { ADMIN_PAGE_SIZE } from '@/constants/admin';
@@ -14,7 +17,10 @@ import { useAdminListQuery } from '@/hooks/useAdminListQuery';
 import { useAdminListState } from '@/hooks/useAdminListState';
 import { invalidateAdminSales } from '@/lib/admin-queries';
 import { philippineDateTime } from '@/lib/date-format';
-import { getAdminPayments, markAdminPaymentAsPaid } from '@/lib/api/admin-payments';
+import {
+  getAdminPayments,
+  markAdminPaymentAsPaid,
+} from '@/lib/api/admin-payments';
 
 import type { PaymentProvider, PaymentStatus } from '@caffeinawa/types';
 
@@ -50,8 +56,17 @@ function statusClasses(status: PaymentStatus): string {
 export default function AdminPaymentsPage() {
   const { accessToken } = useAuth();
   const queryClient = useQueryClient();
-  const { search, debouncedSearch, setSearch, currentPage, setCurrentPage, resetPage } = useAdminListState();
-  const [providerFilter, setProviderFilter] = useState<PaymentProvider | ''>('');
+  const {
+    search,
+    debouncedSearch,
+    setSearch,
+    currentPage,
+    setCurrentPage,
+    resetPage,
+  } = useAdminListState();
+  const [providerFilter, setProviderFilter] = useState<PaymentProvider | ''>(
+    '',
+  );
   const [statusFilter, setStatusFilter] = useState<PaymentStatus | ''>('');
   const {
     items: payments,
@@ -71,7 +86,7 @@ export default function AdminPaymentsPage() {
         status: statusFilter,
       },
     ],
-    queryFn: token =>
+    queryFn: (token) =>
       getAdminPayments(token, {
         page: currentPage,
         pageSize: ADMIN_PAGE_SIZE,
@@ -80,7 +95,9 @@ export default function AdminPaymentsPage() {
         ...(statusFilter ? { status: statusFilter } : {}),
       }),
   });
-  const [updatingPaymentId, setUpdatingPaymentId] = useState<string | null>(null);
+  const [updatingPaymentId, setUpdatingPaymentId] = useState<string | null>(
+    null,
+  );
   const [updateError, setUpdateError] = useState<string | null>(null);
   async function handleMarkAsPaid(paymentId: string) {
     if (!accessToken) {
@@ -94,26 +111,39 @@ export default function AdminPaymentsPage() {
       await markAdminPaymentAsPaid(accessToken, paymentId);
       await invalidateAdminSales(queryClient);
     } catch (error) {
-      setUpdateError(error instanceof Error ? error.message : 'Unable to mark payment as paid.');
+      setUpdateError(
+        error instanceof Error
+          ? error.message
+          : 'Unable to mark payment as paid.',
+      );
     } finally {
       setUpdatingPaymentId(null);
     }
   }
 
-  const hasActiveFilters = Boolean(search.trim() || providerFilter || statusFilter);
+  const hasActiveFilters = Boolean(
+    search.trim() || providerFilter || statusFilter,
+  );
   return (
     <main className="px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
       <div className="mx-auto max-w-7xl">
         <div>
           <p className="text-sm font-medium text-cafe-muted">Workspace</p>
 
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight text-cafe-espresso">Payments</h1>
+          <h1 className="mt-2 text-3xl font-semibold tracking-tight text-cafe-espresso">
+            Payments
+          </h1>
 
-          <p className="mt-3 text-cafe-muted">Monitor payment status and confirm cash payments.</p>
+          <p className="mt-3 text-cafe-muted">
+            Monitor payment status and confirm cash payments.
+          </p>
         </div>
 
         {updateError && (
-          <div role="alert" className="mt-6 rounded-lg border border-status-error-border bg-status-error-soft px-4 py-3 text-sm text-status-error">
+          <div
+            role="alert"
+            className="mt-6 rounded-lg border border-status-error-border bg-status-error-soft px-4 py-3 text-sm text-status-error"
+          >
             {updateError}
           </div>
         )}
@@ -125,10 +155,12 @@ export default function AdminPaymentsPage() {
             searchPlaceholder="Search by customer or coffee..."
           >
             <label className="block">
-              <span className="text-xs font-semibold uppercase tracking-wide text-cafe-muted">Provider</span>
+              <span className="text-xs font-semibold uppercase tracking-wide text-cafe-muted">
+                Provider
+              </span>
               <select
                 value={providerFilter}
-                onChange={event => {
+                onChange={(event) => {
                   setProviderFilter(event.target.value as PaymentProvider | '');
                   resetPage();
                 }}
@@ -140,17 +172,27 @@ export default function AdminPaymentsPage() {
               </select>
             </label>
             <label className="block">
-              <span className="text-xs font-semibold uppercase tracking-wide text-cafe-muted">Status</span>
+              <span className="text-xs font-semibold uppercase tracking-wide text-cafe-muted">
+                Status
+              </span>
               <select
                 value={statusFilter}
-                onChange={event => {
+                onChange={(event) => {
                   setStatusFilter(event.target.value as PaymentStatus | '');
                   resetPage();
                 }}
                 className="mt-1 rounded-lg border border-cafe-input-border bg-cafe-paper px-3 py-2 text-sm text-cafe-espresso shadow-sm"
               >
                 <option value="">All statuses</option>
-                {(['pending', 'paid', 'failed', 'expired', 'cancelled'] as PaymentStatus[]).map(status => (
+                {(
+                  [
+                    'pending',
+                    'paid',
+                    'failed',
+                    'expired',
+                    'cancelled',
+                  ] as PaymentStatus[]
+                ).map((status) => (
                   <option key={status} value={status}>
                     {formatStatus(status)}
                   </option>
@@ -230,31 +272,45 @@ export default function AdminPaymentsPage() {
                 </AdminTableHead>
 
                 <AdminTableBody>
-                  {payments.map(payment => {
-                    const itemCount = payment.order.items.reduce((total, item) => total + item.quantity, 0);
+                  {payments.map((payment) => {
+                    const itemCount = payment.order.items.reduce(
+                      (total, item) => total + item.quantity,
+                      0,
+                    );
 
                     const itemSummary = payment.order.items
-                      .map(item => `${item.quantity}× ${item.coffeeName}`)
+                      .map((item) => `${item.quantity}× ${item.coffeeName}`)
                       .join(', ');
 
                     return (
                       <tr key={payment.id}>
                         <td className="whitespace-nowrap px-6 py-4">
-                          <p className="font-medium text-cafe-espresso">{payment.order.customer.name}</p>
-                          <p className="mt-1 text-sm text-cafe-muted">{payment.order.customer.email}</p>
+                          <p className="font-medium text-cafe-espresso">
+                            {payment.order.customer.name}
+                          </p>
+                          <p className="mt-1 text-sm text-cafe-muted">
+                            {payment.order.customer.email}
+                          </p>
                         </td>
 
                         <td className="px-6 py-4">
                           <p className="font-medium text-cafe-espresso">
                             {itemCount} {itemCount === 1 ? 'item' : 'items'}
                           </p>
-                          <p className="mt-1 max-w-xs text-sm text-cafe-muted">{itemSummary}</p>
+                          <p className="mt-1 max-w-xs text-sm text-cafe-muted">
+                            {itemSummary}
+                          </p>
                         </td>
 
                         <td className="whitespace-nowrap px-6 py-4">
-                          <p className="font-medium text-cafe-espresso">{formatProvider(payment.provider)}</p>
+                          <p className="font-medium text-cafe-espresso">
+                            {formatProvider(payment.provider)}
+                          </p>
                           <p className="mt-1 text-xs text-cafe-muted">
-                            Created {philippineDateTime.format(new Date(payment.createdAt))}
+                            Created{' '}
+                            {philippineDateTime.format(
+                              new Date(payment.createdAt),
+                            )}
                           </p>
                         </td>
 
@@ -271,18 +327,25 @@ export default function AdminPaymentsPage() {
                         </td>
 
                         <td className="whitespace-nowrap px-6 py-4 text-sm text-cafe-muted">
-                          {payment.paidAt ? philippineDateTime.format(new Date(payment.paidAt)) : '—'}
+                          {payment.paidAt
+                            ? philippineDateTime.format(
+                                new Date(payment.paidAt),
+                              )
+                            : '—'}
                         </td>
 
                         <td className="whitespace-nowrap px-6 py-4">
-                          {payment.provider === 'cash' && payment.status === 'pending' ? (
+                          {payment.provider === 'cash' &&
+                          payment.status === 'pending' ? (
                             <button
                               type="button"
                               onClick={() => void handleMarkAsPaid(payment.id)}
                               disabled={updatingPaymentId === payment.id}
                               className="rounded-md bg-cafe-primary px-3 py-2 text-sm font-medium text-cafe-on-primary transition hover:bg-cafe-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
                             >
-                              {updatingPaymentId === payment.id ? 'Updating...' : 'Mark as paid'}
+                              {updatingPaymentId === payment.id
+                                ? 'Updating...'
+                                : 'Mark as paid'}
                             </button>
                           ) : (
                             <span className="text-sm text-cafe-muted">—</span>

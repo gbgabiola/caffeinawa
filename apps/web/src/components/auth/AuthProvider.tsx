@@ -90,7 +90,7 @@ function setAccessToken(token: string | null) {
   }
 
   // Native storage events do not fire in the tab making the change.
-  listeners.forEach(listener => listener());
+  listeners.forEach((listener) => listener());
 }
 
 let authHydrated = false;
@@ -118,10 +118,16 @@ function tokenExpiresAt(token: string): number | null {
   try {
     const parts = token.split('.');
     if (parts.length !== 3) return null;
-    const payload: unknown = JSON.parse(window.atob(parts[1].replace(/-/g, '+').replace(/_/g, '/')));
-    if (!payload || typeof payload !== 'object' || !('exp' in payload)) return null;
+    const payload: unknown = JSON.parse(
+      window.atob(parts[1].replace(/-/g, '+').replace(/_/g, '/')),
+    );
+    if (!payload || typeof payload !== 'object' || !('exp' in payload))
+      return null;
     const exp = payload.exp;
-    return typeof exp === 'number' && Number.isSafeInteger(exp) && exp > 0 && exp <= Number.MAX_SAFE_INTEGER / 1000
+    return typeof exp === 'number' &&
+      Number.isSafeInteger(exp) &&
+      exp > 0 &&
+      exp <= Number.MAX_SAFE_INTEGER / 1000
       ? exp * 1000
       : null;
   } catch {
@@ -136,7 +142,11 @@ interface AuthProviderProps {
 export function AuthProvider({ children }: AuthProviderProps) {
   const token = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 
-  const isAuthHydrated = useSyncExternalStore(subscribeHydration, getHydrationSnapshot, getServerHydrationSnapshot);
+  const isAuthHydrated = useSyncExternalStore(
+    subscribeHydration,
+    getHydrationSnapshot,
+    getServerHydrationSnapshot,
+  );
 
   const [session, setSession] = useState<SessionState>(EMPTY_SESSION);
   const [profileRefreshVersion, setProfileRefreshVersion] = useState(0);
@@ -150,16 +160,21 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
     authHydrated = true;
 
-    hydrationListeners.forEach(listener => listener());
+    hydrationListeners.forEach((listener) => listener());
   }, []);
 
   useEffect(() => {
     function handleProfileUpdated(event: StorageEvent) {
-      if (event.key !== PROFILE_UPDATED_KEY || event.newValue === null || token === null || getSnapshot() !== token) {
+      if (
+        event.key !== PROFILE_UPDATED_KEY ||
+        event.newValue === null ||
+        token === null ||
+        getSnapshot() !== token
+      ) {
         return;
       }
 
-      setProfileRefreshVersion(version => version + 1);
+      setProfileRefreshVersion((version) => version + 1);
     }
 
     window.addEventListener('storage', handleProfileUpdated);
@@ -178,7 +193,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
     let expiryTimer: ReturnType<typeof setTimeout> | undefined;
 
     function expireIfNeeded() {
-      if (cancelled || getSnapshot() !== token || expiresAt === null) return false;
+      if (cancelled || getSnapshot() !== token || expiresAt === null)
+        return false;
       if (Date.now() < expiresAt) return false;
       setAccessToken(null);
       setSession(EMPTY_SESSION);
@@ -191,7 +207,10 @@ export function AuthProvider({ children }: AuthProviderProps) {
       if (expireIfNeeded() || expiresAt === null) return;
       // Browsers throttle timers in background tabs and cap timeout delays.
       clearTimeout(expiryTimer);
-      expiryTimer = setTimeout(scheduleExpiry, Math.min(Math.max(expiresAt - Date.now(), 1), 2_147_483_647));
+      expiryTimer = setTimeout(
+        scheduleExpiry,
+        Math.min(Math.max(expiresAt - Date.now(), 1), 2_147_483_647),
+      );
     }
 
     if (expireIfNeeded()) return;
@@ -204,7 +223,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     }
 
     getCurrentCustomer(token, controller.signal)
-      .then(customer => {
+      .then((customer) => {
         if (!isCurrentRequest()) return;
 
         setSession({
@@ -215,7 +234,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
         setSessionFailure(null);
       })
-      .catch(error => {
+      .catch((error) => {
         if (!isCurrentRequest()) return;
 
         if (error instanceof AuthRequestError && error.status === 401) {
@@ -242,7 +261,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   const retrySession = useCallback(() => {
     setSessionFailure(null);
-    setProfileRefreshVersion(version => version + 1);
+    setProfileRefreshVersion((version) => version + 1);
   }, []);
 
   const login = useCallback(async (input: LoginInput) => {
@@ -281,7 +300,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
         return;
       }
 
-      setSession(current =>
+      setSession((current) =>
         current.token === token && current.customer
           ? {
               ...current,
@@ -294,7 +313,10 @@ export function AuthProvider({ children }: AuthProviderProps) {
       );
 
       try {
-        window.localStorage.setItem(PROFILE_UPDATED_KEY, window.crypto.randomUUID());
+        window.localStorage.setItem(
+          PROFILE_UPDATED_KEY,
+          window.crypto.randomUUID(),
+        );
       } catch {
         // The server save succeeded. A notification failure must
         // not report that the profile update itself failed.
@@ -304,13 +326,18 @@ export function AuthProvider({ children }: AuthProviderProps) {
   );
 
   // Customer data belongs only to the token that loaded it.
-  const customer = token !== null && session.token === token ? session.customer : null;
+  const customer =
+    token !== null && session.token === token ? session.customer : null;
 
-  const sessionResolved = token === null || (session.token === token && session.resolved);
+  const sessionResolved =
+    token === null || (session.token === token && session.resolved);
 
   const isLoading = !isAuthHydrated || !sessionResolved;
 
-  const sessionError = token !== null && sessionFailure?.token === token ? sessionFailure.message : null;
+  const sessionError =
+    token !== null && sessionFailure?.token === token
+      ? sessionFailure.message
+      : null;
 
   const value = useMemo<AuthContextValue>(
     () => ({
@@ -325,7 +352,17 @@ export function AuthProvider({ children }: AuthProviderProps) {
       logout,
       updateCustomer,
     }),
-    [customer, token, isLoading, sessionError, retrySession, login, register, logout, updateCustomer],
+    [
+      customer,
+      token,
+      isLoading,
+      sessionError,
+      retrySession,
+      login,
+      register,
+      logout,
+      updateCustomer,
+    ],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

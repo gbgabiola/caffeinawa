@@ -9,6 +9,12 @@ const ADMIN_SALES_QUERY_KEYS = [
   ['admin', 'customers'],
 ] as const;
 
-export async function invalidateAdminSales(queryClient: QueryClient): Promise<void> {
-  await Promise.all(ADMIN_SALES_QUERY_KEYS.map(queryKey => queryClient.invalidateQueries({ queryKey })));
+export async function invalidateAdminSales(
+  queryClient: QueryClient,
+): Promise<void> {
+  await Promise.all(
+    ADMIN_SALES_QUERY_KEYS.map((queryKey) =>
+      queryClient.invalidateQueries({ queryKey }),
+    ),
+  );
 }

@@ -8,7 +8,11 @@ import { useAuth } from '@/components/auth/AuthProvider';
 import { ThemeSwitch } from '@/components/theme/ThemeSwitch';
 import AdminNav, { adminSection } from './AdminNav';
 
-export default function AdminShell({ children }: { children: React.ReactNode }) {
+export default function AdminShell({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   const { customer, logout } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
@@ -73,7 +77,9 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
           className="brand-logo h-14 w-14 object-contain"
         />
         <span>
-          <span className="block font-semibold text-cafe-espresso">Caffeinawa</span>
+          <span className="block font-semibold text-cafe-espresso">
+            Caffeinawa
+          </span>
           <span className="text-xs text-cafe-muted">Admin workspace</span>
         </span>
       </Link>
@@ -128,7 +134,10 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
             </p>
           </div>
           <div className="flex shrink-0 items-center gap-4">
-            <Link href="/" className="text-sm font-medium text-cafe-muted hover:text-cafe-espresso">
+            <Link
+              href="/"
+              className="text-sm font-medium text-cafe-muted hover:text-cafe-espresso"
+            >
               View site <span aria-hidden="true">↗</span>
             </Link>
             <ThemeSwitch />

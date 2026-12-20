@@ -41,7 +41,11 @@ function MutationProbe({ save }: MutationProbeProps) {
 
   return (
     <div>
-      <button type="button" disabled={mutation.isPending} onClick={() => mutation.mutate()}>
+      <button
+        type="button"
+        disabled={mutation.isPending}
+        onClick={() => mutation.mutate()}
+      >
         Save
       </button>
 
@@ -74,7 +78,9 @@ describe('QueryProvider retry policy', () => {
   });
 
   it('stops after the initial query attempt and one retry', async () => {
-    const load = vi.fn<() => Promise<string>>().mockRejectedValue(new Error('Service unavailable'));
+    const load = vi
+      .fn<() => Promise<string>>()
+      .mockRejectedValue(new Error('Service unavailable'));
 
     render(
       <QueryProvider>
@@ -82,7 +88,9 @@ describe('QueryProvider retry policy', () => {
       </QueryProvider>,
     );
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('Service unavailable');
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Service unavailable',
+    );
 
     expect(load).toHaveBeenCalledTimes(2);
   });
@@ -90,7 +98,9 @@ describe('QueryProvider retry policy', () => {
   it('does not automatically retry a failed mutation', async () => {
     const user = userEvent.setup();
 
-    const save = vi.fn<() => Promise<string>>().mockRejectedValue(new Error('Review request failed'));
+    const save = vi
+      .fn<() => Promise<string>>()
+      .mockRejectedValue(new Error('Review request failed'));
 
     render(
       <QueryProvider>
@@ -100,7 +110,9 @@ describe('QueryProvider retry policy', () => {
 
     await user.click(screen.getByRole('button', { name: 'Save' }));
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('Review request failed');
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Review request failed',
+    );
 
     expect(save).toHaveBeenCalledTimes(1);
     expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled();

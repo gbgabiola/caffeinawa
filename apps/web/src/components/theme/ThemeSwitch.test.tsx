@@ -19,8 +19,10 @@ beforeEach(() => {
       matches: dark,
       media: query,
       onchange: null,
-      addListener: (listener: (event: MediaQueryListEvent) => void) => listeners.add(listener),
-      removeListener: (listener: (event: MediaQueryListEvent) => void) => listeners.delete(listener),
+      addListener: (listener: (event: MediaQueryListEvent) => void) =>
+        listeners.add(listener),
+      removeListener: (listener: (event: MediaQueryListEvent) => void) =>
+        listeners.delete(listener),
       addEventListener: vi.fn(),
       removeEventListener: vi.fn(),
       dispatchEvent: vi.fn(),
@@ -42,28 +44,49 @@ function renderSwitch() {
 function changeSystem(value: boolean) {
   dark = value;
   act(() => {
-    listeners.forEach((listener) => listener({ matches: value } as MediaQueryListEvent));
+    listeners.forEach((listener) =>
+      listener({ matches: value } as MediaQueryListEvent),
+    );
   });
 }
 
 describe('System-default sun and moon theme switch', () => {
-  it.each([false, true])('starts with the system theme (dark=%s)', async (value) => {
-    dark = value;
-    renderSwitch();
-    await waitFor(() => expect(document.documentElement).toHaveAttribute('data-theme', value ? 'dark' : 'light'));
-    expect(screen.getByRole('button', { name: 'Dark mode' })).toHaveAttribute('aria-pressed', String(value));
-    expect(screen.getByRole('button', { name: 'Dark mode' }).querySelectorAll('svg[aria-hidden="true"]')).toHaveLength(
-      2,
-    );
-  });
+  it.each([false, true])(
+    'starts with the system theme (dark=%s)',
+    async (value) => {
+      dark = value;
+      renderSwitch();
+      await waitFor(() =>
+        expect(document.documentElement).toHaveAttribute(
+          'data-theme',
+          value ? 'dark' : 'light',
+        ),
+      );
+      expect(screen.getByRole('button', { name: 'Dark mode' })).toHaveAttribute(
+        'aria-pressed',
+        String(value),
+      );
+      expect(
+        screen
+          .getByRole('button', { name: 'Dark mode' })
+          .querySelectorAll('svg[aria-hidden="true"]'),
+      ).toHaveLength(2);
+    },
+  );
 
   it('follows system changes until the visitor chooses a theme', async () => {
     renderSwitch();
-    await waitFor(() => expect(document.documentElement).toHaveAttribute('data-theme', 'light'));
+    await waitFor(() =>
+      expect(document.documentElement).toHaveAttribute('data-theme', 'light'),
+    );
     changeSystem(true);
-    await waitFor(() => expect(document.documentElement).toHaveAttribute('data-theme', 'dark'));
+    await waitFor(() =>
+      expect(document.documentElement).toHaveAttribute('data-theme', 'dark'),
+    );
     await userEvent.click(screen.getByRole('button', { name: 'Dark mode' }));
-    await waitFor(() => expect(document.documentElement).toHaveAttribute('data-theme', 'light'));
+    await waitFor(() =>
+      expect(document.documentElement).toHaveAttribute('data-theme', 'light'),
+    );
     expect(window.localStorage.getItem('caffeinawa_theme')).toBe('light');
     changeSystem(false);
     changeSystem(true);
@@ -81,26 +104,41 @@ describe('System-default sun and moon theme switch', () => {
     expect(window.localStorage.getItem('caffeinawa_theme')).toBe('dark');
     view.unmount();
     renderSwitch();
-    await waitFor(() => expect(document.documentElement).toHaveAttribute('data-theme', 'dark'));
+    await waitFor(() =>
+      expect(document.documentElement).toHaveAttribute('data-theme', 'dark'),
+    );
   });
 
   it('synchronizes another tab’s saved selection', async () => {
     renderSwitch();
-    await waitFor(() => expect(document.documentElement).toHaveAttribute('data-theme', 'light'));
+    await waitFor(() =>
+      expect(document.documentElement).toHaveAttribute('data-theme', 'light'),
+    );
     act(() => {
       window.localStorage.setItem('caffeinawa_theme', 'dark');
-      window.dispatchEvent(new StorageEvent('storage', { key: 'caffeinawa_theme', newValue: 'dark' }));
+      window.dispatchEvent(
+        new StorageEvent('storage', {
+          key: 'caffeinawa_theme',
+          newValue: 'dark',
+        }),
+      );
     });
-    await waitFor(() => expect(document.documentElement).toHaveAttribute('data-theme', 'dark'));
+    await waitFor(() =>
+      expect(document.documentElement).toHaveAttribute('data-theme', 'dark'),
+    );
   });
 
   it('uses the system preference when saved preferences cannot be read', async () => {
     dark = true;
-    const read = vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
-      throw new Error('Storage unavailable');
-    });
+    const read = vi
+      .spyOn(Storage.prototype, 'getItem')
+      .mockImplementation(() => {
+        throw new Error('Storage unavailable');
+      });
     renderSwitch();
-    await waitFor(() => expect(document.documentElement).toHaveAttribute('data-theme', 'dark'));
+    await waitFor(() =>
+      expect(document.documentElement).toHaveAttribute('data-theme', 'dark'),
+    );
     read.mockRestore();
   });
 });

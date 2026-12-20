@@ -63,25 +63,33 @@ function CustomerCheckout({ customerId, accessToken }: CustomerCheckoutProps) {
   const router = useRouter();
   const ordering = useStoreOrdering();
 
-  const acceptingOrders = ordering.data?.acceptingOrders === true && !ordering.isError;
+  const acceptingOrders =
+    ordering.data?.acceptingOrders === true && !ordering.isError;
 
   const enabledPaymentMethods: readonly PaymentProvider[] =
     !ordering.isPending && !ordering.isError
       ? (ordering.data?.paymentMethods ?? NO_PAYMENT_METHODS)
       : NO_PAYMENT_METHODS;
 
-  const availablePaymentMethods = paymentMethods.filter(method => enabledPaymentMethods.includes(method.value));
+  const availablePaymentMethods = paymentMethods.filter((method) =>
+    enabledPaymentMethods.includes(method.value),
+  );
 
   const checkoutInFlight = useRef(false);
   const active = useRef(true);
   const [intentReady, setIntentReady] = useState(false);
-  const [pendingIntent, setPendingIntent] = useState<CheckoutIntent | null>(null);
+  const [pendingIntent, setPendingIntent] = useState<CheckoutIntent | null>(
+    null,
+  );
 
   const [cart, setCart] = useState<Cart | null>(null);
   const [loadingCart, setLoadingCart] = useState(true);
   const [refreshCount, setRefreshCount] = useState(0);
-  const [paymentProvider, setPaymentProvider] = useState<PaymentProvider>('cash');
-  const selectedPaymentProvider = enabledPaymentMethods.includes(paymentProvider)
+  const [paymentProvider, setPaymentProvider] =
+    useState<PaymentProvider>('cash');
+  const selectedPaymentProvider = enabledPaymentMethods.includes(
+    paymentProvider,
+  )
     ? paymentProvider
     : availablePaymentMethods[0]?.value;
 
@@ -93,14 +101,19 @@ function CustomerCheckout({ customerId, accessToken }: CustomerCheckoutProps) {
     active.current = true;
     let cancelled = false;
     readCheckoutIntent(customerId)
-      .then(intent => {
+      .then((intent) => {
         if (!cancelled) {
           setPendingIntent(intent);
           setIntentReady(true);
         }
       })
-      .catch(err => {
-        if (!cancelled) setError(err instanceof Error ? err.message : 'Unable to read checkout progress.');
+      .catch((err) => {
+        if (!cancelled)
+          setError(
+            err instanceof Error
+              ? err.message
+              : 'Unable to read checkout progress.',
+          );
       });
     return () => {
       cancelled = true;
@@ -121,7 +134,9 @@ function CustomerCheckout({ customerId, accessToken }: CustomerCheckoutProps) {
         }
       } catch (err) {
         if (!cancelled) {
-          setError(err instanceof Error ? err.message : 'Unable to load your cart.');
+          setError(
+            err instanceof Error ? err.message : 'Unable to load your cart.',
+          );
         }
       } finally {
         if (!cancelled) {
@@ -137,9 +152,14 @@ function CustomerCheckout({ customerId, accessToken }: CustomerCheckoutProps) {
     };
   }, [accessToken, customerId, refreshCount]);
 
-  const hasUnavailableItem = cart?.items.some(item => !item.coffee.available) ?? false;
+  const hasUnavailableItem =
+    cart?.items.some((item) => !item.coffee.available) ?? false;
 
-  async function showOrder(intent: CheckoutIntent, orderId: string, paymentUnavailable = false) {
+  async function showOrder(
+    intent: CheckoutIntent,
+    orderId: string,
+    paymentUnavailable = false,
+  ) {
     // Storage or cross-tab notification failure must not hide a committed order.
     await markCheckoutResolved(intent, orderId).catch(() => undefined);
     try {
@@ -158,7 +178,11 @@ function CustomerCheckout({ customerId, accessToken }: CustomerCheckoutProps) {
     failureMessage = 'No order was created. Review your cart before placing an order.',
   ) {
     if (intent.resolvedOrderId) {
-      await showOrder(intent, intent.resolvedOrderId, intent.paymentProvider === 'paymongo');
+      await showOrder(
+        intent,
+        intent.resolvedOrderId,
+        intent.paymentProvider === 'paymongo',
+      );
       return;
     }
     const input = {
@@ -168,16 +192,22 @@ function CustomerCheckout({ customerId, accessToken }: CustomerCheckoutProps) {
     };
     const result = await recoverCheckout(accessToken, customerId, input);
     if (isCheckoutReplay(result)) {
-      await showOrder(intent, result.order.id, result.paymentProvider === 'paymongo');
+      await showOrder(
+        intent,
+        result.order.id,
+        result.paymentProvider === 'paymongo',
+      );
       return;
     }
     if (!('checkoutNotCreated' in result) || result.checkoutNotCreated !== true)
-      throw new Error('Unable to confirm your previous checkout. Check again before placing another order.');
+      throw new Error(
+        'Unable to confirm your previous checkout. Check again before placing another order.',
+      );
     await clearCheckoutIntent(intent);
     if (active.current) {
       setPendingIntent(null);
       setError(failureMessage);
-      setRefreshCount(count => count + 1);
+      setRefreshCount((count) => count + 1);
       checkoutInFlight.current = false;
       setSubmitting(false);
     }
@@ -218,7 +248,11 @@ function CustomerCheckout({ customerId, accessToken }: CustomerCheckoutProps) {
     setError(null);
     let intent: CheckoutIntent | undefined;
     try {
-      const saved = await getOrCreateCheckoutIntent(customerId, selectedPaymentProvider, cart.revision);
+      const saved = await getOrCreateCheckoutIntent(
+        customerId,
+        selectedPaymentProvider,
+        cart.revision,
+      );
       intent = saved.intent;
       if (!active.current) return;
       setPendingIntent(intent);
@@ -233,9 +267,15 @@ function CustomerCheckout({ customerId, accessToken }: CustomerCheckoutProps) {
       };
       const result = await checkoutCart(accessToken, customerId, input);
       if (isCheckoutReplay(result)) {
-        await showOrder(intent, result.order.id, result.paymentProvider === 'paymongo');
+        await showOrder(
+          intent,
+          result.order.id,
+          result.paymentProvider === 'paymongo',
+        );
       } else if (isPayMongoCheckoutResponse(result)) {
-        await markCheckoutResolved(intent, result.order.id).catch(() => undefined);
+        await markCheckoutResolved(intent, result.order.id).catch(
+          () => undefined,
+        );
         try {
           notifyCartChanged(customerId);
         } catch {
@@ -252,7 +292,10 @@ function CustomerCheckout({ customerId, accessToken }: CustomerCheckoutProps) {
       }
       if (intent) {
         try {
-          await recover(intent, err instanceof Error ? err.message : 'Unable to place your order.');
+          await recover(
+            intent,
+            err instanceof Error ? err.message : 'Unable to place your order.',
+          );
           return;
         } catch {
           /* Keep the saved request until recovery can reach the server. */
@@ -272,7 +315,8 @@ function CustomerCheckout({ customerId, accessToken }: CustomerCheckoutProps) {
     }
   }
 
-  const itemCount = cart?.items.reduce((total, item) => total + item.quantity, 0) ?? 0;
+  const itemCount =
+    cart?.items.reduce((total, item) => total + item.quantity, 0) ?? 0;
 
   return (
     <main className="flex-1 bg-cafe-cream text-cafe-espresso">
@@ -291,9 +335,13 @@ function CustomerCheckout({ customerId, accessToken }: CustomerCheckoutProps) {
           </Link>
         )}
 
-        <p className="mt-5 text-[11px] font-semibold uppercase tracking-[0.2em] text-cafe-accent">One step closer</p>
+        <p className="mt-5 text-[11px] font-semibold uppercase tracking-[0.2em] text-cafe-accent">
+          One step closer
+        </p>
 
-        <h1 className="mt-3 font-display text-4xl tracking-[-0.04em] sm:text-5xl">Make it your moment.</h1>
+        <h1 className="mt-3 font-display text-4xl tracking-[-0.04em] sm:text-5xl">
+          Make it your moment.
+        </h1>
 
         <p className="mt-3 text-sm leading-7 text-cafe-muted">
           Review your drinks and choose how you&apos;d like to pay.
@@ -308,7 +356,9 @@ function CustomerCheckout({ customerId, accessToken }: CustomerCheckoutProps) {
             aria-label="Previous checkout"
             className="mt-6 rounded-xl border border-cafe-border bg-cafe-paper p-5"
           >
-            <p className="text-sm">Check your previous checkout before placing another order.</p>
+            <p className="text-sm">
+              Check your previous checkout before placing another order.
+            </p>
             <button
               type="button"
               disabled={submitting}
@@ -341,11 +391,13 @@ function CustomerCheckout({ customerId, accessToken }: CustomerCheckoutProps) {
           </p>
         ) : !cart ? (
           <section className="mt-8 rounded-2xl border border-cafe-border bg-cafe-paper p-8 text-center">
-            <h2 className="font-display text-2xl">We couldn&apos;t prepare checkout</h2>
+            <h2 className="font-display text-2xl">
+              We couldn&apos;t prepare checkout
+            </h2>
 
             <button
               type="button"
-              onClick={() => setRefreshCount(count => count + 1)}
+              onClick={() => setRefreshCount((count) => count + 1)}
               className="mt-5 min-h-12 rounded-full bg-cafe-primary px-6 text-sm font-semibold text-cafe-on-primary hover:bg-cafe-primary-hover"
             >
               Try again
@@ -355,7 +407,9 @@ function CustomerCheckout({ customerId, accessToken }: CustomerCheckoutProps) {
           <section className="mt-8 rounded-2xl border border-cafe-border bg-cafe-paper px-6 py-14 text-center">
             <h2 className="font-display text-3xl">Your cart is empty</h2>
 
-            <p className="mt-3 text-sm text-cafe-muted">Choose your drinks before continuing to checkout.</p>
+            <p className="mt-3 text-sm text-cafe-muted">
+              Choose your drinks before continuing to checkout.
+            </p>
 
             <Link
               href="/menu"
@@ -380,14 +434,16 @@ function CustomerCheckout({ customerId, accessToken }: CustomerCheckoutProps) {
                   <legend className="sr-only">Payment method</legend>
 
                   <div className="grid gap-3">
-                    {availablePaymentMethods.map(method => {
+                    {availablePaymentMethods.map((method) => {
                       const selected = selectedPaymentProvider === method.value;
 
                       return (
                         <label
                           key={method.value}
                           className={`flex cursor-pointer items-start gap-3 rounded-2xl border p-4 transition-colors ${
-                            selected ? 'border-cafe-accent bg-cafe-soft' : 'border-cafe-border hover:bg-cafe-cream'
+                            selected
+                              ? 'border-cafe-accent bg-cafe-soft'
+                              : 'border-cafe-border hover:bg-cafe-cream'
                           } ${submitting ? 'cursor-wait opacity-70' : ''}`}
                         >
                           <input
@@ -400,9 +456,13 @@ function CustomerCheckout({ customerId, accessToken }: CustomerCheckoutProps) {
                           />
 
                           <span>
-                            <span className="block text-sm font-semibold">{method.title}</span>
+                            <span className="block text-sm font-semibold">
+                              {method.title}
+                            </span>
 
-                            <span className="mt-1 block text-sm leading-6 text-cafe-muted">{method.description}</span>
+                            <span className="mt-1 block text-sm leading-6 text-cafe-muted">
+                              {method.description}
+                            </span>
                           </span>
                         </label>
                       );
@@ -410,40 +470,59 @@ function CustomerCheckout({ customerId, accessToken }: CustomerCheckoutProps) {
                   </div>
                 </fieldset>
 
-                {!ordering.isPending && !ordering.isError && availablePaymentMethods.length === 0 && (
-                  <p role="status" className="mt-4 text-sm text-cafe-muted">
-                    No payment methods are currently available.
-                  </p>
-                )}
+                {!ordering.isPending &&
+                  !ordering.isError &&
+                  availablePaymentMethods.length === 0 && (
+                    <p role="status" className="mt-4 text-sm text-cafe-muted">
+                      No payment methods are currently available.
+                    </p>
+                  )}
               </section>
 
               <section
                 aria-labelledby="checkout-items-heading"
                 className="rounded-2xl border border-cafe-border bg-cafe-paper p-5 sm:p-7"
               >
-                <h2 id="checkout-items-heading" className="font-display text-2xl">
+                <h2
+                  id="checkout-items-heading"
+                  className="font-display text-2xl"
+                >
                   Your selection
                 </h2>
 
                 <ul className="mt-4 divide-y divide-cafe-border">
-                  {cart.items.map(item => (
-                    <li key={item.id} className="flex items-start justify-between gap-4 py-4">
+                  {cart.items.map((item) => (
+                    <li
+                      key={item.id}
+                      className="flex items-start justify-between gap-4 py-4"
+                    >
                       <div className="min-w-0">
-                        <h3 className="break-words text-sm font-semibold">{item.coffee.name}</h3>
-                        {item.drink && <p className="mt-2 text-sm text-cafe-muted">{drinkDescription(item.drink)}</p>}
+                        <h3 className="break-words text-sm font-semibold">
+                          {item.coffee.name}
+                        </h3>
+                        {item.drink && (
+                          <p className="mt-2 text-sm text-cafe-muted">
+                            {drinkDescription(item.drink)}
+                          </p>
+                        )}
                         {item.optionsRequired && (
                           <p className="mt-2 text-sm text-status-error">
-                            Choose this drink again from the menu with its size and temperature, then remove this old
-                            item.
+                            Choose this drink again from the menu with its size
+                            and temperature, then remove this old item.
                           </p>
                         )}
 
                         <p className="mt-2 text-sm text-cafe-muted">
-                          {item.quantity} × {currencyFormatter.format(item.unitPrice ?? item.coffee.price)}
+                          {item.quantity} ×{' '}
+                          {currencyFormatter.format(
+                            item.unitPrice ?? item.coffee.price,
+                          )}
                         </p>
 
                         {!item.coffee.available && (
-                          <p className="mt-2 text-sm font-medium text-status-error">Currently unavailable</p>
+                          <p className="mt-2 text-sm font-medium text-status-error">
+                            Currently unavailable
+                          </p>
                         )}
                       </div>
 
@@ -460,7 +539,10 @@ function CustomerCheckout({ customerId, accessToken }: CustomerCheckoutProps) {
               aria-labelledby="checkout-summary-heading"
               className="rounded-2xl border border-cafe-border bg-cafe-paper p-6 lg:sticky lg:top-6"
             >
-              <h2 id="checkout-summary-heading" className="font-display text-2xl">
+              <h2
+                id="checkout-summary-heading"
+                className="font-display text-2xl"
+              >
                 Order summary
               </h2>
 
@@ -472,7 +554,9 @@ function CustomerCheckout({ customerId, accessToken }: CustomerCheckoutProps) {
               <div className="mt-5 flex items-center justify-between gap-4 border-t border-cafe-border pt-5">
                 <span className="font-medium">Total</span>
 
-                <span className="text-2xl font-semibold tabular-nums">{currencyFormatter.format(cart.total)}</span>
+                <span className="text-2xl font-semibold tabular-nums">
+                  {currencyFormatter.format(cart.total)}
+                </span>
               </div>
 
               {hasUnavailableItem && (
@@ -480,14 +564,21 @@ function CustomerCheckout({ customerId, accessToken }: CustomerCheckoutProps) {
                   role="status"
                   className="mt-5 rounded-xl bg-status-error-soft p-3 text-sm leading-6 text-status-error"
                 >
-                  Return to your cart and remove unavailable drinks before placing your order.
+                  Return to your cart and remove unavailable drinks before
+                  placing your order.
                 </p>
               )}
 
               <button
                 type="button"
                 onClick={() => void handleCheckout()}
-                disabled={submitting || hasUnavailableItem || !canCheckout || !intentReady || pendingIntent !== null}
+                disabled={
+                  submitting ||
+                  hasUnavailableItem ||
+                  !canCheckout ||
+                  !intentReady ||
+                  pendingIntent !== null
+                }
                 className="mt-6 flex min-h-12 w-full items-center justify-center rounded-full bg-cafe-primary px-5 text-sm font-semibold text-cafe-on-primary hover:bg-cafe-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {submitting
@@ -541,7 +632,9 @@ export default function CheckoutPage() {
         <section className="w-full max-w-lg rounded-3xl border border-cafe-border bg-cafe-paper p-8 text-center">
           <h1 className="font-display text-3xl">Sign in to checkout</h1>
 
-          <p className="mt-4 text-sm leading-7 text-cafe-muted">Sign in to review your cart and place your order.</p>
+          <p className="mt-4 text-sm leading-7 text-cafe-muted">
+            Sign in to review your cart and place your order.
+          </p>
 
           <Link
             href="/login?next=%2Fcheckout"
@@ -556,7 +649,11 @@ export default function CheckoutPage() {
 
   return (
     <QueryProvider>
-      <CustomerCheckout key={customer.id} customerId={customer.id} accessToken={accessToken} />
+      <CustomerCheckout
+        key={customer.id}
+        customerId={customer.id}
+        accessToken={accessToken}
+      />
     </QueryProvider>
   );
 }

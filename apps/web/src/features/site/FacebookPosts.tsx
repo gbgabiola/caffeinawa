@@ -1,9 +1,9 @@
-"use client";
+'use client';
 
-import { useEffect, useRef, useState } from "react";
-import Script from "next/script";
-import { isFacebookPostUrl } from "@caffeinawa/types";
-import { useSiteSettings } from "./SiteSettingsProvider";
+import { useEffect, useRef, useState } from 'react';
+import Script from 'next/script';
+import { isFacebookPostUrl } from '@caffeinawa/types';
+import { useSiteSettings } from './SiteSettingsProvider';
 
 export default function FacebookPosts() {
   const { settings } = useSiteSettings();
@@ -19,7 +19,7 @@ export default function FacebookPosts() {
       ].filter(isFacebookPostUrl),
     ),
   ];
-  const postKey = posts.join("\n");
+  const postKey = posts.join('\n');
 
   useEffect(() => {
     if (!ready || !container.current) return;
@@ -65,8 +65,8 @@ export default function FacebookPosts() {
         </div>
         <p className="mb-6 text-sm text-cafe-muted">
           {failed
-            ? "Facebook posts could not load here. Open a post below to view it on Facebook."
-            : "If a post does not load, you can open it directly on Facebook."}
+            ? 'Facebook posts could not load here. Open a post below to view it on Facebook.'
+            : 'If a post does not load, you can open it directly on Facebook.'}
         </p>
         <div
           ref={container}
@@ -83,18 +83,18 @@ export default function FacebookPosts() {
                 className="min-w-0 rounded-2xl border border-cafe-border bg-cafe-cream p-3"
               >
                 <div
-                  className={video ? "fb-video" : "fb-post"}
+                  className={video ? 'fb-video' : 'fb-post'}
                   data-href={url}
                   data-lazy="true"
                   data-show-text="true"
-                  data-allowfullscreen={video ? "true" : undefined}
-                  data-autoplay={video ? "false" : undefined}
+                  data-allowfullscreen={video ? 'true' : undefined}
+                  data-autoplay={video ? 'false' : undefined}
                 />
                 <a
                   href={url}
                   className="mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-cafe-accent underline underline-offset-4"
                 >
-                  {video ? "Watch video" : "View post"} {index + 1} on Facebook{" "}
+                  {video ? 'Watch video' : 'View post'} {index + 1} on Facebook{' '}
                   <span aria-hidden="true">↗</span>
                 </a>
               </article>

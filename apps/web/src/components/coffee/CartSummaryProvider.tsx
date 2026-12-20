@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import {
   createContext,
@@ -6,11 +6,11 @@ import {
   useEffect,
   useState,
   type ReactNode,
-} from "react";
-import type { Cart } from "@caffeinawa/types";
-import { useAuth } from "@/components/auth/AuthProvider";
-import { getCart } from "@/lib/api/cart";
-import { CART_CHANGED_EVENT, isCartChangeForCustomer } from "@/lib/cart-events";
+} from 'react';
+import type { Cart } from '@caffeinawa/types';
+import { useAuth } from '@/components/auth/AuthProvider';
+import { getCart } from '@/lib/api/cart';
+import { CART_CHANGED_EVENT, isCartChangeForCustomer } from '@/lib/cart-events';
 
 const CartCountContext = createContext<number | null>(null);
 export const useCartCount = () => useContext(CartCountContext);
@@ -64,14 +64,14 @@ function SessionCartSummary({
     }
     void refresh();
     window.addEventListener(CART_CHANGED_EVENT, changed);
-    window.addEventListener("storage", stored);
-    window.addEventListener("focus", focus);
+    window.addEventListener('storage', stored);
+    window.addEventListener('focus', focus);
     return () => {
       active = false;
       controller?.abort();
       window.removeEventListener(CART_CHANGED_EVENT, changed);
-      window.removeEventListener("storage", stored);
-      window.removeEventListener("focus", focus);
+      window.removeEventListener('storage', stored);
+      window.removeEventListener('focus', focus);
     };
   }, [customerId, token]);
   const count = cart
