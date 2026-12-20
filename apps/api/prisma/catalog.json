@@ -10,10 +10,7 @@
     "options": {
       "price12oz": 69,
       "price22oz": 89,
-      "temperatures": [
-        "hot",
-        "cold"
-      ],
+      "temperatures": ["hot", "cold"],
       "addOns": [
         {
           "id": "caff1000-0000-4000-8000-000000000001",
@@ -53,10 +50,7 @@
     "options": {
       "price12oz": 89,
       "price22oz": 99,
-      "temperatures": [
-        "hot",
-        "cold"
-      ],
+      "temperatures": ["hot", "cold"],
       "addOns": [
         {
           "id": "caff1000-0000-4000-8000-000000000001",
@@ -96,10 +90,7 @@
     "options": {
       "price12oz": 89,
       "price22oz": 99,
-      "temperatures": [
-        "hot",
-        "cold"
-      ],
+      "temperatures": ["hot", "cold"],
       "addOns": [
         {
           "id": "caff1000-0000-4000-8000-000000000001",
@@ -139,10 +130,7 @@
     "options": {
       "price12oz": 99,
       "price22oz": 129,
-      "temperatures": [
-        "hot",
-        "cold"
-      ],
+      "temperatures": ["hot", "cold"],
       "addOns": [
         {
           "id": "caff1000-0000-4000-8000-000000000001",
@@ -182,10 +170,7 @@
     "options": {
       "price12oz": 99,
       "price22oz": 129,
-      "temperatures": [
-        "hot",
-        "cold"
-      ],
+      "temperatures": ["hot", "cold"],
       "addOns": [
         {
           "id": "caff1000-0000-4000-8000-000000000001",
@@ -225,10 +210,7 @@
     "options": {
       "price12oz": 99,
       "price22oz": 129,
-      "temperatures": [
-        "hot",
-        "cold"
-      ],
+      "temperatures": ["hot", "cold"],
       "addOns": [
         {
           "id": "caff1000-0000-4000-8000-000000000001",
@@ -268,10 +250,7 @@
     "options": {
       "price12oz": 99,
       "price22oz": 129,
-      "temperatures": [
-        "hot",
-        "cold"
-      ],
+      "temperatures": ["hot", "cold"],
       "addOns": [
         {
           "id": "caff1000-0000-4000-8000-000000000001",
@@ -311,10 +290,7 @@
     "options": {
       "price12oz": 99,
       "price22oz": 119,
-      "temperatures": [
-        "hot",
-        "cold"
-      ],
+      "temperatures": ["hot", "cold"],
       "addOns": [
         {
           "id": "caff1000-0000-4000-8000-000000000001",
@@ -354,10 +330,7 @@
     "options": {
       "price12oz": 99,
       "price22oz": 129,
-      "temperatures": [
-        "hot",
-        "cold"
-      ],
+      "temperatures": ["hot", "cold"],
       "addOns": [
         {
           "id": "caff1000-0000-4000-8000-000000000001",
@@ -397,10 +370,7 @@
     "options": {
       "price12oz": 99,
       "price22oz": 129,
-      "temperatures": [
-        "hot",
-        "cold"
-      ],
+      "temperatures": ["hot", "cold"],
       "addOns": [
         {
           "id": "caff1000-0000-4000-8000-000000000001",
@@ -440,9 +410,7 @@
     "options": {
       "price12oz": 99,
       "price22oz": 129,
-      "temperatures": [
-        "cold"
-      ],
+      "temperatures": ["cold"],
       "addOns": []
     },
     "photo": {
@@ -466,9 +434,7 @@
     "options": {
       "price12oz": 99,
       "price22oz": 129,
-      "temperatures": [
-        "cold"
-      ],
+      "temperatures": ["cold"],
       "addOns": []
     },
     "photo": {
@@ -492,10 +458,7 @@
     "options": {
       "price12oz": 99,
       "price22oz": 119,
-      "temperatures": [
-        "hot",
-        "cold"
-      ],
+      "temperatures": ["hot", "cold"],
       "addOns": []
     },
     "photo": {

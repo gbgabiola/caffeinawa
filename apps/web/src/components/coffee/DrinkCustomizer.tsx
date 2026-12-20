@@ -5,7 +5,10 @@ import type { Coffee, DrinkOptions, DrinkSelection } from '@caffeinawa/types';
 import CoffeePhoto from './CoffeePhoto';
 import styles from './DrinkCustomizer.module.css';
 
-const money = new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP' });
+const money = new Intl.NumberFormat('en-PH', {
+  style: 'currency',
+  currency: 'PHP',
+});
 const optionClass =
   'flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border border-cafe-border p-3 text-sm has-checked:border-cafe-accent has-checked:bg-cafe-soft has-disabled:cursor-not-allowed has-disabled:opacity-60';
 
@@ -33,20 +36,34 @@ export default function DrinkCustomizer({
   const dialog = useRef<HTMLDialogElement>(null);
   const id = useId();
   const [size, setSize] = useState<DrinkSelection['size'] | ''>('');
-  const [temperature, setTemperature] = useState<DrinkSelection['temperature'] | ''>('');
+  const [temperature, setTemperature] = useState<
+    DrinkSelection['temperature'] | ''
+  >('');
   const [addOnIds, setAddOnIds] = useState<string[]>([]);
   const [rawQuantity, setRawQuantity] = useState('1');
   const quantity = Number(rawQuantity);
-  const validQuantity = Number.isSafeInteger(quantity) && quantity >= 1 && quantity <= remaining;
-  const selectedTemperature = options.temperatures.length === 1 ? options.temperatures[0] : temperature;
+  const validQuantity =
+    Number.isSafeInteger(quantity) && quantity >= 1 && quantity <= remaining;
+  const selectedTemperature =
+    options.temperatures.length === 1 ? options.temperatures[0] : temperature;
   const eligibleAddOns = coffee.category === 'non_coffee' ? [] : options.addOns;
-  const selectedAddOns = eligibleAddOns.filter(addOn => addOnIds.includes(addOn.id));
+  const selectedAddOns = eligibleAddOns.filter((addOn) =>
+    addOnIds.includes(addOn.id),
+  );
   const unitCents = size
-    ? Math.round((size === '12oz' ? options.price12oz : options.price22oz) * 100) +
-      selectedAddOns.reduce((sum, addOn) => sum + Math.round(addOn.price * 100), 0)
+    ? Math.round(
+        (size === '12oz' ? options.price12oz : options.price22oz) * 100,
+      ) +
+      selectedAddOns.reduce(
+        (sum, addOn) => sum + Math.round(addOn.price * 100),
+        0,
+      )
     : null;
-  const totalCents = unitCents !== null && validQuantity ? unitCents * quantity : null;
-  const canAdd = Boolean(size && selectedTemperature && validQuantity && coffee.available && !busy);
+  const totalCents =
+    unitCents !== null && validQuantity ? unitCents * quantity : null;
+  const canAdd = Boolean(
+    size && selectedTemperature && validQuantity && coffee.available && !busy,
+  );
 
   useEffect(() => {
     const element = dialog.current;
@@ -71,7 +88,11 @@ export default function DrinkCustomizer({
     event.preventDefault();
     if (!canAdd || !size || !selectedTemperature) return;
     void onSubmit(
-      { size, temperature: selectedTemperature, addOnIds: selectedAddOns.map(addOn => addOn.id) },
+      {
+        size,
+        temperature: selectedTemperature,
+        addOnIds: selectedAddOns.map((addOn) => addOn.id),
+      },
       quantity,
     );
   }
@@ -83,13 +104,13 @@ export default function DrinkCustomizer({
       aria-modal="true"
       aria-labelledby={`${id}-title`}
       aria-describedby={`${id}-description`}
-      onKeyDown={event => {
+      onKeyDown={(event) => {
         if (event.key !== 'Tab') return;
         const controls = [
           ...event.currentTarget.querySelectorAll<HTMLElement>(
             'button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), a[href]',
           ),
-        ].filter(element => element.tabIndex >= 0);
+        ].filter((element) => element.tabIndex >= 0);
         const first = controls[0],
           last = controls.at(-1);
         if (!first || !last) return;
@@ -101,11 +122,11 @@ export default function DrinkCustomizer({
           first.focus();
         }
       }}
-      onCancel={event => {
+      onCancel={(event) => {
         event.preventDefault();
         onClose();
       }}
-      onClick={event => {
+      onClick={(event) => {
         if (event.target === event.currentTarget) {
           const bounds = event.currentTarget.getBoundingClientRect();
           if (
@@ -146,7 +167,10 @@ export default function DrinkCustomizer({
       </header>
       <form onSubmit={submit} className="flex min-h-0 flex-1 flex-col">
         <div className={styles.content}>
-          <p id={`${id}-description`} className="mb-5 text-sm leading-6 text-cafe-muted">
+          <p
+            id={`${id}-description`}
+            className="mb-5 text-sm leading-6 text-cafe-muted"
+          >
             {coffee.description}
           </p>
 
@@ -154,7 +178,7 @@ export default function DrinkCustomizer({
             <fieldset>
               <legend className="mb-2 text-sm font-semibold">Size</legend>
               <div className="grid grid-cols-2 gap-3">
-                {(['12oz', '22oz'] as const).map(value => (
+                {(['12oz', '22oz'] as const).map((value) => (
                   <label key={value} className={optionClass}>
                     <input
                       className="accent-cafe-accent"
@@ -168,7 +192,11 @@ export default function DrinkCustomizer({
                     <span>
                       {value === '12oz' ? '12 oz' : '22 oz'}{' '}
                       <span className="block tabular-nums text-cafe-muted">
-                        {money.format(value === '12oz' ? options.price12oz : options.price22oz)}
+                        {money.format(
+                          value === '12oz'
+                            ? options.price12oz
+                            : options.price22oz,
+                        )}
                       </span>
                     </span>
                   </label>
@@ -176,12 +204,16 @@ export default function DrinkCustomizer({
               </div>
             </fieldset>
             {options.temperatures.length === 1 ? (
-              <p className="text-sm text-cafe-muted">{selectedTemperature === 'hot' ? 'Hot' : 'Cold'} only</p>
+              <p className="text-sm text-cafe-muted">
+                {selectedTemperature === 'hot' ? 'Hot' : 'Cold'} only
+              </p>
             ) : (
               <fieldset>
-                <legend className="mb-2 text-sm font-semibold">Temperature</legend>
+                <legend className="mb-2 text-sm font-semibold">
+                  Temperature
+                </legend>
                 <div className="grid grid-cols-2 gap-3">
-                  {options.temperatures.map(value => (
+                  {options.temperatures.map((value) => (
                     <label key={value} className={optionClass}>
                       <input
                         className="accent-cafe-accent"
@@ -200,23 +232,31 @@ export default function DrinkCustomizer({
             )}
             {eligibleAddOns.length > 0 && (
               <fieldset>
-                <legend className="mb-2 text-sm font-semibold">Optional add-ons</legend>
-                <p className="mb-2 text-xs leading-5 text-cafe-muted">Prices apply to each drink.</p>
+                <legend className="mb-2 text-sm font-semibold">
+                  Optional add-ons
+                </legend>
+                <p className="mb-2 text-xs leading-5 text-cafe-muted">
+                  Prices apply to each drink.
+                </p>
                 <div className="space-y-2">
-                  {eligibleAddOns.map(addOn => (
+                  {eligibleAddOns.map((addOn) => (
                     <label key={addOn.id} className={optionClass}>
                       <input
                         className="accent-cafe-accent"
                         type="checkbox"
                         checked={addOnIds.includes(addOn.id)}
-                        onChange={event =>
-                          setAddOnIds(ids =>
-                            event.target.checked ? [...ids, addOn.id] : ids.filter(value => value !== addOn.id),
+                        onChange={(event) =>
+                          setAddOnIds((ids) =>
+                            event.target.checked
+                              ? [...ids, addOn.id]
+                              : ids.filter((value) => value !== addOn.id),
                           )
                         }
                       />
                       <span className="flex-1">{addOn.name}</span>
-                      <span className="tabular-nums text-cafe-muted">+{money.format(addOn.price)}</span>
+                      <span className="tabular-nums text-cafe-muted">
+                        +{money.format(addOn.price)}
+                      </span>
                     </label>
                   ))}
                 </div>
@@ -229,7 +269,10 @@ export default function DrinkCustomizer({
             </p>
           )}
           {error && (
-            <p role="alert" className="mt-4 rounded-xl bg-status-error-soft p-3 text-sm text-status-error">
+            <p
+              role="alert"
+              className="mt-4 rounded-xl bg-status-error-soft p-3 text-sm text-status-error"
+            >
               {error}
             </p>
           )}
@@ -257,9 +300,11 @@ export default function DrinkCustomizer({
                 max={remaining}
                 step="1"
                 value={rawQuantity}
-                onChange={event => setRawQuantity(event.target.value)}
+                onChange={(event) => setRawQuantity(event.target.value)}
                 disabled={busy}
-                aria-describedby={!validQuantity ? `${id}-quantity-error` : undefined}
+                aria-describedby={
+                  !validQuantity ? `${id}-quantity-error` : undefined
+                }
                 aria-invalid={!validQuantity}
                 className="h-11 w-16 rounded-lg border border-cafe-input-border bg-cafe-paper px-2 text-center tabular-nums text-cafe-espresso"
               />
@@ -275,7 +320,11 @@ export default function DrinkCustomizer({
             </div>
           </div>
           {!validQuantity && (
-            <p id={`${id}-quantity-error`} role="status" className="mb-3 text-sm text-status-error">
+            <p
+              id={`${id}-quantity-error`}
+              role="status"
+              className="mb-3 text-sm text-status-error"
+            >
               {remaining > 0
                 ? `Choose a whole quantity from 1 to ${remaining}.`
                 : 'Your cart has reached the limit for this drink. Reduce quantities in Cart before adding more.'}
@@ -286,7 +335,9 @@ export default function DrinkCustomizer({
             disabled={!canAdd}
             className="flex min-h-12 w-full items-center justify-center rounded-xl bg-cafe-primary px-4 py-3 text-sm font-semibold tabular-nums text-cafe-on-primary hover:bg-cafe-primary-hover disabled:opacity-50"
           >
-            {busy ? 'Adding…' : `Add to cart${totalCents === null ? '' : ` · ${money.format(totalCents / 100)}`}`}
+            {busy
+              ? 'Adding…'
+              : `Add to cart${totalCents === null ? '' : ` · ${money.format(totalCents / 100)}`}`}
           </button>
         </footer>
       </form>

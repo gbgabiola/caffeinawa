@@ -1,4 +1,8 @@
-import { HomeHeroImage, HomeTitle, HomeDescription } from '@/features/site/HomeIntro';
+import {
+  HomeHeroImage,
+  HomeTitle,
+  HomeDescription,
+} from '@/features/site/HomeIntro';
 import Link from 'next/link';
 import FacebookPosts from '@/features/site/FacebookPosts';
 
@@ -13,7 +17,8 @@ const orderingSteps = [
   {
     number: '02',
     title: 'Make it your order',
-    description: 'Sign in, add your drinks, and review everything in your cart.',
+    description:
+      'Sign in, add your drinks, and review everything in your cart.',
   },
   {
     number: '03',
@@ -25,7 +30,10 @@ const orderingSteps = [
 export default function HomePage() {
   return (
     <main className="flex-1 bg-cafe-cream text-cafe-espresso">
-      <section aria-labelledby="home-heading" className="relative isolate overflow-hidden border-b border-cafe-border">
+      <section
+        aria-labelledby="home-heading"
+        className="relative isolate overflow-hidden border-b border-cafe-border"
+      >
         <div className="absolute inset-0 -z-10">
           <HomeHeroImage />
 
@@ -85,8 +93,9 @@ export default function HomePage() {
 
         <div>
           <p className="max-w-lg text-base leading-8 text-cafe-muted">
-            Bold espresso, a smooth latte, or something chilled. Browse by category, discover a new favorite, and build
-            an order that feels like you.
+            Bold espresso, a smooth latte, or something chilled. Browse by
+            category, discover a new favorite, and build an order that feels
+            like you.
           </p>
 
           <Link
@@ -107,16 +116,24 @@ export default function HomePage() {
       >
         <div className="mx-auto max-w-7xl px-5 py-12 sm:px-8 sm:py-16">
           <div className="max-w-xl">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-cafe-accent">Keep it simple</p>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-cafe-accent">
+              Keep it simple
+            </p>
 
-            <h2 id="ordering-heading" className="mt-4 font-display text-3xl tracking-[-0.04em] sm:text-4xl">
+            <h2
+              id="ordering-heading"
+              className="mt-4 font-display text-3xl tracking-[-0.04em] sm:text-4xl"
+            >
               Your next order, in three steps.
             </h2>
           </div>
 
           <ol className="mt-9 grid gap-4 md:grid-cols-3">
-            {orderingSteps.map(step => (
-              <li key={step.number} className="rounded-2xl border border-cafe-border bg-cafe-cream p-6 sm:p-7">
+            {orderingSteps.map((step) => (
+              <li
+                key={step.number}
+                className="rounded-2xl border border-cafe-border bg-cafe-cream p-6 sm:p-7"
+              >
                 <span
                   aria-hidden="true"
                   className="flex h-11 w-11 items-center justify-center rounded-full border border-cafe-border bg-cafe-paper text-xs font-semibold tabular-nums text-cafe-accent"
@@ -124,9 +141,13 @@ export default function HomePage() {
                   {step.number}
                 </span>
 
-                <h3 className="mt-6 font-display text-2xl tracking-[-0.03em]">{step.title}</h3>
+                <h3 className="mt-6 font-display text-2xl tracking-[-0.03em]">
+                  {step.title}
+                </h3>
 
-                <p className="mt-3 text-sm leading-7 text-cafe-muted">{step.description}</p>
+                <p className="mt-3 text-sm leading-7 text-cafe-muted">
+                  {step.description}
+                </p>
               </li>
             ))}
           </ol>
@@ -137,7 +158,10 @@ export default function HomePage() {
 
       <FacebookPosts />
 
-      <section aria-labelledby="menu-invitation-heading" className="mx-auto max-w-7xl px-5 py-12 sm:px-8 sm:py-16">
+      <section
+        aria-labelledby="menu-invitation-heading"
+        className="mx-auto max-w-7xl px-5 py-12 sm:px-8 sm:py-16"
+      >
         <div className="flex flex-col gap-7 rounded-3xl bg-cafe-primary px-6 py-10 text-cafe-cream sm:px-10 lg:flex-row lg:items-center lg:justify-between">
           <div className="max-w-xl">
             <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-cafe-cream/75">

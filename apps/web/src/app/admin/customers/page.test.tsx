@@ -12,7 +12,10 @@ const mocks = vi.hoisted(() => ({
   update: vi.fn(),
 }));
 vi.mock('@/components/auth/AuthProvider', () => ({
-  useAuth: () => ({ accessToken: 'admin-token', customer: { id: 'admin-1', role: 'ADMIN' } }),
+  useAuth: () => ({
+    accessToken: 'admin-token',
+    customer: { id: 'admin-1', role: 'ADMIN' },
+  }),
 }));
 vi.mock('@/lib/api/admin-customers', () => ({
   getAdminCustomers: mocks.get,
@@ -42,7 +45,9 @@ const page = (data: AdminCustomer[]) => ({
 });
 async function rename(name: string) {
   const user = userEvent.setup();
-  await user.click(await screen.findByRole('button', { name: 'Edit Ana Cruz' }));
+  await user.click(
+    await screen.findByRole('button', { name: 'Edit Ana Cruz' }),
+  );
   const input = screen.getByLabelText('Customer name');
   await user.clear(input);
   await user.type(input, name);
@@ -66,7 +71,9 @@ describe('AdminCustomersPage save feedback', () => {
 
     await rename('Ana Reyes');
 
-    expect(await screen.findByText('Customer updated successfully.')).toBeInTheDocument();
+    expect(
+      await screen.findByText('Customer updated successfully.'),
+    ).toBeInTheDocument();
     expect(region).toHaveTextContent('Customer updated successfully.');
     expect(mocks.update).toHaveBeenCalledWith('admin-token', 'customer-1', {
       name: 'Ana Reyes',
@@ -80,7 +87,9 @@ describe('AdminCustomersPage save feedback', () => {
 
     await rename('Ana Reyes');
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('Email is already in use.');
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Email is already in use.',
+    );
     expect(screen.getByLabelText('Customer name')).toHaveValue('Ana Reyes');
     expect(screen.getByRole('status')).toBeEmptyDOMElement();
   });
@@ -95,20 +104,26 @@ describe('AdminCustomersPage keyboard focus', () => {
     show();
     const user = userEvent.setup();
 
-    await user.click(await screen.findByRole('button', { name: 'Edit Ana Cruz' }));
+    await user.click(
+      await screen.findByRole('button', { name: 'Edit Ana Cruz' }),
+    );
     expect(screen.getByLabelText('Customer name')).toHaveFocus();
 
     await user.type(screen.getByLabelText('Customer name'), ' Reyes');
     await user.click(screen.getByRole('button', { name: 'Save' }));
 
-    expect(await screen.findByRole('button', { name: 'Edit Ana Reyes' })).toHaveFocus();
+    expect(
+      await screen.findByRole('button', { name: 'Edit Ana Reyes' }),
+    ).toHaveFocus();
   });
 
   it('returns focus to the row after cancelling', async () => {
     show();
     const user = userEvent.setup();
 
-    await user.click(await screen.findByRole('button', { name: 'Edit Ana Cruz' }));
+    await user.click(
+      await screen.findByRole('button', { name: 'Edit Ana Cruz' }),
+    );
     await user.click(screen.getByRole('button', { name: 'Cancel' }));
 
     expect(screen.getByRole('button', { name: 'Edit Ana Cruz' })).toHaveFocus();
@@ -136,7 +151,10 @@ describe('AdminCustomersPage search', () => {
     await user.type(screen.getByRole('searchbox'), 'ana cruz');
 
     await waitFor(() =>
-      expect(mocks.get).toHaveBeenLastCalledWith('admin-token', expect.objectContaining({ search: 'ana cruz' })),
+      expect(mocks.get).toHaveBeenLastCalledWith(
+        'admin-token',
+        expect.objectContaining({ search: 'ana cruz' }),
+      ),
     );
     expect(mocks.get).toHaveBeenCalledTimes(1);
   });

@@ -28,7 +28,9 @@ export function Header() {
         ? [
             { href: '/account', label: 'Account' },
             { href: '/orders', label: 'Orders' },
-            ...(customer?.role === 'ADMIN' ? [{ href: '/admin', label: 'Admin' }] : []),
+            ...(customer?.role === 'ADMIN'
+              ? [{ href: '/admin', label: 'Admin' }]
+              : []),
           ]
         : [
             { href: '/login', label: 'Sign in' },
@@ -38,7 +40,10 @@ export function Header() {
   ];
 
   function isActive(href: string) {
-    return normalizedPath === href || (href === '/admin' && normalizedPath.startsWith('/admin/'));
+    return (
+      normalizedPath === href ||
+      (href === '/admin' && normalizedPath.startsWith('/admin/'))
+    );
   }
 
   function closeMobileMenu() {
@@ -53,12 +58,17 @@ export function Header() {
     router.replace('/');
   }
 
-  if (normalizedPath === '/admin' || normalizedPath.startsWith('/admin/')) return null;
+  if (normalizedPath === '/admin' || normalizedPath.startsWith('/admin/'))
+    return null;
 
   return (
     <header className="relative z-30 border-b border-cafe-border bg-cafe-cream text-cafe-espresso">
       <div className="mx-auto flex min-h-20 max-w-7xl items-center justify-between gap-4 px-4 sm:px-8">
-        <Link href="/" onClick={closeMobileMenu} className="inline-flex min-h-11 shrink-0 items-center rounded-sm">
+        <Link
+          href="/"
+          onClick={closeMobileMenu}
+          className="inline-flex min-h-11 shrink-0 items-center rounded-sm"
+        >
           <Image
             src="/images/caffeinawa-logo.webp"
             alt="Caffeinawa"
@@ -72,7 +82,7 @@ export function Header() {
 
         <nav aria-label="Main navigation" className="hidden md:block">
           <ul className="flex items-center gap-6 lg:gap-8">
-            {links.map(link => (
+            {links.map((link) => (
               <li key={link.href}>
                 <Link
                   href={link.href}
@@ -108,7 +118,11 @@ export function Header() {
           {hasSession && (
             <Link
               href="/cart"
-              aria-label={cartCount === null ? 'Cart' : `Cart, ${cartCount} ${cartCount === 1 ? 'drink' : 'drinks'}`}
+              aria-label={
+                cartCount === null
+                  ? 'Cart'
+                  : `Cart, ${cartCount} ${cartCount === 1 ? 'drink' : 'drinks'}`
+              }
               onClick={closeMobileMenu}
               className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-cafe-primary px-4 text-sm font-medium text-cafe-on-primary transition-colors hover:bg-cafe-primary-hover"
             >
@@ -120,7 +134,11 @@ export function Header() {
                 strokeWidth="1.6"
                 className="h-5 w-5"
               >
-                <path d="M3 4h2l2.5 11h10.8l2-8H6" strokeLinecap="round" strokeLinejoin="round" />
+                <path
+                  d="M3 4h2l2.5 11h10.8l2-8H6"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
                 <circle cx="9" cy="20" r="1" />
                 <circle cx="18" cy="20" r="1" />
               </svg>
@@ -139,7 +157,7 @@ export function Header() {
           <details
             ref={mobileMenuRef}
             className="relative md:hidden"
-            onKeyDown={event => {
+            onKeyDown={(event) => {
               if (event.key === 'Escape') {
                 closeMobileMenu();
                 mobileMenuRef.current?.querySelector('summary')?.focus();
@@ -167,7 +185,7 @@ export function Header() {
               className="absolute right-0 top-full mt-3 w-64 max-w-[calc(100vw-2rem)] rounded-2xl border border-cafe-border bg-cafe-paper p-2 shadow-xl shadow-cafe-espresso/10"
             >
               <ul>
-                {links.map(link => (
+                {links.map((link) => (
                   <li key={link.href}>
                     <Link
                       href={link.href}
@@ -175,7 +193,9 @@ export function Header() {
                       onClick={closeMobileMenu}
                       aria-current={isActive(link.href) ? 'page' : undefined}
                       className={`flex min-h-12 items-center rounded-xl px-4 text-sm font-medium ${
-                        isActive(link.href) ? 'bg-cafe-soft text-cafe-espresso' : 'text-cafe-muted hover:bg-cafe-cream'
+                        isActive(link.href)
+                          ? 'bg-cafe-soft text-cafe-espresso'
+                          : 'text-cafe-muted hover:bg-cafe-cream'
                       }`}
                     >
                       {link.label}

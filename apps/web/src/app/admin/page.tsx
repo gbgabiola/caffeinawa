@@ -35,7 +35,8 @@ const areas = [
     href: '/admin/payments/reconciliation',
     title: 'Payment checks',
     icon: 'checks',
-    description: 'Review payments that need attention before marking them resolved.',
+    description:
+      'Review payments that need attention before marking them resolved.',
     action: 'Review payments',
   },
   {
@@ -54,16 +55,23 @@ export default function AdminPage() {
         <p className="text-xs font-semibold uppercase tracking-[0.14em] text-cafe-muted">
           Workspace overview
         </p>
-        <h1 className="mt-2 text-3xl font-semibold tracking-tight text-cafe-espresso">Dashboard</h1>
+        <h1 className="mt-2 text-3xl font-semibold tracking-tight text-cafe-espresso">
+          Dashboard
+        </h1>
         <p className="mt-3 max-w-2xl text-cafe-muted">
           Your menu, website and daily operations, in one place.
         </p>
         <StoreOrderingPanel />
         <section aria-labelledby="workspace-content-heading" className="mt-10">
-          <h2 id="workspace-content-heading" className="text-lg font-semibold text-cafe-espresso">
+          <h2
+            id="workspace-content-heading"
+            className="text-lg font-semibold text-cafe-espresso"
+          >
             Manage your café
           </h2>
-          <p className="mt-1 text-sm text-cafe-muted">Choose an area to get started.</p>
+          <p className="mt-1 text-sm text-cafe-muted">
+            Choose an area to get started.
+          </p>
           <div className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {areas.map((area) => (
               <Link
@@ -71,8 +79,13 @@ export default function AdminPage() {
                 href={area.href}
                 className="cafe-card flex flex-col rounded-xl border border-cafe-border bg-cafe-paper p-5"
               >
-                <AdminIcon name={area.icon} className="mb-5 h-6 w-6 text-cafe-accent" />
-                <h3 className="font-semibold text-cafe-espresso">{area.title}</h3>
+                <AdminIcon
+                  name={area.icon}
+                  className="mb-5 h-6 w-6 text-cafe-accent"
+                />
+                <h3 className="font-semibold text-cafe-espresso">
+                  {area.title}
+                </h3>
                 <p className="mb-6 mt-2 flex-1 text-sm leading-6 text-cafe-muted">
                   {area.description}
                 </p>

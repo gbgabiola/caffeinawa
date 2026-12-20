@@ -21,7 +21,12 @@ vi.mock('@/components/auth/AuthProvider', () => ({
 }));
 
 vi.mock('@/components/admin/AdminShell', () => ({
-  default: ({ children }: { children: ReactNode }) => <><nav>Admin navigation</nav>{children}</>,
+  default: ({ children }: { children: ReactNode }) => (
+    <>
+      <nav>Admin navigation</nav>
+      {children}
+    </>
+  ),
 }));
 
 vi.mock('@/components/providers/QueryProvider', () => ({
@@ -50,7 +55,9 @@ describe('AdminLayout authorization', () => {
 
     expect(screen.getByText('Checking admin access...')).toBeInTheDocument();
 
-    expect(screen.queryByText('Protected reconciliation page')).not.toBeInTheDocument();
+    expect(
+      screen.queryByText('Protected reconciliation page'),
+    ).not.toBeInTheDocument();
 
     expect(mocks.replace).not.toHaveBeenCalled();
   });
@@ -66,7 +73,9 @@ describe('AdminLayout authorization', () => {
       expect(mocks.replace).toHaveBeenCalledWith('/login');
     });
 
-    expect(screen.queryByText('Protected reconciliation page')).not.toBeInTheDocument();
+    expect(
+      screen.queryByText('Protected reconciliation page'),
+    ).not.toBeInTheDocument();
   });
 
   it('redirects non-admin customers', async () => {
@@ -88,7 +97,9 @@ describe('AdminLayout authorization', () => {
       expect(mocks.replace).toHaveBeenCalledWith('/');
     });
 
-    expect(screen.queryByText('Protected reconciliation page')).not.toBeInTheDocument();
+    expect(
+      screen.queryByText('Protected reconciliation page'),
+    ).not.toBeInTheDocument();
   });
 
   it('renders admin content for administrators', () => {
@@ -106,7 +117,9 @@ describe('AdminLayout authorization', () => {
       </AdminLayout>,
     );
 
-    expect(screen.getByText('Protected reconciliation page')).toBeInTheDocument();
+    expect(
+      screen.getByText('Protected reconciliation page'),
+    ).toBeInTheDocument();
 
     expect(screen.getByText('Admin navigation')).toBeInTheDocument();
 

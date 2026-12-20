@@ -31,7 +31,9 @@ export default function VerifyEmailPage() {
       window.history.replaceState(null, '', window.location.pathname);
       logout();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Unable to verify your email.');
+      setError(
+        cause instanceof Error ? cause.message : 'Unable to verify your email.',
+      );
     } finally {
       pending.current = false;
       setBusy(false);
@@ -42,14 +44,16 @@ export default function VerifyEmailPage() {
       eyebrow="Your account"
       title={verified ? 'Email verified.' : 'Verify your email.'}
       description={
-        verified ? 'Sign in with your verified email to continue.' : 'Confirm this address for your Caffeinawa account.'
+        verified
+          ? 'Sign in with your verified email to continue.'
+          : 'Confirm this address for your Caffeinawa account.'
       }
     >
       {!verified && (
         <>
           <p className="mb-5 text-sm text-cafe-muted">
-            Open the newest link from your email, then select Verify email. If you did not request this, close this
-            page.
+            Open the newest link from your email, then select Verify email. If
+            you did not request this, close this page.
           </p>
           <button
             type="button"

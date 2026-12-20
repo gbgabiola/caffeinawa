@@ -2,13 +2,13 @@
 
 Every service runs on an existing free plan; keep it that way.
 
-| Part        | Host             | URL                              | Configuration                 |
-| ----------- | ---------------- | -------------------------------- | ----------------------------- |
-| Storefront  | Cloudflare Pages | https://caffeinawa.pages.dev     | Cloudflare dashboard          |
-| API         | Render           | The Render service URL           | `render.yaml`                 |
-| Database    | Neon PostgreSQL  | —                                | `DATABASE_URL` on Render      |
-| Drink photos | Cloudinary      | —                                | Cloudinary variables on Render |
-| Email       | Brevo            | —                                | Brevo variables on Render     |
+| Part         | Host             | URL                          | Configuration                  |
+| ------------ | ---------------- | ---------------------------- | ------------------------------ |
+| Storefront   | Cloudflare Pages | https://caffeinawa.pages.dev | Cloudflare dashboard           |
+| API          | Render           | The Render service URL       | `render.yaml`                  |
+| Database     | Neon PostgreSQL  | —                            | `DATABASE_URL` on Render       |
+| Drink photos | Cloudinary       | —                            | Cloudinary variables on Render |
+| Email        | Brevo            | —                            | Brevo variables on Render      |
 
 Ordering in production is closed and cash-only. Keep it that way unless a
 release deliberately changes it.

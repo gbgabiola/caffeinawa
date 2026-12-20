@@ -10,12 +10,16 @@ import { useMenuCart } from '@/hooks/useMenuCart';
 import CoffeePhoto from './CoffeePhoto';
 import DrinkCustomizer from './DrinkCustomizer';
 
-const money = new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP' });
+const money = new Intl.NumberFormat('en-PH', {
+  style: 'currency',
+  currency: 'PHP',
+});
 
 export function CoffeeCard({ coffee }: { coffee: Coffee }) {
   const router = useRouter();
   const { customer, accessToken, isAuthenticated } = useAuth();
-  const { cart, isLoading, isUpdating, cartError, retryCart, addCoffee } = useMenuCart();
+  const { cart, isLoading, isUpdating, cartError, retryCart, addCoffee } =
+    useMenuCart();
   const trigger = useRef<HTMLButtonElement>(null);
   const submitting = useRef(false);
   const session = useRef(0);
@@ -24,10 +28,14 @@ export function CoffeeCard({ coffee }: { coffee: Coffee }) {
   const [announcement, setAnnouncement] = useState('');
   const signedIn = Boolean(isAuthenticated && customer && accessToken);
   const count =
-    cart?.items.filter(item => item.coffeeId === coffee.id).reduce((sum, item) => sum + item.quantity, 0) ?? 0;
+    cart?.items
+      .filter((item) => item.coffeeId === coffee.id)
+      .reduce((sum, item) => sum + item.quantity, 0) ?? 0;
   const remaining = Math.max(0, MAX_CART_ITEM_QUANTITY - count);
   const options = coffee.options;
-  const startingPrice = options ? Math.min(options.price12oz, options.price22oz) : coffee.price;
+  const startingPrice = options
+    ? Math.min(options.price12oz, options.price22oz)
+    : coffee.price;
   const exhausted = signedIn && remaining === 0;
 
   function close() {
@@ -43,14 +51,21 @@ export function CoffeeCard({ coffee }: { coffee: Coffee }) {
       void retryCart();
       return;
     }
-    if (!cart || isUpdating || !coffee.available || !options || exhausted) return;
+    if (!cart || isUpdating || !coffee.available || !options || exhausted)
+      return;
     setError(null);
     setAnnouncement('');
     ++session.current;
     setOpen(true);
   }
   async function submit(selection: DrinkSelection, quantity: number) {
-    if (submitting.current || isUpdating || !Number.isSafeInteger(quantity) || quantity < 1 || quantity > remaining)
+    if (
+      submitting.current ||
+      isUpdating ||
+      !Number.isSafeInteger(quantity) ||
+      quantity < 1 ||
+      quantity > remaining
+    )
       return;
     submitting.current = true;
     const activeSession = session.current;
@@ -61,7 +76,11 @@ export function CoffeeCard({ coffee }: { coffee: Coffee }) {
       setAnnouncement(`Added ${quantity} × ${coffee.name} to your cart.`);
       if (session.current === activeSession) setOpen(false);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Unable to add this drink. Please try again.');
+      setError(
+        cause instanceof Error
+          ? cause.message
+          : 'Unable to add this drink. Please try again.',
+      );
     } finally {
       submitting.current = false;
     }
@@ -103,7 +122,13 @@ export function CoffeeCard({ coffee }: { coffee: Coffee }) {
             onClick={customize}
             aria-haspopup="dialog"
             aria-busy={isLoading || isUpdating}
-            disabled={isLoading || isUpdating || !coffee.available || !options || exhausted}
+            disabled={
+              isLoading ||
+              isUpdating ||
+              !coffee.available ||
+              !options ||
+              exhausted
+            }
             className="flex min-h-11 w-full items-center justify-center rounded-xl bg-cafe-primary px-3 py-2 text-sm font-medium text-cafe-on-primary hover:bg-cafe-primary-hover disabled:opacity-50"
           >
             {!coffee.available
@@ -119,7 +144,8 @@ export function CoffeeCard({ coffee }: { coffee: Coffee }) {
         </div>
         {exhausted && (
           <p className="mt-2 text-xs leading-5 text-cafe-muted">
-            Maximum {MAX_CART_ITEM_QUANTITY} per drink. Reduce quantities in Cart to add more.
+            Maximum {MAX_CART_ITEM_QUANTITY} per drink. Reduce quantities in
+            Cart to add more.
           </p>
         )}
         {!open && (error || cartError) && (

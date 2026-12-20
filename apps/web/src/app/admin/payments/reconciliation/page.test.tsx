@@ -34,7 +34,9 @@ vi.mock('@/features/payment-reconciliation/payment-reconciliation.api', () => ({
 
 const recordedAt = '2026-10-01T10:00:00.000Z';
 
-function makeIssue(overrides: Partial<PaymentReconciliationIssue> = {}): PaymentReconciliationIssue {
+function makeIssue(
+  overrides: Partial<PaymentReconciliationIssue> = {},
+): PaymentReconciliationIssue {
   return {
     id: 'issue-1',
     providerEventId: 'evt_rejected_123',
@@ -145,7 +147,9 @@ describe('AdminPaymentReconciliationPage', () => {
 
     expect(screen.getByText('Loading payment checks...')).toBeInTheDocument();
 
-    expect(await screen.findByText('Order cannot accept this payment')).toBeInTheDocument();
+    expect(
+      await screen.findByText('Order cannot accept this payment'),
+    ).toBeInTheDocument();
 
     expect(screen.getByText('cs_test_123')).toBeInTheDocument();
 
@@ -172,7 +176,9 @@ describe('AdminPaymentReconciliationPage', () => {
   it('passes the search input to the API query', async () => {
     const { user } = renderPage();
 
-    const search = screen.getByPlaceholderText('Search event, session, payment or order ID...');
+    const search = screen.getByPlaceholderText(
+      'Search event, session, payment or order ID...',
+    );
 
     await user.type(search, 'evt_rejected_123');
 
@@ -314,7 +320,10 @@ describe('AdminPaymentReconciliationPage', () => {
     );
 
     await waitFor(() => {
-      expect(mocks.reviewIssue).toHaveBeenCalledExactlyOnceWith('test-admin-token', 'issue-1');
+      expect(mocks.reviewIssue).toHaveBeenCalledExactlyOnceWith(
+        'test-admin-token',
+        'issue-1',
+      );
     });
 
     await waitFor(() => {
@@ -352,7 +361,9 @@ describe('AdminPaymentReconciliationPage', () => {
 
     renderPage();
 
-    expect(await screen.findByText('Unable to reach payment API')).toHaveAttribute('role', 'alert');
+    expect(
+      await screen.findByText('Unable to reach payment API'),
+    ).toHaveAttribute('role', 'alert');
   });
 
   it('shows a review-action error', async () => {
@@ -368,7 +379,9 @@ describe('AdminPaymentReconciliationPage', () => {
       }),
     );
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('Review request failed');
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Review request failed',
+    );
   });
 
   it('shows empty-state messaging', async () => {
@@ -376,6 +389,8 @@ describe('AdminPaymentReconciliationPage', () => {
 
     renderPage();
 
-    expect(await screen.findByText('No payment checks found.')).toBeInTheDocument();
+    expect(
+      await screen.findByText('No payment checks found.'),
+    ).toBeInTheDocument();
   });
 });

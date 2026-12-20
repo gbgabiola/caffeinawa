@@ -1,4 +1,7 @@
-import type { PaymentCheckoutStatus, PaymentResumeResult } from '@caffeinawa/types';
+import type {
+  PaymentCheckoutStatus,
+  PaymentResumeResult,
+} from '@caffeinawa/types';
 
 import { validatedPayMongoUrl } from '@/lib/payment-navigation';
 
@@ -20,8 +23,13 @@ async function request(
   );
   if (!response.ok) {
     if (response.status === 401)
-      throw new Error('Your session has expired. Sign in again to check this payment.');
-    if (response.status === 429) throw new Error('Please wait a minute before trying payment checkout again.');
+      throw new Error(
+        'Your session has expired. Sign in again to check this payment.',
+      );
+    if (response.status === 429)
+      throw new Error(
+        'Please wait a minute before trying payment checkout again.',
+      );
     if (response.status === 404) throw new Error('Order not found.');
     throw new Error(
       'Payment checkout is unavailable. Check this order or contact the store before placing another order.',
@@ -50,12 +58,18 @@ export async function resumePaymentCheckout(
 ): Promise<PaymentResumeResult> {
   const body = await request(accessToken, orderId, true);
   if (body.status === 'ready' && typeof body.checkoutUrl === 'string') {
-    return { status: 'ready', checkoutUrl: validatedPayMongoUrl(body.checkoutUrl) };
+    return {
+      status: 'ready',
+      checkoutUrl: validatedPayMongoUrl(body.checkoutUrl),
+    };
   }
   if (
-    (body.status === 'awaiting_confirmation' || body.status === 'unavailable') &&
+    (body.status === 'awaiting_confirmation' ||
+      body.status === 'unavailable') &&
     typeof body.message === 'string'
   )
     return { status: body.status, message: body.message };
-  throw new Error('Unable to verify payment checkout. Check this order before attempting payment again.');
+  throw new Error(
+    'Unable to verify payment checkout. Check this order before attempting payment again.',
+  );
 }

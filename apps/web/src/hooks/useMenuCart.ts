@@ -1,6 +1,11 @@
 'use client';
 
-import { useIsMutating, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  useIsMutating,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
 
 import { useAuth } from '@/components/auth/AuthProvider';
 import { addCartItem, getCart } from '@/lib/api/cart';
@@ -8,16 +13,27 @@ import { notifyCartChanged } from '@/lib/cart-events';
 
 import type { Cart, DrinkSelection } from '@caffeinawa/types';
 
-type CartAction = { type: 'add'; coffeeId: string; selection: DrinkSelection; quantity: number };
+type CartAction = {
+  type: 'add';
+  coffeeId: string;
+  selection: DrinkSelection;
+  quantity: number;
+};
 
 export function useMenuCart() {
   const queryClient = useQueryClient();
 
-  const { customer, accessToken, isAuthenticated, isLoading: authLoading } = useAuth();
+  const {
+    customer,
+    accessToken,
+    isAuthenticated,
+    isLoading: authLoading,
+  } = useAuth();
 
   const customerId = customer?.id;
 
-  const enabled = !authLoading && isAuthenticated && Boolean(customerId && accessToken);
+  const enabled =
+    !authLoading && isAuthenticated && Boolean(customerId && accessToken);
 
   const queryKey = ['menu-cart', customerId] as const;
   const mutationKey = ['menu-cart-mutation', customerId] as const;
@@ -41,15 +57,21 @@ export function useMenuCart() {
     mutationKey,
     retry: false,
 
-    mutationFn: async action => {
+    mutationFn: async (action) => {
       if (!enabled || !customerId || !accessToken) {
         throw new Error('Authentication required.');
       }
 
-      return addCartItem(accessToken, customerId, action.coffeeId, action.quantity, action.selection);
+      return addCartItem(
+        accessToken,
+        customerId,
+        action.coffeeId,
+        action.quantity,
+        action.selection,
+      );
     },
 
-    onSuccess: cart => {
+    onSuccess: (cart) => {
       queryClient.setQueryData<Cart>(queryKey, cart);
       notifyCartChanged(cart.customerId, cart);
     },

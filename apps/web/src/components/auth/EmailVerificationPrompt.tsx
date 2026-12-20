@@ -29,7 +29,11 @@ export default function EmailVerificationPrompt({
           : 'Verification email requested. Check your inbox and Spam folder, and use the newest link.',
       );
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Unable to request a verification email.');
+      setError(
+        cause instanceof Error
+          ? cause.message
+          : 'Unable to request a verification email.',
+      );
     } finally {
       pending.current = false;
       setBusy(false);
@@ -38,7 +42,8 @@ export default function EmailVerificationPrompt({
   return (
     <section className="space-y-4" aria-label="Email verification">
       <p className="break-words text-cafe-muted">
-        Verify <strong className="text-cafe-espresso">{email}</strong> before continuing. Links expire after 30 minutes.
+        Verify <strong className="text-cafe-espresso">{email}</strong> before
+        continuing. Links expire after 30 minutes.
       </p>
       <button
         type="button"

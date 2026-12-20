@@ -79,11 +79,11 @@ one release and remove it afterwards.
 
 ## Release files
 
-| File                            | Role                                                                       |
-| ------------------------------- | -------------------------------------------------------------------------- |
-| `.github/workflows/release.yml` | Runs release-please with the release App token                             |
-| `release-please-config.json`    | Release type `node`, tags without a component, and the history start point |
-| `.release-please-manifest.json` | The last released version; release-please reads and updates it             |
+| File                            | Role                                                                         |
+| ------------------------------- | ---------------------------------------------------------------------------- |
+| `.github/workflows/release.yml` | Runs release-please with the release App token                               |
+| `release-please-config.json`    | Release type `node`, tags without a component, and the history start point   |
+| `.release-please-manifest.json` | The last released version; release-please reads and updates it               |
 | `CHANGELOG.md`                  | Release notes; entries before 0.13.0 come from the earlier tags and releases |
 
 Only the root `package.json` carries the project version. The workspace

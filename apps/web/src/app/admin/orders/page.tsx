@@ -7,7 +7,10 @@ import { useQueryClient } from '@tanstack/react-query';
 
 import AdminListState from '@/components/admin/AdminListState';
 import AdminListToolbar from '@/components/admin/AdminListToolbar';
-import AdminTable, { AdminTableBody, AdminTableHead } from '@/components/admin/AdminTable';
+import AdminTable, {
+  AdminTableBody,
+  AdminTableHead,
+} from '@/components/admin/AdminTable';
 import Pagination from '@/components/admin/Pagination';
 import { useAuth } from '@/components/auth/AuthProvider';
 import { ADMIN_PAGE_SIZE } from '@/constants/admin';
@@ -19,7 +22,14 @@ import { getAdminOrders, updateAdminOrder } from '@/lib/api/admin-orders';
 
 import type { OrderStatus } from '@caffeinawa/types';
 
-const ORDER_STATUSES: OrderStatus[] = ['pending', 'confirmed', 'preparing', 'ready', 'completed', 'cancelled'];
+const ORDER_STATUSES: OrderStatus[] = [
+  'pending',
+  'confirmed',
+  'preparing',
+  'ready',
+  'completed',
+  'cancelled',
+];
 const ADMIN_ORDER_ACTIONS: Record<OrderStatus, readonly OrderStatus[]> = {
   pending: ['cancelled'],
   confirmed: ['preparing', 'cancelled'],
@@ -43,7 +53,14 @@ function formatStatus(status: OrderStatus): string {
 export default function AdminOrdersPage() {
   const { accessToken } = useAuth();
   const queryClient = useQueryClient();
-  const { search, debouncedSearch, setSearch, currentPage, setCurrentPage, resetPage } = useAdminListState();
+  const {
+    search,
+    debouncedSearch,
+    setSearch,
+    currentPage,
+    setCurrentPage,
+    resetPage,
+  } = useAdminListState();
   const [statusFilter, setStatusFilter] = useState<OrderStatus | ''>('');
   const {
     items: orders,
@@ -62,7 +79,7 @@ export default function AdminOrdersPage() {
         status: statusFilter,
       },
     ],
-    queryFn: token =>
+    queryFn: (token) =>
       getAdminOrders(token, {
         page: currentPage,
         pageSize: ADMIN_PAGE_SIZE,
@@ -82,7 +99,11 @@ export default function AdminOrdersPage() {
       await updateAdminOrder(accessToken, orderId, status);
       await invalidateAdminSales(queryClient);
     } catch (error) {
-      setUpdateError(error instanceof Error ? error.message : 'Unable to update order status.');
+      setUpdateError(
+        error instanceof Error
+          ? error.message
+          : 'Unable to update order status.',
+      );
       await invalidateAdminSales(queryClient);
     } finally {
       setUpdatingOrderId(null);
@@ -95,9 +116,13 @@ export default function AdminOrdersPage() {
         <div>
           <p className="text-sm font-medium text-cafe-muted">Workspace</p>
 
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight text-cafe-espresso">Orders</h1>
+          <h1 className="mt-2 text-3xl font-semibold tracking-tight text-cafe-espresso">
+            Orders
+          </h1>
 
-          <p className="mt-3 text-cafe-muted">View customer orders and manage their status.</p>
+          <p className="mt-3 text-cafe-muted">
+            View customer orders and manage their status.
+          </p>
         </div>
 
         {updateError && (
@@ -116,17 +141,19 @@ export default function AdminOrdersPage() {
             searchPlaceholder="Search by customer name or email..."
           >
             <label className="block">
-              <span className="text-xs font-semibold uppercase tracking-wide text-cafe-muted">Status</span>
+              <span className="text-xs font-semibold uppercase tracking-wide text-cafe-muted">
+                Status
+              </span>
               <select
                 value={statusFilter}
-                onChange={event => {
+                onChange={(event) => {
                   setStatusFilter(event.target.value as OrderStatus | '');
                   resetPage();
                 }}
                 className="mt-1 rounded-lg border border-cafe-input-border bg-cafe-paper px-3 py-2 text-sm text-cafe-espresso shadow-sm"
               >
                 <option value="">All statuses</option>
-                {ORDER_STATUSES.map(status => (
+                {ORDER_STATUSES.map((status) => (
                   <option key={status} value={status}>
                     {formatStatus(status)}
                   </option>
@@ -179,14 +206,21 @@ export default function AdminOrdersPage() {
                 </AdminTableHead>
 
                 <AdminTableBody>
-                  {orders.map(order => {
-                    const itemCount = order.items.reduce((total, item) => total + item.quantity, 0);
+                  {orders.map((order) => {
+                    const itemCount = order.items.reduce(
+                      (total, item) => total + item.quantity,
+                      0,
+                    );
 
                     return (
                       <tr key={order.id}>
                         <td className="whitespace-nowrap px-6 py-4">
-                          <p className="font-medium text-cafe-espresso">{order.customer.name}</p>
-                          <p className="mt-1 text-sm text-cafe-muted">{order.customer.email}</p>
+                          <p className="font-medium text-cafe-espresso">
+                            {order.customer.name}
+                          </p>
+                          <p className="mt-1 text-sm text-cafe-muted">
+                            {order.customer.email}
+                          </p>
                         </td>
 
                         <td className="whitespace-nowrap px-6 py-4 text-sm text-cafe-muted">
@@ -194,7 +228,10 @@ export default function AdminOrdersPage() {
                           <ul className="mt-2 max-w-xs whitespace-normal space-y-1">
                             {order.items.map((item, index) => (
                               <li key={index}>
-                                {item.quantity} × {item.drink ? drinkDescription(item.drink) : 'Drink (legacy order)'}
+                                {item.quantity} ×{' '}
+                                {item.drink
+                                  ? drinkDescription(item.drink)
+                                  : 'Drink (legacy order)'}
                               </li>
                             ))}
                           </ul>
@@ -207,12 +244,23 @@ export default function AdminOrdersPage() {
                         <td className="whitespace-nowrap px-6 py-4">
                           <select
                             value={order.status}
-                            onChange={event => void handleStatusChange(order.id, event.target.value as OrderStatus)}
-                            disabled={updatingOrderId === order.id || ADMIN_ORDER_ACTIONS[order.status].length === 0}
+                            onChange={(event) =>
+                              void handleStatusChange(
+                                order.id,
+                                event.target.value as OrderStatus,
+                              )
+                            }
+                            disabled={
+                              updatingOrderId === order.id ||
+                              ADMIN_ORDER_ACTIONS[order.status].length === 0
+                            }
                             className="rounded-md border border-cafe-input-border bg-cafe-paper px-3 py-2 text-sm capitalize text-cafe-brown shadow-sm outline-none transition focus:border-cafe-accent focus:ring-2 focus:ring-cafe-accent/25 disabled:cursor-not-allowed disabled:opacity-50"
                             aria-label={`Update status for ${order.customer.name}'s order`}
                           >
-                            {[order.status, ...ADMIN_ORDER_ACTIONS[order.status]].map(status => (
+                            {[
+                              order.status,
+                              ...ADMIN_ORDER_ACTIONS[order.status],
+                            ].map((status) => (
                               <option key={status} value={status}>
                                 {formatStatus(status)}
                               </option>

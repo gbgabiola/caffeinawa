@@ -33,21 +33,22 @@ which upserts the catalog with stable IDs from `apps/api/prisma/catalog.json`.
 
 ## Scripts
 
-| Script              | Purpose                                                          |
-| ------------------- | ---------------------------------------------------------------- |
-| `pnpm dev`          | Start the storefront and the API in watch mode                   |
-| `pnpm build`        | Build the shared types, the API, and the storefront              |
-| `pnpm check`        | Run lint, type checks, and unit tests, then build                |
-| `pnpm lint`         | Lint the storefront with ESLint and the API with oxlint          |
-| `pnpm typecheck`    | Type-check every workspace                                       |
-| `pnpm test`         | Run the Vitest unit and component tests                          |
-| `pnpm test:browser` | Run the Playwright tests against the static storefront           |
-| `pnpm test:e2e`     | Run the API end-to-end tests against an isolated database        |
-| `pnpm clean`        | Remove the shared types build output                             |
+| Script              | Purpose                                                         |
+| ------------------- | --------------------------------------------------------------- |
+| `pnpm dev`          | Start the storefront and the API in watch mode                  |
+| `pnpm build`        | Build the shared types, the API, and the storefront             |
+| `pnpm check`        | Check formatting, lint, type checks, and unit tests, then build |
+| `pnpm lint`         | Lint the storefront with ESLint and the API with oxlint         |
+| `pnpm format`       | Format the repository with Prettier                             |
+| `pnpm format:check` | Check formatting without changing files                         |
+| `pnpm typecheck`    | Type-check every workspace                                      |
+| `pnpm test`         | Run the Vitest unit and component tests                         |
+| `pnpm test:browser` | Run the Playwright tests against the static storefront          |
+| `pnpm test:e2e`     | Run the API end-to-end tests against an isolated database       |
+| `pnpm clean`        | Remove the shared types build output                            |
 
 Run a script in one workspace with `pnpm --filter web <script>` or
-`pnpm --filter api <script>`. The API also has `format` (Prettier),
-`test:watch`, `test:cov`, `db:seed`, `db:reset:local`, and `webhook:verify`.
+`pnpm --filter api <script>`. The API also has `test:watch`, `test:cov`, `db:seed`, `db:reset:local`, and `webhook:verify`.
 
 ## Testing
 
@@ -78,40 +79,44 @@ never start real payments.
   ```
 
   The tests run one file at a time and refuse to start unless both URLs are
-  identical and the database name contains `test`. Never replace the normal `DATABASE_URL` or run them
-  against production.
+  identical and the database name contains `test`. Never replace the normal
+  `DATABASE_URL` or run them against production.
 
 ## Formatting and linting
 
-The storefront uses ESLint with the Next.js rules. The API uses oxlint, and
-Prettier with single quotes and trailing commas for `pnpm --filter api format`.
+Prettier formats the whole repository with single quotes; CI runs
+`pnpm format:check`. `.prettierignore` skips the lockfile and the files
+release-please writes, and Prettier also skips everything in `.gitignore`. The
+storefront is linted with ESLint and the Next.js rules, and the API with
+oxlint.
 
 ## Configuration files
 
-| File                                | Purpose                                                        |
-| ----------------------------------- | -------------------------------------------------------------- |
-| `.nvmrc`                            | Node.js version for local work, CI, and Cloudflare Pages       |
-| `package.json`                      | Project version, Node.js range, pnpm version, and root scripts |
-| `pnpm-workspace.yaml`               | Workspace packages, allowed build scripts, and security overrides |
-| `turbo.json`                        | Task order and caching across workspaces                       |
-| `render.yaml`                       | Render service for the API                                     |
-| `apps/web/next.config.ts`           | Static export and trailing slashes                             |
-| `apps/web/tsconfig.json`            | Strict TypeScript settings and the `@/` alias                  |
-| `apps/web/eslint.config.mjs`        | Storefront lint rules                                          |
-| `apps/web/postcss.config.mjs`       | Tailwind CSS through PostCSS                                   |
-| `apps/web/vitest.config.mts`        | Storefront unit tests, jsdom, and timeouts                     |
-| `apps/web/playwright.config.ts`     | Browser projects and the static test server                    |
-| `apps/api/nest-cli.json`            | Nest build source and output cleanup                           |
-| `apps/api/tsconfig.json`            | Strict TypeScript settings for the API                         |
-| `apps/api/tsconfig.build.json`      | Production build, without tests                                |
-| `apps/api/tsconfig.scripts.json`    | Type checks for Prisma and maintenance scripts                 |
-| `apps/api/prisma.config.ts`         | Prisma schema, migrations, and database URL                    |
-| `apps/api/oxlint.json`              | API lint rules                                                 |
-| `apps/api/.prettierrc`              | API formatting rules                                           |
-| `apps/api/vitest.config.ts`         | API unit tests                                                 |
-| `apps/api/vitest.config.e2e.ts`     | API end-to-end tests and the database guard                    |
-| `packages/types/tsconfig.json`      | Shared types build                                             |
-| `release-please-config.json`        | How release-please versions and tags releases                  |
-| `.release-please-manifest.json`     | The current released version, updated by release-please       |
-| `.github/dependabot.yml`            | Monthly npm and GitHub Actions update pull requests            |
-| `.github/workflows/`                | CI, pull request title, and release workflows                  |
+| File                             | Purpose                                                           |
+| -------------------------------- | ----------------------------------------------------------------- |
+| `.nvmrc`                         | Node.js version for local work, CI, and Cloudflare Pages          |
+| `package.json`                   | Project version, Node.js range, pnpm version, and root scripts    |
+| `.prettierrc.json`               | Formatting rules                                                  |
+| `.prettierignore`                | Files Prettier leaves alone                                       |
+| `pnpm-workspace.yaml`            | Workspace packages, allowed build scripts, and security overrides |
+| `turbo.json`                     | Task order and caching across workspaces                          |
+| `render.yaml`                    | Render service for the API                                        |
+| `apps/web/next.config.ts`        | Static export and trailing slashes                                |
+| `apps/web/tsconfig.json`         | Strict TypeScript settings and the `@/` alias                     |
+| `apps/web/eslint.config.mjs`     | Storefront lint rules                                             |
+| `apps/web/postcss.config.mjs`    | Tailwind CSS through PostCSS                                      |
+| `apps/web/vitest.config.mts`     | Storefront unit tests, jsdom, and timeouts                        |
+| `apps/web/playwright.config.ts`  | Browser projects and the static test server                       |
+| `apps/api/nest-cli.json`         | Nest build source and output cleanup                              |
+| `apps/api/tsconfig.json`         | Strict TypeScript settings for the API                            |
+| `apps/api/tsconfig.build.json`   | Production build, without tests                                   |
+| `apps/api/tsconfig.scripts.json` | Type checks for Prisma and maintenance scripts                    |
+| `apps/api/prisma.config.ts`      | Prisma schema, migrations, and database URL                       |
+| `apps/api/oxlint.json`           | API lint rules                                                    |
+| `apps/api/vitest.config.ts`      | API unit tests                                                    |
+| `apps/api/vitest.config.e2e.ts`  | API end-to-end tests and the database guard                       |
+| `packages/types/tsconfig.json`   | Shared types build                                                |
+| `release-please-config.json`     | How release-please versions and tags releases                     |
+| `.release-please-manifest.json`  | The current released version, updated by release-please           |
+| `.github/dependabot.yml`         | Monthly npm and GitHub Actions update pull requests               |
+| `.github/workflows/`             | CI, pull request title, and release workflows                     |

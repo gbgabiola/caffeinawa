@@ -35,10 +35,14 @@ function MenuContent() {
   const coffees = menuQuery.data ?? [];
   const normalizedSearch = search.trim().toLowerCase();
 
-  const filteredCoffees = coffees.filter(coffee => {
+  const filteredCoffees = coffees.filter((coffee) => {
     const matchesCategory = category === 'all' || coffee.category === category;
 
-    const searchableText = [coffee.name, coffee.description, coffee.category.replaceAll('_', ' ')]
+    const searchableText = [
+      coffee.name,
+      coffee.description,
+      coffee.category.replaceAll('_', ' '),
+    ]
       .join(' ')
       .toLowerCase();
 
@@ -55,8 +59,12 @@ function MenuContent() {
   return (
     <main className="flex-1 bg-cafe-cream pb-20 text-cafe-espresso">
       <header className="mx-auto max-w-7xl px-5 pt-8 sm:px-8 sm:pt-12">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-cafe-accent">Caffeinawa</p>
-        <h1 className="mt-2 font-display text-4xl tracking-[-0.04em] sm:text-5xl">Our menu</h1>
+        <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-cafe-accent">
+          Caffeinawa
+        </p>
+        <h1 className="mt-2 font-display text-4xl tracking-[-0.04em] sm:text-5xl">
+          Our menu
+        </h1>
         <p className="mt-3 max-w-xl text-sm leading-6 text-cafe-muted">
           Choose your drink, size and available extras. Photos are illustrative.
         </p>
@@ -72,7 +80,10 @@ function MenuContent() {
         </div>
 
         <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-          <h2 id="menu-heading" className="font-display text-3xl tracking-[-0.04em] sm:text-4xl">
+          <h2
+            id="menu-heading"
+            className="font-display text-3xl tracking-[-0.04em] sm:text-4xl"
+          >
             Find your favorite
           </h2>
 
@@ -97,15 +108,19 @@ function MenuContent() {
               id="menu-search"
               type="search"
               value={search}
-              onChange={event => setSearch(event.target.value)}
+              onChange={(event) => setSearch(event.target.value)}
               placeholder="Search the menu"
               className="min-h-12 w-full rounded-full border border-cafe-border bg-cafe-paper py-3 pl-12 pr-4 text-base text-cafe-espresso placeholder:text-cafe-muted sm:text-sm"
             />
           </div>
         </div>
 
-        <div role="group" aria-label="Filter drinks by category" className="mt-6 flex gap-2 overflow-x-auto pb-3">
-          {categories.map(item => (
+        <div
+          role="group"
+          aria-label="Filter drinks by category"
+          className="mt-6 flex gap-2 overflow-x-auto pb-3"
+        >
+          {categories.map((item) => (
             <button
               key={item.value}
               type="button"
@@ -131,7 +146,9 @@ function MenuContent() {
           </div>
         ) : menuQuery.isError ? (
           <div className="mt-6 rounded-2xl border border-status-error-border bg-cafe-paper p-8">
-            <h3 className="font-display text-2xl">We couldn&apos;t load the menu</h3>
+            <h3 className="font-display text-2xl">
+              We couldn&apos;t load the menu
+            </h3>
 
             <p role="alert" className="mt-3 text-sm text-status-error">
               {menuQuery.error.message}
@@ -150,7 +167,8 @@ function MenuContent() {
           <>
             <div className="mb-5 mt-3 flex min-h-11 items-center justify-between gap-4">
               <p role="status" className="text-sm text-cafe-muted">
-                {filteredCoffees.length} {filteredCoffees.length === 1 ? 'drink' : 'drinks'}
+                {filteredCoffees.length}{' '}
+                {filteredCoffees.length === 1 ? 'drink' : 'drinks'}
                 {hasFilters ? ' matching your selection' : ' to explore'}
               </p>
 
@@ -167,7 +185,9 @@ function MenuContent() {
 
             {coffees.length === 0 ? (
               <div className="rounded-2xl border border-cafe-border bg-cafe-paper px-6 py-16 text-center">
-                <h3 className="font-display text-2xl">The menu is taking a little break</h3>
+                <h3 className="font-display text-2xl">
+                  The menu is taking a little break
+                </h3>
 
                 <p className="mt-3 text-sm leading-6 text-cafe-muted">
                   No drinks have been added yet. Please check back soon.
@@ -177,7 +197,9 @@ function MenuContent() {
               <div className="rounded-2xl border border-cafe-border bg-cafe-paper px-6 py-16 text-center">
                 <h3 className="font-display text-2xl">No drinks found</h3>
 
-                <p className="mt-3 text-sm leading-6 text-cafe-muted">Try another search or explore the full menu.</p>
+                <p className="mt-3 text-sm leading-6 text-cafe-muted">
+                  Try another search or explore the full menu.
+                </p>
 
                 <button
                   type="button"

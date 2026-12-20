@@ -12,7 +12,12 @@ interface Props {
   onSelect: (file: File | null) => void;
 }
 
-export default function CoffeePhotoPicker({ file, imageUrl, disabled, onSelect }: Props) {
+export default function CoffeePhotoPicker({
+  file,
+  imageUrl,
+  disabled,
+  onSelect,
+}: Props) {
   const [preview, setPreview] = useState('');
   const [error, setError] = useState<string>();
   const objectUrl = useRef('');
@@ -31,7 +36,9 @@ export default function CoffeePhotoPicker({ file, imageUrl, disabled, onSelect }
     setError(undefined);
     if (
       next &&
-      (!COFFEE_IMAGE_TYPES.some((type) => type === next.type) || next.size === 0 || next.size > COFFEE_IMAGE_MAX_BYTES)
+      (!COFFEE_IMAGE_TYPES.some((type) => type === next.type) ||
+        next.size === 0 ||
+        next.size > COFFEE_IMAGE_MAX_BYTES)
     ) {
       setError('Choose a JPEG, PNG or WebP photo, 3 MB or smaller.');
       onSelect(null);
@@ -68,14 +75,23 @@ export default function CoffeePhotoPicker({ file, imageUrl, disabled, onSelect }
           type="file"
           accept={COFFEE_IMAGE_TYPES.join(',')}
           disabled={disabled}
-          aria-describedby={error ? 'coffee-photo-description coffee-photo-error' : 'coffee-photo-description'}
+          aria-describedby={
+            error
+              ? 'coffee-photo-description coffee-photo-error'
+              : 'coffee-photo-description'
+          }
           aria-invalid={Boolean(error)}
           className="mt-2 block w-full text-sm"
           onChange={(event) => select(event.target.files?.[0] ?? null)}
         />
       </FormField>
       {file && (
-        <button type="button" disabled={disabled} onClick={() => select(null)} className="mt-2 text-sm underline">
+        <button
+          type="button"
+          disabled={disabled}
+          onClick={() => select(null)}
+          className="mt-2 text-sm underline"
+        >
           Remove selected photo
         </button>
       )}

@@ -148,18 +148,18 @@ body {
 
 /* Native controls keep their keyboard semantics and show their click affordance. */
 :where(
-  a[href],
-  button,
-  summary,
-  select,
-  input[type='button'],
-  input[type='submit'],
-  input[type='reset'],
-  input[type='checkbox'],
-  input[type='radio'],
-  input[type='file'],
-  [role='button']
-):not(:disabled):not([aria-disabled='true']) {
+    a[href],
+    button,
+    summary,
+    select,
+    input[type='button'],
+    input[type='submit'],
+    input[type='reset'],
+    input[type='checkbox'],
+    input[type='radio'],
+    input[type='file'],
+    [role='button']
+  ):not(:disabled):not([aria-disabled='true']) {
   cursor: pointer;
 }
 
@@ -174,7 +174,17 @@ input[type='file']::file-selector-button {
 }
 
 /* Keep action feedback subtle; keyboard focus remains clearly visible. */
-:where(a[href], button, summary, select, input, textarea, [role='button'], label:has(input), .cafe-card) {
+:where(
+  a[href],
+  button,
+  summary,
+  select,
+  input,
+  textarea,
+  [role='button'],
+  label:has(input),
+  .cafe-card
+) {
   transition:
     background-color 140ms ease,
     border-color 140ms ease,
@@ -191,7 +201,9 @@ input[type='file']::file-selector-button {
       input[type='submit'],
       input[type='reset'],
       [role='button']
-    ):not(:disabled):not([aria-disabled='true']):not(fieldset:disabled *):hover {
+    ):not(:disabled):not([aria-disabled='true']):not(
+      fieldset:disabled *
+    ):hover {
     filter: brightness(0.97);
   }
 
@@ -200,15 +212,24 @@ input[type='file']::file-selector-button {
     text-underline-offset: 0.2em;
   }
 
-  :where(input:not([type='checkbox']):not([type='radio']):not([type='hidden']), textarea, select):enabled:not(
-      [readonly]
-    ):not([aria-invalid='true']):hover,
-  :where(label:has(input[type='radio']:enabled), label:has(input[type='checkbox']:enabled)):hover {
+  :where(
+      input:not([type='checkbox']):not([type='radio']):not([type='hidden']),
+      textarea,
+      select
+    ):enabled:not([readonly]):not([aria-invalid='true']):hover,
+  :where(
+    label:has(input[type='radio']:enabled),
+    label:has(input[type='checkbox']:enabled)
+  ):hover {
     border-color: var(--cafe-accent);
   }
 
   .cafe-card:has(:where(a[href], button:enabled)):hover {
-    border-color: color-mix(in srgb, var(--cafe-accent) 35%, var(--cafe-border));
+    border-color: color-mix(
+      in srgb,
+      var(--cafe-accent) 35%,
+      var(--cafe-border)
+    );
   }
 }
 
@@ -216,13 +237,21 @@ input[type='file']::file-selector-button {
   border-color: color-mix(in srgb, var(--cafe-accent) 35%, var(--cafe-border));
 }
 
-:where(input, textarea, select):enabled:not([readonly]):not([aria-invalid='true']):focus-visible {
+:where(input, textarea, select):enabled:not([readonly]):not(
+    [aria-invalid='true']
+  ):focus-visible {
   border-color: var(--cafe-accent);
 }
 
-:where(a[href], button, summary, input[type='button'], input[type='submit'], input[type='reset'], [role='button']):not(
-    :disabled
-  ):not([aria-disabled='true']):not(fieldset:disabled *):active {
+:where(
+    a[href],
+    button,
+    summary,
+    input[type='button'],
+    input[type='submit'],
+    input[type='reset'],
+    [role='button']
+  ):not(:disabled):not([aria-disabled='true']):not(fieldset:disabled *):active {
   filter: brightness(0.94);
 }
 
@@ -234,7 +263,17 @@ input[type='file']:enabled::file-selector-button:hover {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :where(a[href], button, summary, select, input, textarea, [role='button'], label:has(input), .cafe-card),
+  :where(
+    a[href],
+    button,
+    summary,
+    select,
+    input,
+    textarea,
+    [role='button'],
+    label:has(input),
+    .cafe-card
+  ),
   input[type='file']::file-selector-button {
     transition-duration: 0s !important;
     transition-delay: 0s !important;

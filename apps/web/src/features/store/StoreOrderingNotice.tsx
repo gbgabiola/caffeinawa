@@ -7,7 +7,10 @@ export default function StoreOrderingNotice() {
 
   if (ordering.isPending) {
     return (
-      <p role="status" className="rounded-xl border border-cafe-border bg-cafe-paper px-4 py-3 text-sm text-cafe-muted">
+      <p
+        role="status"
+        className="rounded-xl border border-cafe-border bg-cafe-paper px-4 py-3 text-sm text-cafe-muted"
+      >
         Checking ordering availability...
       </p>
     );

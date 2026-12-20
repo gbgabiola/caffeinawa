@@ -44,43 +44,55 @@ const pages = [
   },
 ];
 
-describe.each(pages)('$name authentication', ({ Page, heading, signInHref }) => {
-  beforeEach(() => {
-    mocks.getCart.mockReset();
-    mocks.replace.mockReset();
+describe.each(pages)(
+  '$name authentication',
+  ({ Page, heading, signInHref }) => {
+    beforeEach(() => {
+      mocks.getCart.mockReset();
+      mocks.replace.mockReset();
 
-    mocks.useAuth.mockReturnValue({
-      customer: null,
-      accessToken: null,
-      isAuthenticated: false,
-      isLoading: false,
-    });
-  });
-
-  it('shows the signed-out prompt without loading the cart', () => {
-    render(<Page />);
-
-    expect(screen.getByRole('heading', { name: heading })).toBeInTheDocument();
-
-    expect(screen.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', signInHref);
-
-    expect(mocks.getCart).not.toHaveBeenCalled();
-  });
-
-  it('waits for authentication before loading the cart', () => {
-    mocks.useAuth.mockReturnValue({
-      customer: null,
-      accessToken: null,
-      isAuthenticated: false,
-      isLoading: true,
+      mocks.useAuth.mockReturnValue({
+        customer: null,
+        accessToken: null,
+        isAuthenticated: false,
+        isLoading: false,
+      });
     });
 
-    render(<Page />);
+    it('shows the signed-out prompt without loading the cart', () => {
+      render(<Page />);
 
-    expect(screen.getByRole('status')).toHaveTextContent('Checking your session...');
+      expect(
+        screen.getByRole('heading', { name: heading }),
+      ).toBeInTheDocument();
 
-    expect(screen.queryByRole('heading', { name: heading })).not.toBeInTheDocument();
+      expect(screen.getByRole('link', { name: 'Sign in' })).toHaveAttribute(
+        'href',
+        signInHref,
+      );
 
-    expect(mocks.getCart).not.toHaveBeenCalled();
-  });
-});
+      expect(mocks.getCart).not.toHaveBeenCalled();
+    });
+
+    it('waits for authentication before loading the cart', () => {
+      mocks.useAuth.mockReturnValue({
+        customer: null,
+        accessToken: null,
+        isAuthenticated: false,
+        isLoading: true,
+      });
+
+      render(<Page />);
+
+      expect(screen.getByRole('status')).toHaveTextContent(
+        'Checking your session...',
+      );
+
+      expect(
+        screen.queryByRole('heading', { name: heading }),
+      ).not.toBeInTheDocument();
+
+      expect(mocks.getCart).not.toHaveBeenCalled();
+    });
+  },
+);

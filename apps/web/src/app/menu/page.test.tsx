@@ -80,16 +80,24 @@ describe('MenuPage browsing', () => {
 
   it('keeps the menu focused on drinks without a second hero image', () => {
     render(<MenuPage />);
-    expect(screen.getByRole('heading', { level: 1, name: 'Our menu' })).toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: /Explore the menu/ })).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Our menu' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('link', { name: /Explore the menu/ }),
+    ).not.toBeInTheDocument();
     expect(document.querySelector('img[src*="menu-hero"]')).toBeNull();
-    expect(screen.getByRole('searchbox', { name: 'Search the menu' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('searchbox', { name: 'Search the menu' }),
+    ).toBeInTheDocument();
   });
 
   it('loads the menu and reports the number of drinks', async () => {
     render(<MenuPage />);
 
-    expect(screen.getByRole('status')).toHaveTextContent('Brewing up the menu...');
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'Brewing up the menu...',
+    );
 
     expect(
       await screen.findByRole('heading', {
@@ -111,7 +119,10 @@ describe('MenuPage browsing', () => {
 
     expect(screen.getByRole('status')).toHaveTextContent('3 drinks to explore');
 
-    expect(screen.getByRole('button', { name: 'All drinks' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'All drinks' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
   });
 
   it('searches descriptions without case sensitivity', async () => {
@@ -142,7 +153,9 @@ describe('MenuPage browsing', () => {
       }),
     ).not.toBeInTheDocument();
 
-    expect(screen.getByRole('status')).toHaveTextContent('1 drink matching your selection');
+    expect(screen.getByRole('status')).toHaveTextContent(
+      '1 drink matching your selection',
+    );
   });
 
   it('filters by category and exposes its selected state', async () => {
@@ -156,7 +169,10 @@ describe('MenuPage browsing', () => {
 
     expect(latteFilter).toHaveAttribute('aria-pressed', 'true');
 
-    expect(screen.getByRole('button', { name: 'All drinks' })).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByRole('button', { name: 'All drinks' })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
 
     expect(
       screen.getByRole('heading', {
@@ -202,7 +218,10 @@ describe('MenuPage browsing', () => {
 
     expect(search).toHaveValue('');
 
-    expect(screen.getByRole('button', { name: 'All drinks' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'All drinks' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
 
     expect(
       screen.getByRole('heading', {
@@ -255,7 +274,9 @@ describe('MenuPage browsing', () => {
     render(<MenuPage />);
 
     // The real QueryProvider retries failed queries once.
-    expect(await screen.findByRole('alert', {}, { timeout: 5_000 })).toHaveTextContent('Menu temporarily unavailable');
+    expect(
+      await screen.findByRole('alert', {}, { timeout: 5_000 }),
+    ).toHaveTextContent('Menu temporarily unavailable');
 
     mocks.getMenu.mockResolvedValue(coffees);
 

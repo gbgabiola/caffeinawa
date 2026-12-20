@@ -17,13 +17,17 @@ function valid(value: unknown, customerId: string): value is CheckoutIntent {
   return (
     record.customerId === customerId &&
     typeof record.idempotencyKey === 'string' &&
-    /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(record.idempotencyKey) &&
+    /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
+      record.idempotencyKey,
+    ) &&
     Number.isInteger(record.cartRevision) &&
     (record.cartRevision ?? -1) >= 0 &&
     (record.cartRevision ?? Infinity) <= 2147483647 &&
-    (record.paymentProvider === 'cash' || record.paymentProvider === 'paymongo') &&
+    (record.paymentProvider === 'cash' ||
+      record.paymentProvider === 'paymongo') &&
     (record.resolvedOrderId === undefined ||
-      (typeof record.resolvedOrderId === 'string' && record.resolvedOrderId.length > 0))
+      (typeof record.resolvedOrderId === 'string' &&
+        record.resolvedOrderId.length > 0))
   );
 }
 
@@ -32,7 +36,11 @@ function valid(value: unknown, customerId: string): value is CheckoutIntent {
 function transaction<T>(
   customerId: string,
   mode: IDBTransactionMode,
-  action: (store: IDBObjectStore, previous: CheckoutIntent | null, result: (value: T) => void) => void,
+  action: (
+    store: IDBObjectStore,
+    previous: CheckoutIntent | null,
+    result: (value: T) => void,
+  ) => void,
 ): Promise<T> {
   return new Promise((resolve, reject) => {
     let opening: IDBOpenDBRequest;
@@ -42,7 +50,8 @@ function transaction<T>(
       reject(storageError());
       return;
     }
-    opening.onupgradeneeded = () => opening.result.createObjectStore(STORE, { keyPath: 'customerId' });
+    opening.onupgradeneeded = () =>
+      opening.result.createObjectStore(STORE, { keyPath: 'customerId' });
     opening.onerror = () => reject(storageError());
     let blocked = false;
     opening.onblocked = () => {
@@ -83,7 +92,7 @@ function transaction<T>(
               'Saved checkout progress could not be read. Check your orders and contact the store before placing another order.',
             );
           }
-          action(store, read.result ?? null, value => {
+          action(store, read.result ?? null, (value) => {
             result = value;
           });
         } catch (error) {
@@ -95,8 +104,12 @@ function transaction<T>(
   });
 }
 
-export function readCheckoutIntent(customerId: string): Promise<CheckoutIntent | null> {
-  return transaction(customerId, 'readonly', (_store, previous, result) => result(previous));
+export function readCheckoutIntent(
+  customerId: string,
+): Promise<CheckoutIntent | null> {
+  return transaction(customerId, 'readonly', (_store, previous, result) =>
+    result(previous),
+  );
 }
 
 export function getOrCreateCheckoutIntent(
@@ -121,22 +134,37 @@ export function getOrCreateCheckoutIntent(
   });
 }
 
-export function markCheckoutResolved(intent: CheckoutIntent, orderId: string): Promise<void> {
-  return transaction(intent.customerId, 'readwrite', (store, previous, result) => {
-    if (previous?.idempotencyKey === intent.idempotencyKey)
-      store.put({ ...previous, resolvedOrderId: orderId });
-    result(undefined);
-  });
+export function markCheckoutResolved(
+  intent: CheckoutIntent,
+  orderId: string,
+): Promise<void> {
+  return transaction(
+    intent.customerId,
+    'readwrite',
+    (store, previous, result) => {
+      if (previous?.idempotencyKey === intent.idempotencyKey)
+        store.put({ ...previous, resolvedOrderId: orderId });
+      result(undefined);
+    },
+  );
 }
 
 export function clearCheckoutIntent(intent: CheckoutIntent): Promise<void> {
-  return transaction(intent.customerId, 'readwrite', (store, previous, result) => {
-    if (previous?.idempotencyKey === intent.idempotencyKey) store.delete(intent.customerId);
-    result(undefined);
-  });
+  return transaction(
+    intent.customerId,
+    'readwrite',
+    (store, previous, result) => {
+      if (previous?.idempotencyKey === intent.idempotencyKey)
+        store.delete(intent.customerId);
+      result(undefined);
+    },
+  );
 }
 
-export function clearResolvedCheckout(customerId: string, orderId: string): Promise<void> {
+export function clearResolvedCheckout(
+  customerId: string,
+  orderId: string,
+): Promise<void> {
   return transaction(customerId, 'readwrite', (store, previous, result) => {
     if (previous?.resolvedOrderId === orderId) store.delete(customerId);
     result(undefined);

@@ -30,13 +30,13 @@ pnpm dev
 
 ## Commands
 
-| Command             | Purpose                                                         |
-| ------------------- | --------------------------------------------------------------- |
+| Command             | Purpose                                                                                    |
+| ------------------- | ------------------------------------------------------------------------------------------ |
 | `pnpm dev`          | Start the storefront at `http://localhost:3000` and the API at `http://localhost:3001/api` |
-| `pnpm build`        | Build the shared types, the API, and the storefront             |
-| `pnpm check`        | Run lint, type checks, and unit tests, then build               |
-| `pnpm test:browser` | Run the Playwright browser tests against the static storefront  |
-| `pnpm test:e2e`     | Run the API end-to-end tests against an isolated database       |
+| `pnpm build`        | Build the shared types, the API, and the storefront                                        |
+| `pnpm check`        | Check formatting, lint, type checks, and unit tests, then build                            |
+| `pnpm test:browser` | Run the Playwright browser tests against the static storefront                             |
+| `pnpm test:e2e`     | Run the API end-to-end tests against an isolated database                                  |
 
 See [Development](docs/development.md) for every script and test.
 

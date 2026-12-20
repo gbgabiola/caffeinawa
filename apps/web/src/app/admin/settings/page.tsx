@@ -1,40 +1,40 @@
-"use client";
-import { useRef, useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { SiteSettingsInput } from "@caffeinawa/types";
-import { useAuth } from "@/components/auth/AuthProvider";
-import { useSiteSettings } from "@/features/site/SiteSettingsProvider";
+'use client';
+import { useRef, useState } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import type { SiteSettingsInput } from '@caffeinawa/types';
+import { useAuth } from '@/components/auth/AuthProvider';
+import { useSiteSettings } from '@/features/site/SiteSettingsProvider';
 import {
   getAdminSiteSettings,
   updateSiteSettings,
-} from "@/features/site/site.api";
+} from '@/features/site/site.api';
 const postFields: readonly string[] = [
-  "facebookPostUrl1",
-  "facebookPostUrl2",
-  "facebookPostUrl3",
+  'facebookPostUrl1',
+  'facebookPostUrl2',
+  'facebookPostUrl3',
 ];
 const socialFields: readonly string[] = [
-  "facebookUrl",
-  "instagramUrl",
-  "tiktokUrl",
-  "xUrl",
+  'facebookUrl',
+  'instagramUrl',
+  'tiktokUrl',
+  'xUrl',
 ];
 const fields = [
-  ["homeTitle", "Homepage heading", 120],
-  ["homeDescription", "Homepage introduction", 600],
-  ["heroImageUrl", "Hero image URL", 1000],
-  ["footerTagline", "Footer description", 250],
-  ["location", "Location", 200],
-  ["contactEmail", "Email address", 254],
-  ["contactPhone", "Phone number", 16],
-  ["openingHours", "Opening hours", 300],
-  ["facebookUrl", "Facebook page URL", 500],
-  ["facebookPostUrl1", "Facebook post 1 (newest)", 1000],
-  ["facebookPostUrl2", "Facebook post 2", 1000],
-  ["facebookPostUrl3", "Facebook post 3", 1000],
-  ["instagramUrl", "Instagram profile URL", 500],
-  ["tiktokUrl", "TikTok profile URL", 500],
-  ["xUrl", "X (Twitter) profile URL", 500],
+  ['homeTitle', 'Homepage heading', 120],
+  ['homeDescription', 'Homepage introduction', 600],
+  ['heroImageUrl', 'Hero image URL', 1000],
+  ['footerTagline', 'Footer description', 250],
+  ['location', 'Location', 200],
+  ['contactEmail', 'Email address', 254],
+  ['contactPhone', 'Phone number', 16],
+  ['openingHours', 'Opening hours', 300],
+  ['facebookUrl', 'Facebook page URL', 500],
+  ['facebookPostUrl1', 'Facebook post 1 (newest)', 1000],
+  ['facebookPostUrl2', 'Facebook post 2', 1000],
+  ['facebookPostUrl3', 'Facebook post 3', 1000],
+  ['instagramUrl', 'Instagram profile URL', 500],
+  ['tiktokUrl', 'TikTok profile URL', 500],
+  ['xUrl', 'X (Twitter) profile URL', 500],
 ] as const;
 const groups: {
   title: string;
@@ -42,24 +42,24 @@ const groups: {
   names: (typeof fields)[number][0][];
 }[] = [
   {
-    title: "Homepage",
-    description: "The introduction and imagery customers see first.",
-    names: ["homeTitle", "homeDescription", "heroImageUrl", "footerTagline"],
+    title: 'Homepage',
+    description: 'The introduction and imagery customers see first.',
+    names: ['homeTitle', 'homeDescription', 'heroImageUrl', 'footerTagline'],
   },
   {
-    title: "Contact & hours",
-    description: "Help customers find and contact your café.",
-    names: ["location", "contactEmail", "contactPhone", "openingHours"],
+    title: 'Contact & hours',
+    description: 'Help customers find and contact your café.',
+    names: ['location', 'contactEmail', 'contactPhone', 'openingHours'],
   },
   {
-    title: "Social profiles",
-    description: "Show only the social accounts you use.",
-    names: ["facebookUrl", "instagramUrl", "tiktokUrl", "xUrl"],
+    title: 'Social profiles',
+    description: 'Show only the social accounts you use.',
+    names: ['facebookUrl', 'instagramUrl', 'tiktokUrl', 'xUrl'],
   },
   {
-    title: "Facebook posts",
-    description: "Choose up to three public posts for the homepage.",
-    names: ["facebookPostUrl1", "facebookPostUrl2", "facebookPostUrl3"],
+    title: 'Facebook posts',
+    description: 'Choose up to three public posts for the homepage.',
+    names: ['facebookPostUrl1', 'facebookPostUrl2', 'facebookPostUrl3'],
   },
 ];
 export default function SiteSettingsPage() {
@@ -70,7 +70,7 @@ export default function SiteSettingsPage() {
     [error, setError] = useState<string | null>(null),
     [success, setSuccess] = useState(false);
   const saving = useRef(false);
-  const key = ["admin", "site-settings"] as const;
+  const key = ['admin', 'site-settings'] as const;
   const query = useQuery({
     queryKey: key,
     queryFn: ({ signal }) => getAdminSiteSettings(accessToken!, signal),
@@ -87,7 +87,7 @@ export default function SiteSettingsPage() {
   function input(value: SiteSettingsInput): SiteSettingsInput {
     return Object.fromEntries([
       ...fields.map(([name]) => [name, value[name]]),
-      ["revision", value.revision],
+      ['revision', value.revision],
     ]) as unknown as SiteSettingsInput;
   }
   async function submit(event: React.FormEvent) {
@@ -104,7 +104,7 @@ export default function SiteSettingsPage() {
       publish(value);
       setSuccess(true);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Unable to save site details.");
+      setError(e instanceof Error ? e.message : 'Unable to save site details.');
     } finally {
       saving.current = false;
     }
@@ -126,7 +126,7 @@ export default function SiteSettingsPage() {
       </p>
       {(error || query.isError) && (
         <div role="alert" className="mt-5 text-status-error">
-          {error ?? "Unable to load site details. Please try again."}{" "}
+          {error ?? 'Unable to load site details. Please try again.'}{' '}
           <button
             type="button"
             disabled={busy}
@@ -173,14 +173,14 @@ export default function SiteSettingsPage() {
                             {label}
                           </label>
                           {[
-                            "homeTitle",
-                            "homeDescription",
-                            "openingHours",
+                            'homeTitle',
+                            'homeDescription',
+                            'openingHours',
                           ].includes(name) ? (
                             <textarea
                               id={name}
                               maxLength={max}
-                              required={name !== "openingHours"}
+                              required={name !== 'openingHours'}
                               value={current[name]}
                               onChange={(e) => {
                                 setDraft({
@@ -201,14 +201,14 @@ export default function SiteSettingsPage() {
                                 !postFields.includes(name)
                               }
                               type={
-                                name === "contactEmail"
-                                  ? "email"
-                                  : name === "contactPhone"
-                                    ? "tel"
+                                name === 'contactEmail'
+                                  ? 'email'
+                                  : name === 'contactPhone'
+                                    ? 'tel'
                                     : socialFields.includes(name) ||
                                         postFields.includes(name)
-                                      ? "url"
-                                      : "text"
+                                      ? 'url'
+                                      : 'text'
                               }
                               value={current[name]}
                               onChange={(e) => {
@@ -235,19 +235,19 @@ export default function SiteSettingsPage() {
                               full HTTPS profile URL.
                             </p>
                           )}
-                          {name === "heroImageUrl" && (
+                          {name === 'heroImageUrl' && (
                             <p className="mt-1 text-sm text-cafe-muted">
                               Use an HTTPS image URL, or /images/menu-hero.png
                               for the default image.
                             </p>
                           )}
-                          {name === "contactPhone" && (
+                          {name === 'contactPhone' && (
                             <p className="mt-1 text-sm text-cafe-muted">
                               Include the country code, for example
                               +639175478881.
                             </p>
                           )}
-                          {name === "openingHours" && (
+                          {name === 'openingHours' && (
                             <p className="mt-1 text-sm text-cafe-muted">
                               Hours are displayed to customers. Ordering is
                               opened and closed separately.
@@ -266,7 +266,7 @@ export default function SiteSettingsPage() {
               disabled={busy || !draft}
               className="rounded-full bg-cafe-primary px-5 py-3 font-medium text-cafe-on-primary disabled:opacity-50"
             >
-              {mutation.isPending ? "Saving…" : "Save details"}
+              {mutation.isPending ? 'Saving…' : 'Save details'}
             </button>
             <button
               type="button"

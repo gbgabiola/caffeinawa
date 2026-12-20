@@ -3,7 +3,11 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { Cart, PaymentProvider, StoreOrderingStatus } from '@caffeinawa/types';
+import type {
+  Cart,
+  PaymentProvider,
+  StoreOrderingStatus,
+} from '@caffeinawa/types';
 
 import CheckoutPage from './page';
 
@@ -41,7 +45,7 @@ vi.mock('@/lib/cart-events', () => ({
   notifyCartChanged: vi.fn(),
 }));
 
-vi.mock('@/lib/api/cart', async importOriginal => {
+vi.mock('@/lib/api/cart', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/lib/api/cart')>();
 
   return {
@@ -102,9 +106,15 @@ describe('Checkout payment capabilities', () => {
 
     expect(await screen.findByRole('radio', { name: /^Cash/ })).toBeChecked();
 
-    expect(screen.queryByRole('radio', { name: /^PayMongo/ })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('radio', { name: /^PayMongo/ }),
+    ).not.toBeInTheDocument();
 
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Place cash order' })).toBeEnabled());
+    await waitFor(() =>
+      expect(
+        screen.getByRole('button', { name: 'Place cash order' }),
+      ).toBeEnabled(),
+    );
   });
 
   it('offers PayMongo when enabled', async () => {
@@ -116,7 +126,9 @@ describe('Checkout payment capabilities', () => {
 
     await user.click(await screen.findByRole('radio', { name: /^PayMongo/ }));
 
-    expect(screen.getByRole('button', { name: 'Continue to PayMongo' })).toBeEnabled();
+    expect(
+      screen.getByRole('button', { name: 'Continue to PayMongo' }),
+    ).toBeEnabled();
   });
 
   it('falls back to cash when selected PayMongo becomes disabled', async () => {
@@ -130,14 +142,24 @@ describe('Checkout payment capabilities', () => {
     setMethods(['cash']);
     rerender(<CheckoutPage />);
 
-    expect(screen.queryByRole('radio', { name: /^PayMongo/ })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('radio', { name: /^PayMongo/ }),
+    ).not.toBeInTheDocument();
 
     expect(screen.getByRole('radio', { name: /^Cash/ })).toBeChecked();
 
     await user.click(screen.getByRole('button', { name: 'Place cash order' }));
 
     await waitFor(() => {
-      expect(mocks.checkoutCart).toHaveBeenCalledExactlyOnceWith('customer-token', 'customer-1', expect.objectContaining({ paymentProvider: 'cash', cartRevision: 0, idempotencyKey: expect.any(String) }));
+      expect(mocks.checkoutCart).toHaveBeenCalledExactlyOnceWith(
+        'customer-token',
+        'customer-1',
+        expect.objectContaining({
+          paymentProvider: 'cash',
+          cartRevision: 0,
+          idempotencyKey: expect.any(String),
+        }),
+      );
     });
   });
 

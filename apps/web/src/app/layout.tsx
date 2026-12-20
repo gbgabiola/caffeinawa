@@ -26,7 +26,8 @@ export const metadata: Metadata = {
     default: 'Caffeinawa',
     template: '%s | Caffeinawa',
   },
-  description: 'Discover handcrafted coffee made for every kind of coffee moment.',
+  description:
+    'Discover handcrafted coffee made for every kind of coffee moment.',
 };
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {

@@ -2,7 +2,12 @@ const DEFAULT_RETURN_PATH = '/menu';
 const PARSING_ORIGIN = 'https://caffeinawa.invalid';
 
 export function getSafeReturnPath(value: string | null | undefined): string {
-  if (!value || !value.startsWith('/') || value.startsWith('//') || value.includes('\\')) {
+  if (
+    !value ||
+    !value.startsWith('/') ||
+    value.startsWith('//') ||
+    value.includes('\\')
+  ) {
     return DEFAULT_RETURN_PATH;
   }
 

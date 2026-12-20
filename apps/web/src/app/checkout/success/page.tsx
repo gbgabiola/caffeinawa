@@ -30,17 +30,20 @@ const presentations: Record<
   pending: {
     label: 'Awaiting confirmation',
     heading: 'Your order is received.',
-    description: 'Your order is awaiting confirmation. We’re checking for updates.',
+    description:
+      'Your order is awaiting confirmation. We’re checking for updates.',
   },
   confirmed: {
     label: 'Confirmed',
     heading: 'Your order is confirmed.',
-    description: 'Your coffee moment is one step closer. Here are your order details.',
+    description:
+      'Your coffee moment is one step closer. Here are your order details.',
   },
   preparing: {
     label: 'Preparing',
     heading: 'Something good is brewing.',
-    description: 'Your order is being prepared. Check back for its latest status.',
+    description:
+      'Your order is being prepared. Check back for its latest status.',
   },
   ready: {
     label: 'Ready',
@@ -50,12 +53,14 @@ const presentations: Record<
   completed: {
     label: 'Completed',
     heading: 'Thanks for sharing a moment.',
-    description: 'Your order is complete. We look forward to your next coffee moment.',
+    description:
+      'Your order is complete. We look forward to your next coffee moment.',
   },
   cancelled: {
     label: 'Cancelled',
     heading: 'This order was cancelled.',
-    description: 'The order is marked as cancelled. This status does not confirm a refund.',
+    description:
+      'The order is marked as cancelled. This status does not confirm a refund.',
   },
 };
 
@@ -75,7 +80,11 @@ interface OrderLookupProps {
   paymentCheckoutUnavailable: boolean;
 }
 
-function OrderLookup({ orderId, accessToken, paymentCheckoutUnavailable }: OrderLookupProps) {
+function OrderLookup({
+  orderId,
+  accessToken,
+  paymentCheckoutUnavailable,
+}: OrderLookupProps) {
   const [order, setOrder] = useState<Order | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loadingOrder, setLoadingOrder] = useState(true);
@@ -106,7 +115,9 @@ function OrderLookup({ orderId, accessToken, paymentCheckoutUnavailable }: Order
 
         if (cancelled) return;
 
-        void clearResolvedCheckout(result.customerId, result.id).catch(() => undefined);
+        void clearResolvedCheckout(result.customerId, result.id).catch(
+          () => undefined,
+        );
         setOrder(result);
         setError(null);
 
@@ -127,7 +138,11 @@ function OrderLookup({ orderId, accessToken, paymentCheckoutUnavailable }: Order
         clearTimeout(deadline);
         setChecking(false);
 
-        setError(cause instanceof Error ? cause.message : 'Unable to check your order.');
+        setError(
+          cause instanceof Error
+            ? cause.message
+            : 'Unable to check your order.',
+        );
       } finally {
         if (!cancelled) {
           setLoadingOrder(false);
@@ -153,7 +168,7 @@ function OrderLookup({ orderId, accessToken, paymentCheckoutUnavailable }: Order
     setTimedOut(false);
     setChecking(true);
     setLoadingOrder(order === null);
-    setRefreshCount(count => count + 1);
+    setRefreshCount((count) => count + 1);
   }
 
   if (loadingOrder && !order) {
@@ -198,16 +213,22 @@ function OrderLookup({ orderId, accessToken, paymentCheckoutUnavailable }: Order
           <div className="px-6 py-7 sm:px-10">
             <dl className="space-y-5">
               <div>
-                <dt className="text-[11px] font-semibold uppercase tracking-wider text-cafe-muted">Order reference</dt>
+                <dt className="text-[11px] font-semibold uppercase tracking-wider text-cafe-muted">
+                  Order reference
+                </dt>
 
-                <dd className="mt-2 break-all font-mono text-sm">{order?.id ?? orderId}</dd>
+                <dd className="mt-2 break-all font-mono text-sm">
+                  {order?.id ?? orderId}
+                </dd>
               </div>
 
               {order && (
                 <div className="flex items-center justify-between gap-4 border-t border-cafe-border pt-5">
                   <dt className="text-sm font-medium">Order total</dt>
 
-                  <dd className="text-2xl font-semibold tabular-nums">{currencyFormatter.format(order.total)}</dd>
+                  <dd className="text-2xl font-semibold tabular-nums">
+                    {currencyFormatter.format(order.total)}
+                  </dd>
                 </div>
               )}
             </dl>
@@ -217,11 +238,19 @@ function OrderLookup({ orderId, accessToken, paymentCheckoutUnavailable }: Order
                 role="alert"
                 className="mt-5 rounded-xl border border-status-warning-border bg-status-warning-soft p-4 text-sm leading-7 text-status-warning"
               >
-                Your order already exists. Check the payment options below or contact the store before placing another order. This message does not confirm whether payment completed.
+                Your order already exists. Check the payment options below or
+                contact the store before placing another order. This message
+                does not confirm whether payment completed.
               </p>
             )}
 
-            {order?.status === 'pending' && <PaymentRecovery key={`${orderId}:${accessToken}`} orderId={orderId} accessToken={accessToken} />}
+            {order?.status === 'pending' && (
+              <PaymentRecovery
+                key={`${orderId}:${accessToken}`}
+                orderId={orderId}
+                accessToken={accessToken}
+              />
+            )}
 
             {checking && order && (
               <p role="status" className="mt-5 text-sm text-cafe-muted">
@@ -243,7 +272,8 @@ function OrderLookup({ orderId, accessToken, paymentCheckoutUnavailable }: Order
                 role="status"
                 className="mt-5 rounded-xl border border-cafe-border bg-cafe-cream p-4 text-sm leading-7 text-cafe-brown"
               >
-                We&apos;re still waiting for an update. You can check again without placing another order.
+                We&apos;re still waiting for an update. You can check again
+                without placing another order.
               </div>
             )}
 
@@ -279,7 +309,8 @@ function OrderLookup({ orderId, accessToken, paymentCheckoutUnavailable }: Order
 function SuccessContent() {
   const searchParams = useSearchParams();
   const orderId = searchParams.get('orderId');
-  const paymentCheckoutUnavailable = searchParams.get('paymentCheckout') === 'unavailable';
+  const paymentCheckoutUnavailable =
+    searchParams.get('paymentCheckout') === 'unavailable';
 
   const { customer, accessToken, isAuthenticated, isLoading } = useAuth();
 

@@ -20,13 +20,18 @@ export default function StoreOrderingPanel() {
       return updateStoreOrdering(accessToken, acceptingOrders);
     },
     retry: false,
-    onSuccess: result => {
+    onSuccess: (result) => {
       queryClient.setQueryData(['store', 'ordering'], result);
     },
   });
 
   async function toggleOrdering() {
-    if (!accessToken || !ordering.data || ordering.isError || mutation.isPending) {
+    if (
+      !accessToken ||
+      !ordering.data ||
+      ordering.isError ||
+      mutation.isPending
+    ) {
       return;
     }
 
@@ -38,14 +43,20 @@ export default function StoreOrderingPanel() {
   }
 
   return (
-    <section aria-labelledby="ordering-control-heading" className="mt-8 rounded-xl border border-cafe-border bg-cafe-paper p-6">
-      <h2 id="ordering-control-heading" className="text-lg font-semibold text-cafe-espresso">
+    <section
+      aria-labelledby="ordering-control-heading"
+      className="mt-8 rounded-xl border border-cafe-border bg-cafe-paper p-6"
+    >
+      <h2
+        id="ordering-control-heading"
+        className="text-lg font-semibold text-cafe-espresso"
+      >
         Store ordering
       </h2>
 
       <p className="mt-2 text-sm leading-6 text-cafe-muted">
-        Control whether customers can place new orders. Closing does not cancel existing orders or stop payment
-        processing.
+        Control whether customers can place new orders. Closing does not cancel
+        existing orders or stop payment processing.
       </p>
 
       {ordering.isPending ? (
@@ -70,7 +81,9 @@ export default function StoreOrderingPanel() {
       ) : (
         <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
           <p role="status" className="text-sm font-semibold text-cafe-espresso">
-            {ordering.data.acceptingOrders ? 'Open — accepting new orders' : 'Closed — browsing only'}
+            {ordering.data.acceptingOrders
+              ? 'Open — accepting new orders'
+              : 'Closed — browsing only'}
           </p>
 
           <button
@@ -79,7 +92,11 @@ export default function StoreOrderingPanel() {
             disabled={!accessToken || mutation.isPending}
             className="min-h-11 rounded-lg bg-cafe-primary px-5 text-sm font-semibold text-cafe-on-primary hover:bg-cafe-primary-hover disabled:opacity-50"
           >
-            {mutation.isPending ? 'Saving...' : ordering.data.acceptingOrders ? 'Close ordering' : 'Open ordering'}
+            {mutation.isPending
+              ? 'Saving...'
+              : ordering.data.acceptingOrders
+                ? 'Close ordering'
+                : 'Open ordering'}
           </button>
         </div>
       )}

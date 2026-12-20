@@ -18,14 +18,17 @@
     "dev": "turbo dev",
     "build": "turbo build",
     "lint": "turbo lint",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "typecheck": "turbo typecheck",
     "test": "turbo test",
-    "check": "turbo lint typecheck test build --concurrency=1",
+    "check": "pnpm format:check && turbo lint typecheck test build --concurrency=1",
     "test:browser": "pnpm --filter web test:browser",
     "test:e2e": "pnpm --filter api test:e2e",
     "clean": "turbo clean"
   },
   "devDependencies": {
+    "prettier": "3.10.3",
     "turbo": "2.11.10"
   }
 }

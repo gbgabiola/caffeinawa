@@ -14,7 +14,7 @@ const mocks = vi.hoisted(() => ({
   updateCurrentCustomer: vi.fn(),
 }));
 
-vi.mock('@/lib/api/auth', async importOriginal => {
+vi.mock('@/lib/api/auth', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/lib/api/auth')>();
 
   return {
@@ -101,7 +101,9 @@ beforeEach(() => {
   mocks.updateCurrentCustomer.mockReset();
 });
 
-afterEach(() => { vi.useRealTimers(); });
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 function sessionToken(exp: number) {
   return `e30.${window.btoa(JSON.stringify({ exp }))}.signature`;
@@ -109,7 +111,10 @@ function sessionToken(exp: number) {
 
 describe('AuthProvider session synchronization', () => {
   it('clears a stored expired token without waiting for the API', () => {
-    window.localStorage.setItem(TOKEN_KEY, sessionToken(Math.floor(Date.now() / 1000) - 1));
+    window.localStorage.setItem(
+      TOKEN_KEY,
+      sessionToken(Math.floor(Date.now() / 1000) - 1),
+    );
     mocks.getCurrentCustomer.mockImplementation(() => new Promise(() => {}));
     renderSession();
     expect(screen.getByText('Signed out')).toBeInTheDocument();
@@ -125,7 +130,9 @@ describe('AuthProvider session synchronization', () => {
     mocks.getCurrentCustomer.mockImplementation(() => new Promise(() => {}));
     renderSession();
     const signal = mocks.getCurrentCustomer.mock.calls[0][1] as AbortSignal;
-    await act(async () => { await vi.advanceTimersByTimeAsync(5000); });
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(5000);
+    });
     expect(screen.getByText('Signed out')).toBeInTheDocument();
     expect(signal.aborted).toBe(true);
     expect(window.localStorage.getItem(TOKEN_KEY)).toBeNull();
@@ -141,7 +148,9 @@ describe('AuthProvider session synchronization', () => {
     await act(async () => {});
     expect(screen.getByText('Customer One')).toBeInTheDocument();
     vi.setSystemTime(now + 60000);
-    act(() => { window.dispatchEvent(new Event('focus')); });
+    act(() => {
+      window.dispatchEvent(new Event('focus'));
+    });
     expect(screen.getByText('Signed out')).toBeInTheDocument();
   });
 
@@ -153,8 +162,12 @@ describe('AuthProvider session synchronization', () => {
     mocks.getCurrentCustomer.mockResolvedValue(firstCustomer);
     renderSession();
     await act(async () => {});
-    act(() => { changeTokenFromAnotherTab(sessionToken(now / 1000 + 60)); });
-    await act(async () => { await vi.advanceTimersByTimeAsync(5000); });
+    act(() => {
+      changeTokenFromAnotherTab(sessionToken(now / 1000 + 60));
+    });
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(5000);
+    });
     expect(screen.getByText('Customer One')).toBeInTheDocument();
     expect(window.localStorage.getItem(TOKEN_KEY)).not.toBeNull();
   });
@@ -168,7 +181,10 @@ describe('AuthProvider session synchronization', () => {
 
     expect(await screen.findByText('Customer One')).toBeInTheDocument();
 
-    expect(mocks.getCurrentCustomer).toHaveBeenCalledExactlyOnceWith('token-one', expect.any(AbortSignal));
+    expect(mocks.getCurrentCustomer).toHaveBeenCalledExactlyOnceWith(
+      'token-one',
+      expect.any(AbortSignal),
+    );
   });
 
   it('signs out when another tab removes the token', async () => {
@@ -196,11 +212,13 @@ describe('AuthProvider session synchronization', () => {
       throw new Error('Resolver was not initialized.');
     };
 
-    const secondRequest = new Promise<typeof secondCustomer>(resolve => {
+    const secondRequest = new Promise<typeof secondCustomer>((resolve) => {
       finishSecondRequest = resolve;
     });
 
-    mocks.getCurrentCustomer.mockResolvedValueOnce(firstCustomer).mockReturnValueOnce(secondRequest);
+    mocks.getCurrentCustomer
+      .mockResolvedValueOnce(firstCustomer)
+      .mockReturnValueOnce(secondRequest);
 
     renderSession();
 
@@ -228,7 +246,7 @@ describe('AuthProvider session synchronization', () => {
       throw new Error('Resolver was not initialized.');
     };
 
-    const firstRequest = new Promise<typeof firstCustomer>(resolve => {
+    const firstRequest = new Promise<typeof firstCustomer>((resolve) => {
       finishFirstRequest = resolve;
     });
 
@@ -256,17 +274,22 @@ describe('AuthProvider session synchronization', () => {
   it('reloads the customer when another tab announces a profile update', async () => {
     window.localStorage.setItem(TOKEN_KEY, 'token-one');
 
-    mocks.getCurrentCustomer.mockResolvedValueOnce(firstCustomer).mockResolvedValueOnce({
-      ...firstCustomer,
-      name: 'Updated Customer',
-    });
+    mocks.getCurrentCustomer
+      .mockResolvedValueOnce(firstCustomer)
+      .mockResolvedValueOnce({
+        ...firstCustomer,
+        name: 'Updated Customer',
+      });
 
     renderSession();
 
     await screen.findByText('Customer One');
 
     act(() => {
-      window.localStorage.setItem('caffeinawa_profile_updated', 'test-profile-update');
+      window.localStorage.setItem(
+        'caffeinawa_profile_updated',
+        'test-profile-update',
+      );
 
       window.dispatchEvent(
         new StorageEvent('storage', {
@@ -311,10 +334,16 @@ describe('AuthProvider session synchronization', () => {
 
       expect(await screen.findByText('Updated Customer')).toBeInTheDocument();
 
-      expect(mocks.updateCurrentCustomer).toHaveBeenCalledExactlyOnceWith('token-one', { name: 'Updated Customer' });
+      expect(mocks.updateCurrentCustomer).toHaveBeenCalledExactlyOnceWith(
+        'token-one',
+        { name: 'Updated Customer' },
+      );
 
       await waitFor(() => {
-        expect(storageSpy).toHaveBeenCalledWith('caffeinawa_profile_updated', expect.any(String));
+        expect(storageSpy).toHaveBeenCalledWith(
+          'caffeinawa_profile_updated',
+          expect.any(String),
+        );
       });
     } finally {
       storageSpy.mockRestore();
@@ -332,7 +361,9 @@ describe('AuthProvider session synchronization', () => {
 
     renderSession();
 
-    expect(await screen.findByRole('alert')).toHaveTextContent("We couldn't check your account.");
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      "We couldn't check your account.",
+    );
 
     expect(window.localStorage.getItem(TOKEN_KEY)).toBe('token-one');
 
@@ -348,7 +379,9 @@ describe('AuthProvider session synchronization', () => {
   it('clears the session when the API returns 401', async () => {
     window.localStorage.setItem(TOKEN_KEY, 'token-one');
 
-    mocks.getCurrentCustomer.mockRejectedValue(new AuthRequestError(401, 'Session expired'));
+    mocks.getCurrentCustomer.mockRejectedValue(
+      new AuthRequestError(401, 'Session expired'),
+    );
 
     renderSession();
 
@@ -371,7 +404,10 @@ describe('AuthProvider session synchronization', () => {
     await screen.findByText('Customer One');
 
     act(() => {
-      window.localStorage.setItem('caffeinawa_profile_updated', 'background-refresh');
+      window.localStorage.setItem(
+        'caffeinawa_profile_updated',
+        'background-refresh',
+      );
 
       window.dispatchEvent(
         new StorageEvent('storage', {

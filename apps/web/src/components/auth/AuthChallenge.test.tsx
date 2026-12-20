@@ -4,7 +4,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import AuthChallenge from './AuthChallenge';
 
 vi.mock('next/script', () => ({
-  default: ({ onReady, onError }: { onReady: () => void; onError: () => void }) => (
+  default: ({
+    onReady,
+    onError,
+  }: {
+    onReady: () => void;
+    onError: () => void;
+  }) => (
     <>
       <button onClick={onReady}>Load security script</button>
       <button onClick={onError}>Fail security script</button>
@@ -30,9 +36,13 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 async function mountWidget() {
-  fetchMock.mockResolvedValueOnce(Response.json({ enabled: true, siteKey: 'public-key' }));
+  fetchMock.mockResolvedValueOnce(
+    Response.json({ enabled: true, siteKey: 'public-key' }),
+  );
   const view = render(<AuthChallenge action="register" onChange={changed} />);
-  await userEvent.click(await screen.findByRole('button', { name: 'Load security script' }));
+  await userEvent.click(
+    await screen.findByRole('button', { name: 'Load security script' }),
+  );
   await waitFor(() => expect(widgetRender).toHaveBeenCalledOnce());
   return { ...view, callbacks: widgetRender.mock.calls[0]![1] };
 }
@@ -41,11 +51,19 @@ describe('AuthChallenge', () => {
   it('waits for API configuration and never invents a bypass on failure', async () => {
     fetchMock.mockRejectedValueOnce(new Error('network'));
     render(<AuthChallenge action="login" onChange={changed} />);
-    expect(await screen.findByRole('alert')).toHaveTextContent('Unable to load');
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Unable to load',
+    );
     expect(changed).not.toHaveBeenCalledWith({ ready: true });
-    fetchMock.mockResolvedValueOnce(Response.json({ enabled: false, siteKey: null }));
-    await userEvent.click(screen.getByRole('button', { name: 'Retry security check' }));
-    await waitFor(() => expect(changed).toHaveBeenLastCalledWith({ ready: true }));
+    fetchMock.mockResolvedValueOnce(
+      Response.json({ enabled: false, siteKey: null }),
+    );
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Retry security check' }),
+    );
+    await waitFor(() =>
+      expect(changed).toHaveBeenLastCalledWith({ ready: true }),
+    );
     expect(widgetRender).not.toHaveBeenCalled();
   });
   it('allows a slow server response without enabling sign-in early', async () => {
@@ -53,7 +71,7 @@ describe('AuthChallenge', () => {
     let finish!: (value: Response) => void;
     fetchMock.mockImplementationOnce(
       () =>
-        new Promise(resolve => {
+        new Promise((resolve) => {
           finish = resolve;
         }),
     );
@@ -75,11 +93,17 @@ describe('AuthChallenge', () => {
   it('keeps a bounded configuration deadline and fails closed when it expires', async () => {
     vi.useFakeTimers();
     const deadline = new AbortController();
-    const timeout = vi.spyOn(AbortSignal, 'timeout').mockReturnValue(deadline.signal);
+    const timeout = vi
+      .spyOn(AbortSignal, 'timeout')
+      .mockReturnValue(deadline.signal);
     fetchMock.mockImplementationOnce(
       (_url, options) =>
         new Promise((_resolve, reject) => {
-          options?.signal?.addEventListener('abort', () => reject(new Error('timeout')), { once: true });
+          options?.signal?.addEventListener(
+            'abort',
+            () => reject(new Error('timeout')),
+            { once: true },
+          );
         }),
     );
     await act(async () => {
@@ -96,10 +120,18 @@ describe('AuthChallenge', () => {
   });
   it('uses the configured key and action, then expires the successful token', async () => {
     const { callbacks } = await mountWidget();
-    expect(callbacks).toMatchObject({ sitekey: 'public-key', action: 'register', size: 'compact', theme: 'auto' });
+    expect(callbacks).toMatchObject({
+      sitekey: 'public-key',
+      action: 'register',
+      size: 'compact',
+      theme: 'auto',
+    });
     expect(changed).not.toHaveBeenCalled();
     act(() => callbacks.callback('one-use-token'));
-    expect(changed).toHaveBeenLastCalledWith({ ready: true, token: 'one-use-token' });
+    expect(changed).toHaveBeenLastCalledWith({
+      ready: true,
+      token: 'one-use-token',
+    });
     act(() => callbacks['expired-callback']());
     expect(changed).toHaveBeenLastCalledWith({ ready: false });
     expect(screen.getByRole('alert')).toHaveTextContent('expired');
@@ -108,13 +140,17 @@ describe('AuthChallenge', () => {
     const { callbacks } = await mountWidget();
     act(() => callbacks['error-callback']());
     expect(changed).toHaveBeenLastCalledWith({ ready: false });
-    await userEvent.click(screen.getByRole('button', { name: 'Fail security script' }));
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Fail security script' }),
+    );
     expect(screen.getByRole('alert')).toHaveTextContent('unavailable');
   });
   it('offers a retry when the third-party script never loads', async () => {
     vi.useFakeTimers();
     delete window.turnstile;
-    fetchMock.mockResolvedValueOnce(Response.json({ enabled: true, siteKey: 'public-key' }));
+    fetchMock.mockResolvedValueOnce(
+      Response.json({ enabled: true, siteKey: 'public-key' }),
+    );
     await act(async () => {
       render(<AuthChallenge action="login" onChange={changed} />);
     });

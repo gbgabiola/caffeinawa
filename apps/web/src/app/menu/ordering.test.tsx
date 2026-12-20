@@ -73,17 +73,27 @@ describe('Menu ordering notice', () => {
 
     render(<MenuPage />);
 
-    expect(await screen.findByText(/Ordering is currently closed/)).toBeInTheDocument();
+    expect(
+      await screen.findByText(/Ordering is currently closed/),
+    ).toBeInTheDocument();
 
-    expect(await screen.findByRole('heading', { name: 'House Espresso' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: 'House Espresso' }),
+    ).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Matcha' }));
 
-    expect(screen.getByRole('heading', { name: 'Matcha Latte' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: 'Matcha Latte' }),
+    ).toBeInTheDocument();
 
-    expect(screen.queryByRole('heading', { name: 'House Espresso' })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('heading', { name: 'House Espresso' }),
+    ).not.toBeInTheDocument();
 
-    expect(screen.getByText(/Ordering is currently closed/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/Ordering is currently closed/),
+    ).toBeInTheDocument();
   });
 
   it('keeps the menu searchable when availability cannot be loaded', async () => {
@@ -93,16 +103,23 @@ describe('Menu ordering notice', () => {
 
     render(<MenuPage />);
 
-    expect(await screen.findByRole('alert', {}, { timeout: 5_000 })).toHaveTextContent(
-      "We couldn't check whether ordering is open.",
-    );
+    expect(
+      await screen.findByRole('alert', {}, { timeout: 5_000 }),
+    ).toHaveTextContent("We couldn't check whether ordering is open.");
 
     await screen.findByRole('heading', { name: 'House Espresso' });
 
-    await user.type(screen.getByRole('searchbox', { name: 'Search the menu' }), 'Matcha');
+    await user.type(
+      screen.getByRole('searchbox', { name: 'Search the menu' }),
+      'Matcha',
+    );
 
-    expect(screen.getByRole('heading', { name: 'Matcha Latte' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: 'Matcha Latte' }),
+    ).toBeInTheDocument();
 
-    expect(screen.queryByRole('heading', { name: 'House Espresso' })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('heading', { name: 'House Espresso' }),
+    ).not.toBeInTheDocument();
   });
 });

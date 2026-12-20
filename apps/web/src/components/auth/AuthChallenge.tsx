@@ -52,12 +52,16 @@ export default function AuthChallenge({
       try {
         const response = await fetch(`${API_URL}/auth/security`, {
           cache: 'no-store',
-          signal: AbortSignal.any([controller.signal, AbortSignal.timeout(75000)]),
+          signal: AbortSignal.any([
+            controller.signal,
+            AbortSignal.timeout(75000),
+          ]),
         });
         if (!response.ok) throw new Error();
         const value: unknown = await response.json();
         if (controller.signal.aborted) return;
-        if (!value || typeof value !== 'object' || !('enabled' in value)) throw new Error();
+        if (!value || typeof value !== 'object' || !('enabled' in value))
+          throw new Error();
         if (value.enabled === false) {
           onChange({ ready: true });
           setLoading(false);
@@ -101,7 +105,7 @@ export default function AuthChallenge({
           action,
           theme: 'auto',
           size: 'compact',
-          callback: token => {
+          callback: (token) => {
             if (active) {
               setError('');
               setLoading(false);
@@ -182,7 +186,7 @@ export default function AuthChallenge({
               setSlow(false);
               setError('');
               setSiteKey(null);
-              setAttempt(value => value + 1);
+              setAttempt((value) => value + 1);
             }}
           >
             Retry security check

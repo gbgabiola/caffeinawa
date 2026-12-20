@@ -14,10 +14,17 @@ function parseErrorMessage(status: number, body: string): string {
   if (body) {
     try {
       const parsed: unknown = JSON.parse(body);
-      if (typeof parsed === 'object' && parsed !== null && 'message' in parsed) {
+      if (
+        typeof parsed === 'object' &&
+        parsed !== null &&
+        'message' in parsed
+      ) {
         const message = parsed.message;
         if (typeof message === 'string') return message;
-        if (Array.isArray(message) && message.every(item => typeof item === 'string')) {
+        if (
+          Array.isArray(message) &&
+          message.every((item) => typeof item === 'string')
+        ) {
           return message.join(', ');
         }
       }
@@ -48,7 +55,11 @@ export function buildQueryString(query: AdminListQuery): string {
   return queryString ? `?${queryString}` : '';
 }
 
-export async function adminRequest<T>(accessToken: string, path: string, options: RequestInit = {}): Promise<T> {
+export async function adminRequest<T>(
+  accessToken: string,
+  path: string,
+  options: RequestInit = {},
+): Promise<T> {
   const response = await fetch(`${API_URL}${path}`, {
     ...options,
     headers: {
@@ -60,7 +71,10 @@ export async function adminRequest<T>(accessToken: string, path: string, options
   });
   const body = await response.text();
   if (!response.ok) {
-    throw new ApiError(parseErrorMessage(response.status, body), response.status);
+    throw new ApiError(
+      parseErrorMessage(response.status, body),
+      response.status,
+    );
   }
   if (!body) return undefined as T;
   return JSON.parse(body) as T;

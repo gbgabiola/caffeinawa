@@ -5,7 +5,9 @@ export const CART_CHANGED_EVENT = 'caffeinawa:cart-changed';
 
 export function notifyCartChanged(customerId: string, cart?: Cart): void {
   try {
-    window.dispatchEvent(new CustomEvent(CART_CHANGED_EVENT, { detail: { customerId, cart } }));
+    window.dispatchEvent(
+      new CustomEvent(CART_CHANGED_EVENT, { detail: { customerId, cart } }),
+    );
     window.localStorage.setItem(
       CART_CHANGED_KEY,
       JSON.stringify({
@@ -19,7 +21,10 @@ export function notifyCartChanged(customerId: string, cart?: Cart): void {
   }
 }
 
-export function isCartChangeForCustomer(event: Pick<StorageEvent, 'key' | 'newValue'>, customerId: string): boolean {
+export function isCartChangeForCustomer(
+  event: Pick<StorageEvent, 'key' | 'newValue'>,
+  customerId: string,
+): boolean {
   if (event.key !== CART_CHANGED_KEY || event.newValue === null) {
     return false;
   }
@@ -28,7 +33,10 @@ export function isCartChangeForCustomer(event: Pick<StorageEvent, 'key' | 'newVa
     const payload: unknown = JSON.parse(event.newValue);
 
     return (
-      typeof payload === 'object' && payload !== null && 'customerId' in payload && payload.customerId === customerId
+      typeof payload === 'object' &&
+      payload !== null &&
+      'customerId' in payload &&
+      payload.customerId === customerId
     );
   } catch {
     return false;

@@ -59,7 +59,11 @@ function CustomerOrders({ accessToken }: CustomerOrdersProps) {
         }
       } catch (cause) {
         if (!cancelled) {
-          setError(cause instanceof Error ? cause.message : 'Unable to load your orders.');
+          setError(
+            cause instanceof Error
+              ? cause.message
+              : 'Unable to load your orders.',
+          );
         }
       } finally {
         if (!cancelled) {
@@ -95,14 +99,18 @@ function CustomerOrders({ accessToken }: CustomerOrdersProps) {
       const result = await getOrderPage(accessToken, meta.page + 1);
       if (current !== generation.current) return;
       // New orders shift offset pages, so skip any order already shown.
-      const shown = new Set(orders.map(order => order.id));
-      const older = result.data.filter(order => !shown.has(order.id));
+      const shown = new Set(orders.map((order) => order.id));
+      const older = result.data.filter((order) => !shown.has(order.id));
       focusOrderId.current = older[0]?.id ?? null;
       setOrders([...orders, ...older]);
       setMeta(result.meta);
     } catch (cause) {
       if (current === generation.current) {
-        setLoadMoreError(cause instanceof Error ? cause.message : 'Unable to load older orders.');
+        setLoadMoreError(
+          cause instanceof Error
+            ? cause.message
+            : 'Unable to load older orders.',
+        );
       }
     } finally {
       if (current === generation.current) setLoadingMore(false);
@@ -114,12 +122,14 @@ function CustomerOrders({ accessToken }: CustomerOrdersProps) {
   return (
     <>
       <div className="mt-6 flex items-center justify-between gap-4">
-        <p className="text-sm text-cafe-muted">Dates are shown in Philippine time.</p>
+        <p className="text-sm text-cafe-muted">
+          Dates are shown in Philippine time.
+        </p>
 
         <button
           type="button"
           disabled={loading}
-          onClick={() => setRefreshCount(count => count + 1)}
+          onClick={() => setRefreshCount((count) => count + 1)}
           className="min-h-11 rounded-full border border-cafe-border px-5 text-sm font-semibold hover:bg-cafe-soft disabled:opacity-50"
         >
           Refresh orders
@@ -141,7 +151,7 @@ function CustomerOrders({ accessToken }: CustomerOrdersProps) {
 
           <button
             type="button"
-            onClick={() => setRefreshCount(count => count + 1)}
+            onClick={() => setRefreshCount((count) => count + 1)}
             className="mt-5 min-h-11 rounded-full bg-cafe-primary px-6 text-sm font-semibold text-cafe-on-primary hover:bg-cafe-primary-hover"
           >
             Try again
@@ -151,7 +161,9 @@ function CustomerOrders({ accessToken }: CustomerOrdersProps) {
         <section className="mt-6 rounded-3xl border border-cafe-border bg-cafe-paper px-6 py-14 text-center">
           <h2 className="font-display text-3xl">Your first order awaits.</h2>
 
-          <p className="mt-3 text-sm leading-7 text-cafe-muted">Your orders will appear here after checkout.</p>
+          <p className="mt-3 text-sm leading-7 text-cafe-muted">
+            Your orders will appear here after checkout.
+          </p>
 
           <Link
             href="/menu"
@@ -163,8 +175,11 @@ function CustomerOrders({ accessToken }: CustomerOrdersProps) {
         </section>
       ) : (
         <ul aria-label="Your orders" className="mt-6 space-y-4">
-          {orders.map(order => {
-            const drinkCount = order.items.reduce((total, item) => total + item.quantity, 0);
+          {orders.map((order) => {
+            const drinkCount = order.items.reduce(
+              (total, item) => total + item.quantity,
+              0,
+            );
 
             return (
               <li key={order.id}>
@@ -173,10 +188,15 @@ function CustomerOrders({ accessToken }: CustomerOrdersProps) {
                     <div>
                       <h2 className="text-sm font-semibold">
                         Order reference
-                        <span className="mt-2 block break-all font-mono text-xs font-normal">{order.id}</span>
+                        <span className="mt-2 block break-all font-mono text-xs font-normal">
+                          {order.id}
+                        </span>
                       </h2>
 
-                      <time dateTime={order.createdAt} className="mt-3 block text-sm text-cafe-muted">
+                      <time
+                        dateTime={order.createdAt}
+                        className="mt-3 block text-sm text-cafe-muted"
+                      >
                         {philippineDateTime.format(new Date(order.createdAt))}
                       </time>
                     </div>
@@ -194,7 +214,7 @@ function CustomerOrders({ accessToken }: CustomerOrdersProps) {
 
                   <ul className="mt-4 space-y-1 text-sm text-cafe-muted">
                     {order.items
-                      .filter(i => i.drink)
+                      .filter((i) => i.drink)
                       .map((item, index) => (
                         <li key={index}>
                           {item.quantity} × {drinkDescription(item.drink!)}
@@ -207,11 +227,13 @@ function CustomerOrders({ accessToken }: CustomerOrdersProps) {
                         {drinkCount} {drinkCount === 1 ? 'drink' : 'drinks'}
                       </p>
 
-                      <p className="mt-1 text-xl font-semibold tabular-nums">{currencyFormatter.format(order.total)}</p>
+                      <p className="mt-1 text-xl font-semibold tabular-nums">
+                        {currencyFormatter.format(order.total)}
+                      </p>
                     </div>
 
                     <Link
-                      ref={link => {
+                      ref={(link) => {
                         if (link) orderLinks.current.set(order.id, link);
                         return () => {
                           orderLinks.current.delete(order.id);
@@ -294,15 +316,23 @@ export default function OrdersPage() {
   return (
     <main className="flex-1 bg-cafe-cream text-cafe-espresso">
       <div className="mx-auto max-w-4xl px-5 py-10 sm:px-8 sm:py-14">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-cafe-accent">Your coffee moments</p>
-
-        <h1 className="mt-3 font-display text-4xl tracking-[-0.04em] sm:text-5xl">Your orders.</h1>
-
-        <p className="mt-4 text-sm leading-7 text-cafe-muted">
-          Check an existing order before starting another checkout. Order status does not confirm payment or a refund.
+        <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-cafe-accent">
+          Your coffee moments
         </p>
 
-        <CustomerOrders key={`${customer.id}:${accessToken}`} accessToken={accessToken} />
+        <h1 className="mt-3 font-display text-4xl tracking-[-0.04em] sm:text-5xl">
+          Your orders.
+        </h1>
+
+        <p className="mt-4 text-sm leading-7 text-cafe-muted">
+          Check an existing order before starting another checkout. Order status
+          does not confirm payment or a refund.
+        </p>
+
+        <CustomerOrders
+          key={`${customer.id}:${accessToken}`}
+          accessToken={accessToken}
+        />
       </div>
     </main>
   );

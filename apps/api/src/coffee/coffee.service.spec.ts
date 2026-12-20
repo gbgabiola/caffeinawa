@@ -81,18 +81,16 @@ describe('Non-coffee add-on configuration', () => {
     const update = vi.fn();
     const service = new CoffeeService({
       coffee: {
-        findUnique: vi
-          .fn()
-          .mockResolvedValue({
-            id: 'coffee',
-            name: 'Latte',
-            description: '',
-            category: 'coffee',
-            price: new Prisma.Decimal(99),
-            imageUrl: null,
-            available: true,
-            options,
-          }),
+        findUnique: vi.fn().mockResolvedValue({
+          id: 'coffee',
+          name: 'Latte',
+          description: '',
+          category: 'coffee',
+          price: new Prisma.Decimal(99),
+          imageUrl: null,
+          available: true,
+          options,
+        }),
         update,
       },
     } as unknown as PrismaService);
