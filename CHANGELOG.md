@@ -16,3 +16,114 @@
 ### Performance Improvements
 
 * **admin:** wait for a typing pause before searching lists ([#52](https://github.com/gbgabiola/caffeinawa/issues/52)) ([8e102ed](https://github.com/gbgabiola/caffeinawa/commit/8e102ed9940c1d2354ef0eef73051071d271889d))
+
+## [0.12.2](https://github.com/gbgabiola/caffeinawa/compare/v0.12.1...v0.12.2) (2026-12-18)
+
+- Keep keyboard focus in the customer editor when starting, saving or cancelling an edit.
+- Name each customer Edit button for screen readers.
+
+## [0.12.1](https://github.com/gbgabiola/caffeinawa/compare/v0.12.0...v0.12.1) (2026-12-18)
+
+- Refresh orders, payments and customers together after admin changes, so settled cash payments show confirmed orders immediately.
+- Announce customer and drink save results to screen readers.
+
+## [0.12.0](https://github.com/gbgabiola/caffeinawa/compare/v0.11.2...v0.12.0) (2026-12-08)
+
+- Dedicated CMS-style workspace with grouped navigation and a mobile drawer.
+- Dashboard shortcuts for content, orders, payments and customers.
+- Organized site-editing sections with consistent light and dark themes.
+
+## [0.11.2](https://github.com/gbgabiola/caffeinawa/compare/v0.11.1...v0.11.2) (2026-12-07)
+
+- Update API dependencies to patched compatible versions.
+- Correct password-hash encoding while preserving existing-hash verification.
+- Rename the README counter to Repo Views.
+
+## [0.11.1](https://github.com/gbgabiola/caffeinawa/compare/v0.11.0...v0.11.1) (2026-12-01)
+
+- Load Menu customization styles when opening Menu to avoid unused stylesheet preload warnings.
+
+## [0.11.0](https://github.com/gbgabiola/caffeinawa/compare/v0.10.2...v0.11.0) (2026-12-01)
+
+- Cloudflare Turnstile checks for sign-in and registration.
+- Email ownership verification for new and existing accounts.
+- Expiring verification links, limited resends and password-protected email changes.
+- Clearer security-check loading during API startup.
+
+## [0.10.2](https://github.com/gbgabiola/caffeinawa/compare/v0.10.1...v0.10.2) (2026-11-30)
+
+- Replace box highlights and button scaling with slight color feedback.
+- Add input hover and focus feedback.
+- Trim READMEs to essential setup, configuration and operations.
+
+## [0.10.1](https://github.com/gbgabiola/caffeinawa/compare/v0.10.0...v0.10.1) (2026-11-30)
+
+- Consistent hover and press feedback for customer and admin actions.
+- Subtle highlights for menu and dashboard cards.
+- Keyboard focus and reduced-motion support.
+
+## [0.10.0](https://github.com/gbgabiola/caffeinawa/compare/v0.9.0...v0.10.0) (2026-11-30)
+
+- Concise menu cards with responsive photo layouts.
+- Desktop customization popup and mobile bottom sheet.
+- Drink options, quantities and live price totals.
+- Keyboard focus handling and shared cart updates.
+
+## [0.9.0](https://github.com/gbgabiola/caffeinawa/compare/v0.8.0...v0.9.0) (2026-11-30)
+
+- Admin-managed Facebook posts and reels on Home.
+- Streamlined Menu without the duplicate hero.
+- Consistent pointer cursors for enabled links and controls.
+
+## [0.8.0](https://github.com/gbgabiola/caffeinawa/compare/v0.7.0...v0.8.0) (2026-11-30)
+
+- Shared cart counts and a floating menu shortcut.
+- Cold-only fruit delights, no Non-coffee add-ons, and readable category labels.
+- Optional Facebook, Instagram, TikTok and X profile icons.
+- Clearer payment checks and review guidance.
+
+## [0.7.0](https://github.com/gbgabiola/caffeinawa/compare/v0.6.0...v0.7.0) (2026-11-29)
+
+- Load all 13 menu drinks with 12 oz/22 oz prices, hot/cold choices and add-ons.
+- Host illustrative product photos in Cloudinary.
+- Replace migration history with one clean baseline after the coordinated database reset.
+
+## [0.6.0](https://github.com/gbgabiola/caffeinawa/compare/v0.5.0...v0.6.0) (2026-11-29)
+
+- Configure 12 oz and 22 oz prices, temperatures and add-ons per drink.
+- Edit homepage and contact details in admin.
+- Remove rejected feasibility workspaces.
+
+## [0.5.0](https://github.com/gbgabiola/caffeinawa/compare/v0.4.1...v0.5.0) (2026-11-24)
+
+- Add system-default sun and moon themes.
+
+## [0.4.1](https://github.com/gbgabiola/caffeinawa/compare/v0.4.0...v0.4.1) (2026-11-24)
+
+- Remove the logo background and borders.
+
+## [0.4.0](https://github.com/gbgabiola/caffeinawa/compare/v0.3.1...v0.4.0) (2026-11-24)
+
+- Add the original brand logo and favicon.
+
+## [0.3.1](https://github.com/gbgabiola/caffeinawa/compare/v0.3.0...v0.3.1) (2026-11-24)
+
+- Replace the footer license text with a Facebook link.
+
+## [0.3.0](https://github.com/gbgabiola/caffeinawa/compare/v0.2.0...v0.3.0) (2026-11-24)
+
+- Add a contact footer and the MIT license.
+
+## [0.2.0](https://github.com/gbgabiola/caffeinawa/compare/v0.1.0...v0.2.0) (2026-11-23)
+
+- Attach admin drink photos through Cloudinary, with safe classification of upload and decoding failures.
+- Include roles in admin customer responses.
+- Clear expired sessions without waiting for the API.
+- Patch Express, Next.js 16.4.5, and source-map-js.
+- Remove unused Nest deployment tooling and consolidate the documentation.
+
+## [0.1.0](https://github.com/gbgabiola/caffeinawa/releases/tag/v0.1.0) (2026-11-22)
+
+- Initial development baseline: customer accounts, the menu, carts, cash and PayMongo checkout, order history, and admin tools.
+- Enforce cart quantity limits, recover checkouts with durable request idempotency, and validate signed PayMongo webhooks.
+- Rate-limit authentication by client IP and isolate the end-to-end test database.

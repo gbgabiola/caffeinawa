@@ -1,76 +1,57 @@
-name: CI
+name: Caffeinawa validation
 
 on:
-  push:
   pull_request:
-  workflow_dispatch:
+    branches: [main]
+  push:
+    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
 
-concurrency:
-  group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
-  quality:
-    name: Lint, unit tests, builds and types
+  validate:
     runs-on: ubuntu-latest
     timeout-minutes: 20
-
     env:
-      CI: 'true'
       NEXT_TELEMETRY_DISABLED: '1'
       DATABASE_URL: postgresql://postgres:ci_password@localhost:5432/caffeinawa?schema=public
 
     steps:
-      - name: Check out source
-        uses: actions/checkout@v4
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 
-      - name: Set up pnpm
-        uses: pnpm/action-setup@v4
-        with:
-          version: 12.4.1
-          run_install: false
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
 
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
-          node-version: '24'
+          node-version-file: .nvmrc
           cache: pnpm
-          cache-dependency-path: pnpm-lock.yaml
 
-      - name: Check project version consistency
-        run: node scripts/check-version.mjs
+      - run: pnpm install --frozen-lockfile
 
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+      - run: pnpm --filter api exec prisma generate
 
-      - name: Generate Prisma client
-        run: pnpm --filter api exec prisma generate
+      - run: pnpm --filter @caffeinawa/types build
 
-      - name: Build shared types
-        run: pnpm --filter @caffeinawa/types build
+      - run: pnpm lint
 
-      - name: Lint
-        run: pnpm lint
+      - run: pnpm test
 
-      - name: Run unit and frontend tests
-        run: pnpm test
+      - run: pnpm build
 
-      - name: Build applications
-        run: pnpm build
+      - run: pnpm typecheck
 
-      - name: Check types
-        run: pnpm typecheck
-
-      - name: Build static storefront
+      - name: Build the static storefront
         env:
           STATIC_EXPORT: 'true'
           NEXT_PUBLIC_API_URL: https://api.example.test/api
         run: pnpm --filter web build
 
-      - name: Verify exported storefront routes
+      - name: Check exported storefront routes
         shell: bash
         run: |
           test -f apps/web/out/index.html
@@ -79,19 +60,14 @@ jobs:
           test -f apps/web/out/checkout/success/index.html
           test -f apps/web/out/checkout/cancelled/index.html
 
-      - name: Install Chromium for menu interaction checks
-        run: pnpm --filter web exec playwright install --with-deps chromium
+      - run: pnpm --filter web exec playwright install --with-deps chromium
 
-      - name: Verify menu customizer in desktop and mobile browsers
-        run: pnpm --filter web test:browser
+      - run: pnpm test:browser
 
   api-e2e:
-    name: API end-to-end tests
     runs-on: ubuntu-latest
     timeout-minutes: 15
-
     env:
-      CI: 'true'
       DATABASE_URL: postgresql://postgres:ci_password@localhost:5432/caffeinawa?schema=public
       TEST_DATABASE_URL: postgresql://postgres:ci_password@localhost:5432/caffeinawa_test?schema=public
       PAYMONGO_MODE: test
@@ -113,39 +89,29 @@ jobs:
           --health-retries 10
 
     steps:
-      - name: Check out source
-        uses: actions/checkout@v4
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 
-      - name: Set up pnpm
-        uses: pnpm/action-setup@v4
-        with:
-          version: 12.4.1
-          run_install: false
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
 
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
-          node-version: '24'
+          node-version-file: .nvmrc
           cache: pnpm
-          cache-dependency-path: pnpm-lock.yaml
 
-      - name: Generate temporary test JWT secret
+      - name: Generate a temporary JWT secret
         shell: bash
         run: |
           jwt_secret="$(openssl rand -hex 32)"
           echo "::add-mask::$jwt_secret"
           echo "JWT_SECRET=$jwt_secret" >> "$GITHUB_ENV"
 
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+      - run: pnpm install --frozen-lockfile
 
-      - name: Generate Prisma client
-        run: pnpm --filter api exec prisma generate
+      - run: pnpm --filter api exec prisma generate
 
-      - name: Build shared types
-        run: pnpm --filter @caffeinawa/types build
+      - run: pnpm --filter @caffeinawa/types build
 
-      - name: Validate database isolation
+      - name: Check database isolation
         shell: bash
         run: |
           node --input-type=module <<'NODE'
@@ -160,23 +126,14 @@ jobs:
           NODE
 
       - name: Apply test database migrations
-        shell: bash
-        run: |
-          DATABASE_URL="$TEST_DATABASE_URL" \
-            pnpm --filter api exec prisma migrate deploy
+        run: DATABASE_URL="$TEST_DATABASE_URL" pnpm --filter api exec prisma migrate deploy
 
       - name: Run API end-to-end tests
-        shell: bash
-        run: |
-          DATABASE_URL="$TEST_DATABASE_URL" \
-            pnpm --filter api exec vitest run \
-              --config ./vitest.config.e2e.ts \
-              --no-file-parallelism
+        run: DATABASE_URL="$TEST_DATABASE_URL" pnpm test:e2e
 
-      - name: Build API for isolated webhook verification
-        run: pnpm --filter api build
+      - run: pnpm --filter api build
 
-      - name: Verify signed webhook receiver and database guard
+      - name: Check the signed webhook receiver and database guard
         shell: bash
         run: |
           node --input-type=module <<'NODE'

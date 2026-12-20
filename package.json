@@ -2,15 +2,28 @@
   "name": "caffeinawa",
   "version": "0.13.0",
   "private": true,
+  "description": "Coffee ordering with customer accounts, configurable drinks, cash or PayMongo payments, and admin tools.",
+  "homepage": "https://caffeinawa.pages.dev",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gbgabiola/caffeinawa.git"
+  },
+  "bugs": "https://github.com/gbgabiola/caffeinawa/issues",
+  "license": "MIT",
   "packageManager": "pnpm@12.4.1",
+  "engines": {
+    "node": "24.x"
+  },
   "scripts": {
     "dev": "turbo dev",
     "build": "turbo build",
-    "typecheck": "turbo typecheck",
     "lint": "turbo lint",
+    "typecheck": "turbo typecheck",
     "test": "turbo test",
-    "clean": "turbo clean",
-    "version:check": "node scripts/check-version.mjs"
+    "check": "turbo lint typecheck test build --concurrency=1",
+    "test:browser": "pnpm --filter web test:browser",
+    "test:e2e": "pnpm --filter api test:e2e",
+    "clean": "turbo clean"
   },
   "devDependencies": {
     "turbo": "2.11.10"

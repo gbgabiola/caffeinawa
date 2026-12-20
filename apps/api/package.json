@@ -1,8 +1,6 @@
 {
   "name": "api",
-  "version": "0.13.0",
   "description": "Caffeinawa API",
-  "author": "",
   "private": true,
   "license": "MIT",
   "type": "module",

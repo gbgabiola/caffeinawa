@@ -1,0 +1,109 @@
+# Architecture
+
+Caffeinawa is a pnpm and Turborepo monorepo with a static Next.js storefront, a
+NestJS API, and shared TypeScript types. The storefront runs entirely in the
+browser and calls the API; the API owns every business rule and the database.
+
+## Directory layout
+
+| Path                      | Contents                                                       |
+| ------------------------- | -------------------------------------------------------------- |
+| `apps/web/`               | Next.js App Router storefront and admin interface              |
+| `apps/web/src/app/`       | Routes and their tests                                         |
+| `apps/web/src/components/` | UI grouped by area: `admin`, `auth`, `checkout`, `coffee`, `layout`, `theme`, `ui` |
+| `apps/web/src/features/`  | Feature modules: payment reconciliation, site details, store   |
+| `apps/web/src/lib/`       | API clients, checkout recovery, and shared helpers             |
+| `apps/web/e2e/`           | Playwright browser tests                                       |
+| `apps/api/`               | NestJS API                                                     |
+| `apps/api/src/`           | One module per domain, listed below                            |
+| `apps/api/prisma/`        | Schema, migrations, catalog data, and the seed script          |
+| `apps/api/scripts/`       | Local database reset and PayMongo webhook verification         |
+| `apps/api/test/`          | End-to-end tests against an isolated database                  |
+| `packages/types/`         | Shared API types and runtime constants such as cart limits    |
+| `docs/`                   | This documentation                                             |
+
+Both applications import `@caffeinawa/types`, so request and response shapes
+stay in step. Build it before running either application.
+
+## Web
+
+The storefront is a static export: `STATIC_EXPORT=true` sets Next.js to
+`output: 'export'` with trailing slashes, and every page fetches its data from
+the API in the browser. Server routes, server-side API fetching during builds,
+and Next.js image optimization are not available.
+
+| Route                                    | Purpose                                         |
+| ---------------------------------------- | ----------------------------------------------- |
+| `/`                                      | Home, with editable site details and Facebook posts |
+| `/menu`                                  | Menu with drink sizes, temperatures, and add-ons |
+| `/cart`, `/checkout`                     | Cart review and checkout                        |
+| `/checkout/success`, `/checkout/cancelled` | PayMongo return pages                         |
+| `/orders`                                | Customer order history, loaded a page at a time |
+| `/login`, `/register`, `/verify-email`, `/account` | Accounts and email verification       |
+| `/admin/...`                             | Dashboard, drinks, orders, payments, reconciliation, customers, and settings |
+
+Admin pages share one TanStack Query client; saving in one list refreshes the
+related orders, payments, and customers. The theme follows the system setting
+and remembers a manual choice.
+
+## API
+
+Routes use the `/api` prefix. Each folder in `apps/api/src/` is a Nest module:
+
+| Module     | Responsibility                                                       |
+| ---------- | -------------------------------------------------------------------- |
+| `auth`     | Registration, login, JWT sessions, rate limits, Turnstile, email verification |
+| `coffee`   | Drinks, their options, and admin photo uploads to Cloudinary        |
+| `menu`     | The public menu                                                      |
+| `cart`     | Customer carts with quantity limits and serialized changes           |
+| `order`    | Checkout, order status, and customer and admin order lists           |
+| `payment`  | Cash payments, PayMongo checkout, webhooks, and reconciliation       |
+| `customer` | Customer profiles and admin customer management                     |
+| `store`    | Whether ordering is open and which payment methods are offered      |
+| `site`     | Editable homepage and contact details                                |
+| `health`   | Liveness and readiness checks                                        |
+| `database` | The Prisma client                                                    |
+| `config`   | Environment validation at startup                                    |
+
+The database is PostgreSQL through Prisma. The main models are `Coffee`,
+`Customer`, `Cart`, `Order`, `Payment`, `CheckoutRequest`,
+`PayMongoCheckoutAttempt`, `PaymentReconciliationIssue`, `StoreSettings`,
+`SiteSettings`, and `EmailVerification`.
+
+## Checkout and payments
+
+The API is authoritative for ordering availability, payment methods, and order
+status; a payment return URL does not prove payment.
+
+- Checkout uses an owner-bound `idempotencyKey` and the reviewed
+  `cartRevision`. Unknown outcomes are recovered by repeating the same request;
+  never generate a new key to retry, or prune checkout keys apart from orders.
+- The storefront keeps a recovery request in IndexedDB when a checkout outcome
+  is unknown. After clearing storage or switching devices, check order history
+  before ordering again.
+- PayMongo calls happen outside database transactions. An ambiguous session
+  creation needs provider review and never triggers another attempt.
+- Signed webhooks at `/api/webhooks/paymongo` validate the mode, amount, and
+  currency before settling idempotently.
+- Marking a cash payment as paid also confirms its pending order. Cancelling a
+  paid order does not refund it automatically.
+
+## Accounts
+
+Authentication rate limits are kept in memory and reset when the API restarts.
+Turnstile accepts only the `WEB_URL` hostname and the matching login and
+register actions; the storefront reads its public widget settings from
+`/api/auth/security`.
+
+Email verification links expire in 30 minutes and are confirmed explicitly.
+Resends are limited to one a minute and five an hour per account. A new address
+replaces the old one only after password confirmation and verification.
+Failed deliveries are not retried automatically.
+
+## Drink photos
+
+Admin uploads accept non-animated JPEG, PNG, or WebP files up to 3 MB and
+8 megapixels. The API re-encodes them to WebP, stores them in Cloudinary, and
+keeps the reference in the database; external image URLs also work. Uploading
+follows saving the drink, so a failed upload keeps the saved drink and its
+current photo. Cloudinary assets are never deleted automatically.
