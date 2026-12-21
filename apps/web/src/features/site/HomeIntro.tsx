@@ -1,15 +1,23 @@
 'use client';
 import Image from 'next/image';
+import { DEFAULT_SITE_SETTINGS } from '@caffeinawa/types';
 import { useSiteSettings } from './SiteSettingsProvider';
+// Saved settings keep the built-in PNG path, so serve the same photo as a far
+// smaller WebP copy. Custom hero images are used as they are.
+const BUILT_IN_HERO_WEBP = '/images/menu-hero.webp';
+export function heroImageSource(url: string): string {
+  return url === DEFAULT_SITE_SETTINGS.heroImageUrl ? BUILT_IN_HERO_WEBP : url;
+}
 export function HomeHeroImage() {
   const { settings } = useSiteSettings();
   return (
     <Image
-      src={settings.heroImageUrl}
+      src={heroImageSource(settings.heroImageUrl)}
       alt=""
       fill
       unoptimized
       loading="eager"
+      fetchPriority="high"
       sizes="100vw"
       className="object-cover object-[68%_center] md:object-center"
     />
