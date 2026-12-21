@@ -8,6 +8,7 @@ import { MAX_CART_ITEM_QUANTITY } from '@caffeinawa/types';
 import type { Cart } from '@caffeinawa/types';
 
 import { useAuth } from '@/components/auth/AuthProvider';
+import LoadingStatus from '@/components/ui/LoadingStatus';
 import {
   clearCart,
   getCart,
@@ -15,6 +16,7 @@ import {
   updateCartItem,
 } from '@/lib/api/cart';
 import { notifyCartChanged } from '@/lib/cart-events';
+import { userErrorMessage } from '@/lib/user-error';
 
 const currencyFormatter = new Intl.NumberFormat('en-PH', {
   style: 'currency',
@@ -48,9 +50,7 @@ function CustomerCart({ customerId, accessToken }: CustomerCartProps) {
         }
       } catch (err) {
         if (!cancelled) {
-          setError(
-            err instanceof Error ? err.message : 'Unable to load your cart.',
-          );
+          setError(userErrorMessage(err, 'Unable to load your cart.'));
         }
       } finally {
         if (!cancelled) {
@@ -81,9 +81,7 @@ function CustomerCart({ customerId, accessToken }: CustomerCartProps) {
       setCart(result);
       notifyCartChanged(customerId, result);
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : 'Unable to update the cart item.',
-      );
+      setError(userErrorMessage(err, 'Unable to update the cart item.'));
     } finally {
       setBusyAction(null);
     }
@@ -100,9 +98,7 @@ function CustomerCart({ customerId, accessToken }: CustomerCartProps) {
       setCart(result);
       notifyCartChanged(customerId, result);
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : 'Unable to clear your cart.',
-      );
+      setError(userErrorMessage(err, 'Unable to clear your cart.'));
     } finally {
       setBusyAction(null);
     }
@@ -169,12 +165,9 @@ function CustomerCart({ customerId, accessToken }: CustomerCartProps) {
         )}
 
         {loadingCart ? (
-          <p
-            role="status"
-            className="mt-8 rounded-2xl border border-cafe-border bg-cafe-paper px-6 py-14 text-center text-sm text-cafe-muted"
-          >
+          <LoadingStatus className="mt-8 rounded-2xl border border-cafe-border bg-cafe-paper px-6 py-14 text-center text-sm text-cafe-muted">
             Loading your cart...
-          </p>
+          </LoadingStatus>
         ) : !cart ? (
           <section className="mt-8 rounded-2xl border border-cafe-border bg-cafe-paper p-8 text-center">
             <h2 className="font-display text-2xl">

@@ -290,4 +290,16 @@ describe('MenuPage browsing', () => {
 
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
+
+  it('explains a network failure in plain words', async () => {
+    mocks.getMenu.mockRejectedValue(new TypeError('Failed to fetch'));
+
+    render(<MenuPage />);
+
+    const alert = await screen.findByRole('alert', {}, { timeout: 5_000 });
+    expect(alert).toHaveTextContent(
+      'We couldn’t reach Caffeinawa. Check your connection and try again.',
+    );
+    expect(alert).not.toHaveTextContent('Failed to fetch');
+  });
 });

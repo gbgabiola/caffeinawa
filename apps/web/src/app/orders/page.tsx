@@ -7,8 +7,10 @@ import { useEffect, useRef, useState } from 'react';
 import type { Order, PaginationMeta } from '@caffeinawa/types';
 
 import { useAuth } from '@/components/auth/AuthProvider';
+import LoadingStatus from '@/components/ui/LoadingStatus';
 import { getOrderPage } from '@/lib/api/orders';
 import { philippineDateTime } from '@/lib/date-format';
+import { userErrorMessage } from '@/lib/user-error';
 
 const currencyFormatter = new Intl.NumberFormat('en-PH', {
   style: 'currency',
@@ -59,11 +61,7 @@ function CustomerOrders({ accessToken }: CustomerOrdersProps) {
         }
       } catch (cause) {
         if (!cancelled) {
-          setError(
-            cause instanceof Error
-              ? cause.message
-              : 'Unable to load your orders.',
-          );
+          setError(userErrorMessage(cause, 'Unable to load your orders.'));
         }
       } finally {
         if (!cancelled) {
@@ -107,9 +105,7 @@ function CustomerOrders({ accessToken }: CustomerOrdersProps) {
     } catch (cause) {
       if (current === generation.current) {
         setLoadMoreError(
-          cause instanceof Error
-            ? cause.message
-            : 'Unable to load older orders.',
+          userErrorMessage(cause, 'Unable to load older orders.'),
         );
       }
     } finally {
@@ -137,12 +133,9 @@ function CustomerOrders({ accessToken }: CustomerOrdersProps) {
       </div>
 
       {loading ? (
-        <p
-          role="status"
-          className="mt-6 rounded-2xl border border-cafe-border bg-cafe-paper px-6 py-14 text-center text-sm text-cafe-muted"
-        >
+        <LoadingStatus className="mt-6 rounded-2xl border border-cafe-border bg-cafe-paper px-6 py-14 text-center text-sm text-cafe-muted">
           Loading your orders...
-        </p>
+        </LoadingStatus>
       ) : error ? (
         <section className="mt-6 rounded-2xl border border-cafe-border bg-cafe-paper p-6">
           <p role="alert" className="text-sm text-status-error">
