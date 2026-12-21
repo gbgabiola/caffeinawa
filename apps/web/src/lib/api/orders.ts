@@ -55,19 +55,5 @@ export async function getOrderPage(
     );
   }
 
-  const body = (await response.json()) as PaginatedResponse<Order> | Order[];
-  // An API deployed before paging ignores the parameters and returns every
-  // order. Remove this once the API supports paging in production.
-  if (Array.isArray(body)) {
-    return {
-      data: body,
-      meta: {
-        page: 1,
-        pageSize: body.length,
-        total: body.length,
-        totalPages: 1,
-      },
-    };
-  }
-  return body;
+  return response.json();
 }

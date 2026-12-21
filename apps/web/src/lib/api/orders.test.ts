@@ -35,22 +35,6 @@ describe('getOrderPage', () => {
     );
   });
 
-  it('treats an unpaged order list from an older API as a single page', async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi
-        .fn()
-        .mockResolvedValue(
-          new Response(JSON.stringify([order, order]), { status: 200 }),
-        ),
-    );
-
-    await expect(getOrderPage('token', 1)).resolves.toEqual({
-      data: [order, order],
-      meta: { page: 1, pageSize: 2, total: 2, totalPages: 1 },
-    });
-  });
-
   it('reports an expired session', async () => {
     vi.stubGlobal(
       'fetch',

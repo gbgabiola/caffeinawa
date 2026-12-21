@@ -86,12 +86,17 @@ describe('Customer order history (database e2e)', () => {
       .get(`/api/orders${query}`)
       .set('Authorization', `Bearer ${token}`);
 
-  it('keeps returning every order as an array without paging parameters', async () => {
+  it('returns the first page without paging parameters', async () => {
     const response = await get().expect(200);
 
-    expect(Array.isArray(response.body)).toBe(true);
-    expect(response.body.map((order: { id: string }) => order.id)).toEqual(
-      ownOrderIds,
+    expect(response.body.meta).toEqual({
+      page: 1,
+      pageSize: 10,
+      total: 12,
+      totalPages: 2,
+    });
+    expect(response.body.data.map((order: { id: string }) => order.id)).toEqual(
+      ownOrderIds.slice(0, 10),
     );
   });
 
