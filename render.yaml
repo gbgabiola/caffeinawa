@@ -5,16 +5,17 @@ services:
     plan: free
     autoDeploy: false
 
+    # Render's image keeps pnpm on a read-only path, so `corepack enable` fails.
+    # `corepack pnpm` runs the version pinned in package.json without links.
     buildCommand: >-
-      corepack enable &&
-      pnpm install --frozen-lockfile --prod=false &&
-      pnpm --filter @caffeinawa/types build &&
-      pnpm --filter api exec prisma generate &&
-      pnpm --filter api build
+      corepack pnpm install --frozen-lockfile --prod=false &&
+      corepack pnpm --filter @caffeinawa/types build &&
+      corepack pnpm --filter api exec prisma generate &&
+      corepack pnpm --filter api build
 
     startCommand: >-
-      pnpm --filter api exec prisma migrate deploy &&
-      pnpm --filter api start:prod
+      corepack pnpm --filter api exec prisma migrate deploy &&
+      corepack pnpm --filter api start:prod
 
     healthCheckPath: /api/health/ready
 
