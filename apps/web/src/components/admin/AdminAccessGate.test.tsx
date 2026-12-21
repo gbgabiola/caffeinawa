@@ -2,7 +2,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import AdminLayout from './layout';
+import AdminAccessGate from './AdminAccessGate';
 
 const mocks = vi.hoisted(() => ({
   replace: vi.fn(),
@@ -33,7 +33,7 @@ vi.mock('@/components/providers/QueryProvider', () => ({
   default: ({ children }: { children: ReactNode }) => <>{children}</>,
 }));
 
-describe('AdminLayout authorization', () => {
+describe('AdminAccessGate authorization', () => {
   beforeEach(() => {
     mocks.useAuth.mockReturnValue({
       customer: null,
@@ -48,9 +48,9 @@ describe('AdminLayout authorization', () => {
     });
 
     render(
-      <AdminLayout>
+      <AdminAccessGate>
         <div>Protected reconciliation page</div>
-      </AdminLayout>,
+      </AdminAccessGate>,
     );
 
     expect(screen.getByText('Checking admin access...')).toBeInTheDocument();
@@ -64,9 +64,9 @@ describe('AdminLayout authorization', () => {
 
   it('redirects unauthenticated users to login', async () => {
     render(
-      <AdminLayout>
+      <AdminAccessGate>
         <div>Protected reconciliation page</div>
-      </AdminLayout>,
+      </AdminAccessGate>,
     );
 
     await waitFor(() => {
@@ -88,9 +88,9 @@ describe('AdminLayout authorization', () => {
     });
 
     render(
-      <AdminLayout>
+      <AdminAccessGate>
         <div>Protected reconciliation page</div>
-      </AdminLayout>,
+      </AdminAccessGate>,
     );
 
     await waitFor(() => {
@@ -112,9 +112,9 @@ describe('AdminLayout authorization', () => {
     });
 
     render(
-      <AdminLayout>
+      <AdminAccessGate>
         <div>Protected reconciliation page</div>
-      </AdminLayout>,
+      </AdminAccessGate>,
     );
 
     expect(
