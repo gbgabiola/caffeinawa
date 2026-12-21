@@ -34,6 +34,21 @@ describe('PayMongo recovery (isolated database, non-idempotent simulated provide
   const sessions = new Map<string, { id: string; body: string }>();
   const calls: Array<{ method: string; key?: string; body?: string }> = [];
   let duringRead: (() => Promise<void>) | undefined;
+  // The provider client turns any fetch error into a generic 502, so failures
+  // inside the simulated provider are recorded here and reported after each test.
+  const providerFailures: unknown[] = [];
+  const LOST_RESPONSE = 'Simulated response lost after provider creation';
+  const recordFailures =
+    (simulate: typeof fetch): typeof fetch =>
+    async (url, options) => {
+      try {
+        return await simulate(url, options);
+      } catch (error) {
+        if (!(error instanceof TypeError && error.message === LOST_RESPONSE))
+          providerFailures.push(error);
+        throw error;
+      }
+    };
 
   beforeAll(async () => {
     const url = process.env.DATABASE_URL;
@@ -119,79 +134,86 @@ describe('PayMongo recovery (isolated database, non-idempotent simulated provide
     });
     vi.stubGlobal(
       'fetch',
-      vi.fn<typeof fetch>().mockImplementation(async (url, options) => {
-        const path = new URL(String(url)).pathname;
-        if (options?.method === 'POST') {
-          expect(path).toBe('/v2/checkout_sessions');
-          const key = new Headers(options.headers).get('Idempotency-Key');
-          if (!key) throw new Error('Missing provider idempotency key');
-          const body = String(options.body);
-          // A separate database read observes the committed attempt before HTTP.
-          const persisted =
-            await prisma.payMongoCheckoutAttempt.findUniqueOrThrow({
-              where: { paymentId: key },
+      vi.fn<typeof fetch>().mockImplementation(
+        recordFailures(async (url, options) => {
+          const path = new URL(String(url)).pathname;
+          if (options?.method === 'POST') {
+            expect(path).toBe('/v2/checkout_sessions');
+            const key = new Headers(options.headers).get('Idempotency-Key');
+            if (!key) throw new Error('Missing provider idempotency key');
+            const body = String(options.body);
+            // A separate database read observes the committed attempt before HTTP.
+            const persisted =
+              await prisma.payMongoCheckoutAttempt.findUniqueOrThrow({
+                where: { paymentId: key },
+              });
+            expect(persisted.requestBody).toBe(body);
+            expect(persisted.startedAt).not.toBeNull();
+            expect(await prisma.order.count({ where: { customerId } })).toBe(1);
+            calls.push({ method: 'POST', key, body });
+            // Match observed sandbox behavior: every POST makes a distinct session,
+            // even if its idempotency header and payload are identical.
+            const session = {
+              id: `cs_${randomUUID().replaceAll('-', '')}`,
+              body,
+            };
+            sessions.set(session.id, session);
+            if (loseResponse) {
+              loseResponse = false;
+              throw new TypeError(LOST_RESPONSE);
+            }
+            return Response.json({
+              data: {
+                id: session.id,
+                type: 'checkout_session',
+                attributes: {
+                  checkout_url: `https://checkout.paymongo.com/${session.id}`,
+                  livemode: false,
+                },
+              },
             });
-          expect(persisted.requestBody).toBe(body);
-          expect(persisted.startedAt).not.toBeNull();
-          expect(await prisma.order.count({ where: { customerId } })).toBe(1);
-          calls.push({ method: 'POST', key, body });
-          // Match observed sandbox behavior: every POST makes a distinct session,
-          // even if its idempotency header and payload are identical.
-          const session = {
-            id: `cs_${randomUUID().replaceAll('-', '')}`,
-            body,
-          };
-          sessions.set(session.id, session);
-          if (loseResponse) {
-            loseResponse = false;
-            throw new TypeError(
-              'Simulated response lost after provider creation',
-            );
           }
+          expect(options?.method).toBe('GET');
+          const session = [...sessions.values()].find(
+            (session) => path === `/v1/checkout_sessions/${session.id}`,
+          );
+          if (!session) throw new Error('Unexpected provider retrieval');
+          calls.push({ method: 'GET' });
+          if (duringRead) await duringRead();
+          const original = JSON.parse(session.body).data.attributes;
           return Response.json({
             data: {
               id: session.id,
               type: 'checkout_session',
               attributes: {
-                checkout_url: `https://checkout.paymongo.com/${session.id}`,
+                reference_number: original.reference_number,
+                line_items: original.line_items,
                 livemode: false,
+                checkout_url: `https://checkout.paymongo.com/${session.id}`,
+                status: state === 'expired' ? 'expired' : 'active',
+                payment_intent: null,
+                payments:
+                  state === 'paid' || state === 'processing'
+                    ? [{ type: 'payment', attributes: { status: state } }]
+                    : [],
               },
             },
           });
-        }
-        expect(options?.method).toBe('GET');
-        const session = [...sessions.values()].find(
-          (session) => path === `/v1/checkout_sessions/${session.id}`,
-        );
-        if (!session) throw new Error('Unexpected provider retrieval');
-        calls.push({ method: 'GET' });
-        if (duringRead) await duringRead();
-        const original = JSON.parse(session.body).data.attributes;
-        return Response.json({
-          data: {
-            id: session.id,
-            type: 'checkout_session',
-            attributes: {
-              reference_number: original.reference_number,
-              line_items: original.line_items,
-              livemode: false,
-              checkout_url: `https://checkout.paymongo.com/${session.id}`,
-              status: state === 'expired' ? 'expired' : 'active',
-              payment_intent: null,
-              payments:
-                state === 'paid' || state === 'processing'
-                  ? [{ type: 'payment', attributes: { status: state } }]
-                  : [],
-            },
-          },
-        });
-      }),
+        }),
+      ),
     );
   });
 
   afterEach(() => {
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
+    const failures = providerFailures.splice(0);
+    if (failures.length === 1) throw failures[0];
+    if (failures.length > 1)
+      throw new AggregateError(
+        failures,
+        'Simulated PayMongo provider checks failed',
+      );
   });
   afterAll(async () => {
     try {
