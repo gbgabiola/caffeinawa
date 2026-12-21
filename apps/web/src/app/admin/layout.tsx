@@ -1,41 +1,14 @@
-'use client';
+import type { Metadata } from 'next';
 
-import { useRouter } from 'next/navigation';
-import { useEffect } from 'react';
+import AdminAccessGate from '@/components/admin/AdminAccessGate';
 
-import AdminShell from '@/components/admin/AdminShell';
-import { useAuth } from '@/components/auth/AuthProvider';
-import QueryProvider from '@/components/providers/QueryProvider';
+export const metadata: Metadata = {
+  title: {
+    absolute: 'Dashboard | Caffeinawa admin',
+    template: '%s | Caffeinawa admin',
+  },
+};
 
-interface AdminLayoutProps {
-  children: React.ReactNode;
-}
-
-export default function AdminLayout({ children }: AdminLayoutProps) {
-  const router = useRouter();
-  const { customer, isLoading } = useAuth();
-  const isAdmin = customer?.role === 'ADMIN';
-
-  useEffect(() => {
-    if (isLoading) return;
-    if (!customer) {
-      router.replace('/login');
-      return;
-    }
-    if (!isAdmin) router.replace('/');
-  }, [customer, isAdmin, isLoading, router]);
-
-  if (isLoading || !customer || !isAdmin) {
-    return (
-      <main className="flex flex-1 items-center justify-center px-6 py-16">
-        <p className="text-sm text-cafe-muted">Checking admin access...</p>
-      </main>
-    );
-  }
-
-  return (
-    <QueryProvider>
-      <AdminShell>{children}</AdminShell>
-    </QueryProvider>
-  );
+export default function AdminLayout({ children }: LayoutProps<'/admin'>) {
+  return <AdminAccessGate>{children}</AdminAccessGate>;
 }
