@@ -9,8 +9,10 @@ import { CoffeeGrid } from '@/components/coffee/CoffeeGrid';
 import FloatingCart from '@/components/coffee/FloatingCart';
 import MenuCartSync from '@/components/coffee/MenuCartSync';
 import QueryProvider from '@/components/providers/QueryProvider';
+import LoadingStatus from '@/components/ui/LoadingStatus';
 import StoreOrderingNotice from '@/features/store/StoreOrderingNotice';
 import { getMenu } from '@/lib/api/menu';
+import { userErrorMessage } from '@/lib/user-error';
 
 const categories: {
   value: CoffeeCategory | 'all';
@@ -138,12 +140,9 @@ function MenuContent() {
         </div>
 
         {menuQuery.isPending ? (
-          <div
-            role="status"
-            className="mt-6 rounded-2xl border border-cafe-border bg-cafe-paper px-6 py-16 text-center text-sm text-cafe-muted"
-          >
+          <LoadingStatus className="mt-6 rounded-2xl border border-cafe-border bg-cafe-paper px-6 py-16 text-center text-sm text-cafe-muted">
             Brewing up the menu...
-          </div>
+          </LoadingStatus>
         ) : menuQuery.isError ? (
           <div className="mt-6 rounded-2xl border border-status-error-border bg-cafe-paper p-8">
             <h3 className="font-display text-2xl">
@@ -151,7 +150,10 @@ function MenuContent() {
             </h3>
 
             <p role="alert" className="mt-3 text-sm text-status-error">
-              {menuQuery.error.message}
+              {userErrorMessage(
+                menuQuery.error,
+                'The menu is unavailable right now. Try again in a moment.',
+              )}
             </p>
 
             <button

@@ -8,7 +8,9 @@ export async function getMenu(): Promise<Coffee[]> {
   });
 
   if (!response.ok) {
-    throw new Error(`Failed to fetch menu: ${response.status}`);
+    throw new Error(
+      'The menu is unavailable right now. Try again in a moment.',
+    );
   }
 
   return response.json() as Promise<Coffee[]>;
@@ -22,7 +24,9 @@ export async function getMenuItem(id: string): Promise<Coffee> {
   });
 
   if (!response.ok) {
-    throw new Error(`Failed to fetch menu item: ${response.status}`);
+    throw new Error(
+      'This drink is unavailable right now. Try again in a moment.',
+    );
   }
 
   return response.json() as Promise<Coffee>;
