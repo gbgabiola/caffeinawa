@@ -19,11 +19,6 @@ export class OrderController {
     @Req() request: AuthenticatedRequest,
     @Query() query: CustomerOrderQueryDto,
   ) {
-    // Without paging parameters, keep returning every order as an array for
-    // storefront pages loaded before paging. Remove once none remain.
-    if (query.page === undefined && query.pageSize === undefined) {
-      return this.orderService.findAllByCustomer(request.user.sub);
-    }
     return this.orderService.findPageByCustomer(
       request.user.sub,
       query.page ?? 1,

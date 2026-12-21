@@ -83,45 +83,6 @@ describe('OrderService', () => {
     harness = createHarness();
   });
 
-  describe('findAllByCustomer', () => {
-    it('returns only the customer’s orders', async () => {
-      harness.prisma.order.findMany.mockResolvedValue([makeOrder()]);
-
-      const result = await harness.service.findAllByCustomer(customerId);
-
-      expect(harness.prisma.order.findMany).toHaveBeenCalledWith({
-        where: { customerId },
-        include: { items: true },
-        orderBy: { createdAt: 'desc' },
-      });
-
-      expect(result).toMatchObject([
-        {
-          id: orderId,
-          customerId,
-          status: 'pending',
-          total: 250,
-          items: [
-            {
-              id: 'item-1',
-              coffeeId,
-              quantity: 2,
-              unitPrice: 125,
-            },
-          ],
-        },
-      ]);
-    });
-
-    it('returns an empty array when the customer has no orders', async () => {
-      harness.prisma.order.findMany.mockResolvedValue([]);
-
-      await expect(
-        harness.service.findAllByCustomer(customerId),
-      ).resolves.toEqual([]);
-    });
-  });
-
   describe('findPageByCustomer', () => {
     it('returns one page of the customer’s orders, newest first', async () => {
       harness.prisma.order.count.mockResolvedValue(23);

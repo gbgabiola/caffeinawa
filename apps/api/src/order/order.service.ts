@@ -71,16 +71,6 @@ export class OrderService {
     };
   }
 
-  async findAllByCustomer(customerId: string): Promise<Order[]> {
-    const orders = await this.prisma.order.findMany({
-      where: { customerId },
-      include: { items: true },
-      orderBy: { createdAt: 'desc' },
-    });
-
-    return orders.map((order) => this.toEntity(order));
-  }
-
   async findPageByCustomer(
     customerId: string,
     page: number,
