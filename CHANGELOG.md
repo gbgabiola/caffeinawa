@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.14.0](https://github.com/gbgabiola/caffeinawa/compare/v0.13.0...v0.14.0) (2026-12-21)
+
+
+### Features
+
+* **web:** explain slow first loads and connection errors ([#67](https://github.com/gbgabiola/caffeinawa/issues/67)) ([3081c11](https://github.com/gbgabiola/caffeinawa/commit/3081c11ab819c749c8ff022b208d06ea68feefd8))
+* **web:** give every page its own title ([#70](https://github.com/gbgabiola/caffeinawa/issues/70)) ([a08b2cf](https://github.com/gbgabiola/caffeinawa/commit/a08b2cf20b2e2098c8b5fc68faaedb4c02eb056d))
+
+
+### Performance Improvements
+
+* **web:** serve the home hero photo as WebP ([#68](https://github.com/gbgabiola/caffeinawa/issues/68)) ([a59337c](https://github.com/gbgabiola/caffeinawa/commit/a59337cf325c2c6dc76126e55a47b11c26ba5271))
+
 ## [0.13.0](https://github.com/gbgabiola/caffeinawa/compare/v0.12.2...v0.13.0) (2026-12-19)
 
 
