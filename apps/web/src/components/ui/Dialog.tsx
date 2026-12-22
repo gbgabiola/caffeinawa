@@ -1,6 +1,15 @@
 'use client';
 
-import { useEffect, useId, type ReactNode } from 'react';
+import {
+  useEffect,
+  useId,
+  useRef,
+  type KeyboardEvent as ReactKeyboardEvent,
+  type ReactNode,
+} from 'react';
+
+const FOCUSABLE =
+  'button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), a[href]';
 
 interface DialogProps {
   open: boolean;
@@ -21,6 +30,18 @@ export default function Dialog({
 }: DialogProps) {
   const titleId = useId();
   const descriptionId = useId();
+  const panel = useRef<HTMLDivElement>(null);
+
+  // Start on the first control, so list the safe action first, and hand focus
+  // back to whatever opened the dialog.
+  useEffect(() => {
+    if (!open) return;
+    const opener = document.activeElement;
+    panel.current?.querySelector<HTMLElement>(FOCUSABLE)?.focus();
+    return () => {
+      if (opener instanceof HTMLElement && opener.isConnected) opener.focus();
+    };
+  }, [open]);
 
   useEffect(() => {
     if (!open || closeDisabled) {
@@ -50,6 +71,22 @@ export default function Dialog({
     }
   }
 
+  function keepFocusInside(event: ReactKeyboardEvent<HTMLDivElement>) {
+    if (event.key !== 'Tab') return;
+    const controls =
+      event.currentTarget.querySelectorAll<HTMLElement>(FOCUSABLE);
+    const first = controls[0];
+    const last = controls[controls.length - 1];
+    if (!first || !last) return;
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  }
+
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4"
@@ -57,6 +94,8 @@ export default function Dialog({
       onClick={handleOverlayClick}
     >
       <div
+        ref={panel}
+        onKeyDown={keepFocusInside}
         className="w-full max-w-md rounded-xl bg-cafe-paper p-6 shadow-xl"
         role="dialog"
         aria-modal="true"
