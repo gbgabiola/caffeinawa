@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.16.0](https://github.com/gbgabiola/caffeinawa/compare/v0.15.0...v0.16.0) (2026-12-22)
+
+
+### Features
+
+* **web:** show a short order reference ([#74](https://github.com/gbgabiola/caffeinawa/issues/74)) ([3ff676b](https://github.com/gbgabiola/caffeinawa/commit/3ff676b9e61d694c64512530e0053701e9a2e7c0))
+
 ## [0.15.0](https://github.com/gbgabiola/caffeinawa/compare/v0.14.0...v0.15.0) (2026-12-22)
 
 
