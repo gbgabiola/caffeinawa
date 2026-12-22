@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.15.0](https://github.com/gbgabiola/caffeinawa/compare/v0.14.0...v0.15.0) (2026-12-22)
+
+
+### Features
+
+* **admin:** confirm before cancelling an order ([#71](https://github.com/gbgabiola/caffeinawa/issues/71)) ([ad804a2](https://github.com/gbgabiola/caffeinawa/commit/ad804a2827896967bc4eda9bc8dc15bf4cee6046))
+* **admin:** refresh the order list and flag new orders ([#72](https://github.com/gbgabiola/caffeinawa/issues/72)) ([6acf6e6](https://github.com/gbgabiola/caffeinawa/commit/6acf6e61c1b453c3ee9a4cc5a75b738cfd73387f))
+
 ## [0.14.0](https://github.com/gbgabiola/caffeinawa/compare/v0.13.0...v0.14.0) (2026-12-21)
 
 
