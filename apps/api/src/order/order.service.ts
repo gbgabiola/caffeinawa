@@ -12,6 +12,7 @@ import {
 import { toPaginatedResponse } from '../common/pagination.js';
 import { PrismaService } from '../database/prisma.service.js';
 import { OrderEntity } from './entities/order.entity.js';
+import { orderIdPrefix } from './order-reference.js';
 import { ORDER_TRANSITIONS } from './order-transitions.js';
 
 import type {
@@ -112,15 +113,15 @@ export class OrderService {
 
   async findAll(query: AdminOrderQueryDto) {
     const { page, pageSize, search, status } = query;
+    const idPrefix = search ? orderIdPrefix(search) : null;
     const where: Prisma.OrderWhereInput = {
       ...(status && { status: status.toUpperCase() as PrismaOrderStatus }),
       ...(search && {
-        customer: {
-          OR: [
-            { name: { contains: search, mode: 'insensitive' } },
-            { email: { contains: search, mode: 'insensitive' } },
-          ],
-        },
+        OR: [
+          { customer: { name: { contains: search, mode: 'insensitive' } } },
+          { customer: { email: { contains: search, mode: 'insensitive' } } },
+          ...(idPrefix ? [{ id: { startsWith: idPrefix } }] : []),
+        ],
       }),
     };
     const total = await this.prisma.order.count({ where });

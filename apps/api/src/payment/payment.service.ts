@@ -16,6 +16,7 @@ import {
 
 import { toPaginatedResponse } from '../common/pagination.js';
 import { PrismaService } from '../database/prisma.service.js';
+import { orderIdPrefix } from '../order/order-reference.js';
 import { PaymentEntity } from './entities/payment.entity.js';
 import {
   paidCheckoutDetails,
@@ -51,6 +52,7 @@ export class PaymentService {
 
   async findAll(query: AdminPaymentQueryDto) {
     const { page, pageSize, search, provider, status } = query;
+    const idPrefix = search ? orderIdPrefix(search) : null;
     const where: Prisma.PaymentWhereInput = {
       ...(provider && { provider: provider.toUpperCase() as PaymentProvider }),
       ...(status && { status: status.toUpperCase() as PaymentStatus }),
@@ -90,6 +92,7 @@ export class PaymentService {
               },
             },
           },
+          ...(idPrefix ? [{ orderId: { startsWith: idPrefix } }] : []),
         ],
       }),
     };
