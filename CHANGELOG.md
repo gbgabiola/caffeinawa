@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.17.0](https://github.com/gbgabiola/caffeinawa/compare/v0.16.0...v0.17.0) (2026-12-22)
+
+
+### Features
+
+* **admin:** search orders and payments by reference ([#76](https://github.com/gbgabiola/caffeinawa/issues/76)) ([2ae4611](https://github.com/gbgabiola/caffeinawa/commit/2ae4611efe341c1d68f7ef3fe258593a6f0d8dd1))
+
 ## [0.16.0](https://github.com/gbgabiola/caffeinawa/compare/v0.15.0...v0.16.0) (2026-12-22)
 
 
