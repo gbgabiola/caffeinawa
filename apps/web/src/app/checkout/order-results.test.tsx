@@ -45,6 +45,29 @@ beforeEach(() => {
 });
 
 describe('Checkout order results', () => {
+  it('shows a short reference but requests the full order ID', async () => {
+    const id = '3f9a12bc-7d4e-4c1a-9b2f-0a1b2c3d4e5f';
+    mocks.query = `orderId=${id}`;
+    mocks.getOrder.mockResolvedValue({
+      id,
+      customerId: 'customer-1',
+      status: 'confirmed',
+      total: 300,
+    });
+    const { unmount } = render(<CheckoutSuccessPage />);
+
+    expect(await screen.findByText('3F9A12BC')).toBeInTheDocument();
+    expect(mocks.getOrder).toHaveBeenCalledWith('customer-token', id);
+    unmount();
+
+    render(<CheckoutCancelledPage />);
+
+    expect(screen.getByText('3F9A12BC')).toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: 'Check order status' }),
+    ).toHaveAttribute('href', `/checkout/success?orderId=${id}`);
+  });
+
   it('reports a confirmed order without claiming payment was confirmed', async () => {
     mocks.getOrder.mockResolvedValue({
       id: 'order-1',

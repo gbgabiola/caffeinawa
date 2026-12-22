@@ -24,6 +24,7 @@ import {
   invalidateAdminSales,
 } from '@/lib/admin-queries';
 import { philippineDateTime } from '@/lib/date-format';
+import { orderReference } from '@/lib/order-reference';
 import { updateAdminOrder } from '@/lib/api/admin-orders';
 
 import type { AdminOrder, OrderStatus } from '@caffeinawa/types';
@@ -271,6 +272,12 @@ export default function AdminOrdersPage() {
                       scope="col"
                       className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wide text-cafe-muted"
                     >
+                      Reference
+                    </th>
+                    <th
+                      scope="col"
+                      className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wide text-cafe-muted"
+                    >
                       Items
                     </th>
                     <th
@@ -317,6 +324,10 @@ export default function AdminOrdersPage() {
                           </p>
                         </td>
 
+                        <td className="whitespace-nowrap px-6 py-4 font-mono text-sm font-semibold text-cafe-espresso">
+                          {orderReference(order.id)}
+                        </td>
+
                         <td className="whitespace-nowrap px-6 py-4 text-sm text-cafe-muted">
                           {itemCount} {itemCount === 1 ? 'item' : 'items'}
                           <ul className="mt-2 max-w-xs whitespace-normal space-y-1">
@@ -349,7 +360,7 @@ export default function AdminOrdersPage() {
                               ADMIN_ORDER_ACTIONS[order.status].length === 0
                             }
                             className="rounded-md border border-cafe-input-border bg-cafe-paper px-3 py-2 text-sm capitalize text-cafe-brown shadow-sm outline-none transition focus:border-cafe-accent focus:ring-2 focus:ring-cafe-accent/25 disabled:cursor-not-allowed disabled:opacity-50"
-                            aria-label={`Update status for ${order.customer.name}'s order`}
+                            aria-label={`Update status for ${order.customer.name}'s order ${orderReference(order.id)}`}
                           >
                             {[
                               order.status,
@@ -389,7 +400,7 @@ export default function AdminOrdersPage() {
         title="Cancel this order?"
         description={
           orderToCancel
-            ? `${orderToCancel.customer.name}’s ${formatCurrency(orderToCancel.total)} order will be cancelled. This can’t be undone, and any recorded payment is not refunded automatically.`
+            ? `${orderToCancel.customer.name}’s ${formatCurrency(orderToCancel.total)} order (${orderReference(orderToCancel.id)}) will be cancelled. This can’t be undone, and any recorded payment is not refunded automatically.`
             : undefined
         }
         closeDisabled={isCancelling}

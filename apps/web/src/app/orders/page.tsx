@@ -10,6 +10,7 @@ import { useAuth } from '@/components/auth/AuthProvider';
 import LoadingStatus from '@/components/ui/LoadingStatus';
 import { getOrderPage } from '@/lib/api/orders';
 import { philippineDateTime } from '@/lib/date-format';
+import { orderReference } from '@/lib/order-reference';
 import { userErrorMessage } from '@/lib/user-error';
 
 const currencyFormatter = new Intl.NumberFormat('en-PH', {
@@ -181,8 +182,8 @@ function CustomerOrders({ accessToken }: CustomerOrdersProps) {
                     <div>
                       <h2 className="text-sm font-semibold">
                         Order reference
-                        <span className="mt-2 block break-all font-mono text-xs font-normal">
-                          {order.id}
+                        <span className="mt-2 block break-all font-mono text-base font-semibold">
+                          {orderReference(order.id)}
                         </span>
                       </h2>
 
@@ -233,7 +234,7 @@ function CustomerOrders({ accessToken }: CustomerOrdersProps) {
                         };
                       }}
                       href={`/checkout/success?orderId=${encodeURIComponent(order.id)}`}
-                      aria-label={`View order ${order.id}`}
+                      aria-label={`View order ${orderReference(order.id)}`}
                       className="inline-flex min-h-11 items-center justify-center rounded-full border border-cafe-border px-5 text-sm font-semibold hover:bg-cafe-soft"
                     >
                       View order
