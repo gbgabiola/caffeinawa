@@ -153,7 +153,7 @@ export default function AdminPaymentsPage() {
           <AdminListToolbar
             search={search}
             onSearchChange={setSearch}
-            searchPlaceholder="Search by customer or coffee..."
+            searchPlaceholder="Search by customer, coffee or reference..."
           >
             <label className="block">
               <span className="text-xs font-semibold uppercase tracking-wide text-cafe-muted">

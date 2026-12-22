@@ -227,7 +227,7 @@ export default function AdminOrdersPage() {
           <AdminListToolbar
             search={search}
             onSearchChange={setSearch}
-            searchPlaceholder="Search by customer name or email..."
+            searchPlaceholder="Search by customer or reference..."
           >
             <label className="block">
               <span className="text-xs font-semibold uppercase tracking-wide text-cafe-muted">
