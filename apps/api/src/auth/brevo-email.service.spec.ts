@@ -31,6 +31,26 @@ describe('Brevo verification delivery', () => {
     expect(body.to).toEqual([{ email: 'customer@example.test' }]);
     expect(timeout).toHaveBeenCalledWith(8000);
   });
+  it('sends the reset link in a fragment and a change notice without any token', async () => {
+    fetchMock.mockImplementation(async () =>
+      Response.json({ messageId: 'test-message' }, { status: 201 }),
+    );
+    const token = 'b'.repeat(64);
+    await service.sendPasswordReset('customer@example.test', token);
+    await service.sendPasswordChanged('customer@example.test');
+    const [reset, changed] = fetchMock.mock.calls.map(([, options]) =>
+      JSON.parse(options!.body as string),
+    );
+    expect(reset.subject).toBe('Reset your Caffeinawa password');
+    expect(reset.textContent).toContain(
+      `https://caffeinawa.pages.dev/reset-password/#token=${token}`,
+    );
+    expect(changed.subject).toBe('Your Caffeinawa password was changed');
+    expect(changed.textContent).toContain(
+      'https://caffeinawa.pages.dev/forgot-password/',
+    );
+    expect(changed.textContent).not.toContain('token');
+  });
   it.each([401, 429, 500, 200])(
     'rejects provider status %s without exposing its response or retrying',
     async (status) => {

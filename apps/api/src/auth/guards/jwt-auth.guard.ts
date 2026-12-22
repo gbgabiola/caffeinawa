@@ -37,6 +37,13 @@ function isJwtPayload(value: unknown): value is JwtPayload {
   );
 }
 
+// A password reset signs out every older session. Token times are whole seconds,
+// so a sign-in within the same second as the reset still counts as newer.
+function issuedBefore(payload: JwtPayload, changedAt: Date | null): boolean {
+  if (!changedAt) return false;
+  return (payload.iat ?? 0) < Math.floor(changedAt.getTime() / 1000);
+}
+
 @Injectable()
 export class JwtAuthGuard implements CanActivate {
   constructor(
@@ -77,7 +84,12 @@ export class JwtAuthGuard implements CanActivate {
       try {
         customer = await this.prisma.customer.findUnique({
           where: { id: request.user.sub },
-          select: { email: true, emailVerifiedAt: true, role: true },
+          select: {
+            email: true,
+            emailVerifiedAt: true,
+            role: true,
+            passwordChangedAt: true,
+          },
         });
       } catch {
         throw new ServiceUnavailableException(
@@ -88,7 +100,8 @@ export class JwtAuthGuard implements CanActivate {
         !customer ||
         !customer.emailVerifiedAt ||
         customer.email !== request.user.email ||
-        customer.role !== request.user.role
+        customer.role !== request.user.role ||
+        issuedBefore(request.user, customer.passwordChangedAt)
       ) {
         throw new UnauthorizedException(
           'Sign in again and verify your email to continue.',

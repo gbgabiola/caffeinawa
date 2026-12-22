@@ -10,6 +10,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { AuthController } from './auth.controller.js';
 import { AuthService } from './auth.service.js';
+import { BrevoEmailService } from './brevo-email.service.js';
+import { PasswordResetController } from './password-reset.controller.js';
+import { PasswordResetService } from './password-reset.service.js';
 import { TurnstileService } from './turnstile.service.js';
 import { AuthThrottlerGuard } from './guards/auth-throttler.guard.js';
 import { JwtAuthGuard } from './guards/jwt-auth.guard.js';
@@ -23,8 +26,11 @@ describe('Authentication rate limits', () => {
     me: vi.fn(),
   };
 
+  const passwordReset = { request: vi.fn(), reset: vi.fn() };
+
   beforeEach(async () => {
     vi.resetAllMocks();
+    vi.stubEnv('BREVO_API_KEY', '');
     vi.stubEnv('AUTH_CLIENT_IP_SOURCE', 'socket');
     vi.stubEnv('TURNSTILE_ENABLED', 'false');
     vi.stubEnv('EMAIL_VERIFICATION_ENABLED', 'false');
@@ -57,8 +63,10 @@ describe('Authentication rate limits', () => {
           },
         ]),
       ],
-      controllers: [AuthController],
+      controllers: [AuthController, PasswordResetController],
       providers: [
+        BrevoEmailService,
+        { provide: PasswordResetService, useValue: passwordReset },
         TurnstileService,
         AuthThrottlerGuard,
         {
@@ -296,7 +304,77 @@ describe('Authentication rate limits', () => {
       enabled: true,
       siteKey: 'public-key',
       emailVerificationRequired: false,
+      passwordResetAvailable: false,
     });
+  });
+
+  it('reports password reset as available once email delivery is configured', async () => {
+    vi.stubEnv('BREVO_API_KEY', 'private-key');
+    vi.stubEnv('EMAIL_FROM_NAME', 'Caffeinawa');
+    vi.stubEnv('EMAIL_FROM_ADDRESS', 'sender@example.test');
+    const result = await request(app.getHttpServer())
+      .get('/api/auth/security')
+      .expect(200);
+    expect(result.body.passwordResetAvailable).toBe(true);
+    expect(JSON.stringify(result.body)).not.toContain('private-key');
+  });
+
+  it('requires a password reset challenge that a login challenge cannot satisfy', async () => {
+    vi.stubEnv('TURNSTILE_ENABLED', 'true');
+    vi.stubEnv('TURNSTILE_SECRET_KEY', 'private-key');
+    vi.stubEnv('WEB_URL', 'https://caffeinawa.pages.dev');
+    const forgot = (body: object) =>
+      request(app.getHttpServer()).post('/api/auth/password/forgot').send(body);
+    const solved = (action: string) =>
+      Response.json({
+        success: true,
+        hostname: 'caffeinawa.pages.dev',
+        action,
+      });
+    vi.stubGlobal(
+      'fetch',
+      vi
+        .fn()
+        .mockResolvedValueOnce(solved('login'))
+        .mockResolvedValueOnce(solved('password_reset')),
+    );
+    const input = { email: 'test@example.com', turnstileToken: 'token' };
+    await forgot({ email: input.email }).expect(400);
+    await forgot(input).expect(400);
+    expect(passwordReset.request).not.toHaveBeenCalled();
+    await forgot(input).expect(201);
+    expect(passwordReset.request).toHaveBeenCalledExactlyOnceWith(input.email);
+  });
+
+  it('limits password reset requests and attempts per client', async () => {
+    for (const [path, body, limit] of [
+      ['forgot', { email: 'test@example.com' }, 5],
+      ['reset', { token: 'a'.repeat(64), password: 'NewPassword123!' }, 10],
+    ] as const) {
+      for (let attempt = 0; attempt < limit; attempt += 1)
+        await request(app.getHttpServer())
+          .post(`/api/auth/password/${path}`)
+          .send(body)
+          .expect(201);
+      await request(app.getHttpServer())
+        .post(`/api/auth/password/${path}`)
+        .send(body)
+        .expect(429);
+    }
+    expect(passwordReset.request).toHaveBeenCalledTimes(5);
+    expect(passwordReset.reset).toHaveBeenCalledTimes(10);
+  });
+
+  it.each([
+    { token: 'short', password: 'NewPassword123!' },
+    { token: 'a'.repeat(64), password: 'short' },
+    { token: 'a'.repeat(64), password: 'x'.repeat(129) },
+  ])('rejects an invalid reset body: %o', async (body) => {
+    await request(app.getHttpServer())
+      .post('/api/auth/password/reset')
+      .send(body)
+      .expect(400);
+    expect(passwordReset.reset).not.toHaveBeenCalled();
   });
 
   it('allows a valid login challenge once and rejects its replay', async () => {

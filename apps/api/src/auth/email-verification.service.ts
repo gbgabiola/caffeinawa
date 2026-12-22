@@ -7,16 +7,19 @@ import {
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { Prisma } from '@prisma/client';
-import { createHash, randomBytes } from 'node:crypto';
 import * as argon2 from 'argon2';
 import { PrismaService } from '../database/prisma.service.js';
 import { BrevoEmailService } from './brevo-email.service.js';
+import {
+  createToken,
+  digestToken,
+  linkExpiry,
+  nextSend,
+} from './email-link.js';
 
 export function requiresVerifiedEmail() {
   return process.env.EMAIL_VERIFICATION_ENABLED === 'true';
 }
-const digest = (token: string) =>
-  createHash('sha256').update(token).digest('hex');
 
 @Injectable()
 export class EmailVerificationService {
@@ -82,15 +85,21 @@ export class EmailVerificationService {
       throw new UnauthorizedException('Invalid password.');
     if (targetEmail === customer.email)
       throw new BadRequestException('Enter a different email address.');
-    return this.send(customer.id, customer.email, targetEmail);
+    return this.send(
+      customer.id,
+      customer.email,
+      targetEmail,
+      customer.passwordHash,
+    );
   }
 
   private async send(
     customerId: string,
     sourceEmail: string,
     targetEmail: string,
+    confirmedPasswordHash?: string,
   ) {
-    const token = randomBytes(32).toString('hex');
+    const token = createToken();
     const prepared = await this.prisma.$transaction(async (tx) => {
       await tx.$queryRaw`SELECT "id" FROM "Customer" WHERE "id" = ${customerId} FOR UPDATE`;
       const customer = await tx.customer.findUnique({
@@ -100,6 +109,12 @@ export class EmailVerificationService {
         throw new UnauthorizedException(
           'Sign in again to request a verification link.',
         );
+      // A password reset may have finished after the password was checked.
+      if (
+        confirmedPasswordHash !== undefined &&
+        customer.passwordHash !== confirmedPasswordHash
+      )
+        throw new UnauthorizedException('Invalid password.');
       if (targetEmail === sourceEmail && customer.emailVerifiedAt) return false;
       const conflict = await tx.customer.findUnique({
         where: { email: targetEmail },
@@ -111,27 +126,22 @@ export class EmailVerificationService {
       const previous = await tx.emailVerification.findUnique({
         where: { customerId },
       });
-      if (previous && now.getTime() - previous.requestedAt.getTime() < 60000)
+      const next = nextSend(previous, now);
+      if (next.blocked)
         throw new HttpException(
-          'Please wait a minute before requesting another link.',
-          429,
-        );
-      const sameWindow =
-        previous &&
-        now.getTime() - previous.windowStartedAt.getTime() < 3600000;
-      if (sameWindow && previous.sendCount >= 5)
-        throw new HttpException(
-          'Verification limit reached. Please try again in an hour.',
+          next.blocked === 'cooldown'
+            ? 'Please wait a minute before requesting another link.'
+            : 'Verification limit reached. Please try again in an hour.',
           429,
         );
       const data = {
         sourceEmail,
         email: targetEmail,
-        tokenHash: digest(token),
-        expiresAt: new Date(now.getTime() + 1800000),
+        tokenHash: digestToken(token),
+        expiresAt: linkExpiry(now),
         requestedAt: now,
-        windowStartedAt: sameWindow ? previous.windowStartedAt : now,
-        sendCount: sameWindow ? previous.sendCount + 1 : 1,
+        windowStartedAt: next.windowStartedAt,
+        sendCount: next.sendCount,
       };
       await tx.emailVerification.upsert({
         where: { customerId },
@@ -147,7 +157,7 @@ export class EmailVerificationService {
   }
 
   async confirm(token: string) {
-    const tokenHash = digest(token);
+    const tokenHash = digestToken(token);
     const hint = await this.prisma.emailVerification.findUnique({
       where: { tokenHash },
       select: { customerId: true },

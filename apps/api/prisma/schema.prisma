@@ -34,6 +34,8 @@ model Customer {
   emailVerifiedAt   DateTime?
   emailVerification EmailVerification?
   passwordHash      String?
+  passwordChangedAt DateTime?
+  passwordReset     PasswordReset?
   role              CustomerRole       @default(CUSTOMER)
 
   checkoutRequests CheckoutRequest[]
@@ -244,6 +246,17 @@ model SiteSettings {
   facebookUrl     String
   revision        Int      @default(0)
   updatedAt       DateTime @default(now()) @updatedAt
+}
+
+model PasswordReset {
+  customerId      String    @id
+  email           String
+  tokenHash       String?   @unique
+  expiresAt       DateTime?
+  requestedAt     DateTime
+  windowStartedAt DateTime
+  sendCount       Int       @default(1)
+  customer        Customer  @relation(fields: [customerId], references: [id], onDelete: Cascade)
 }
 
 model EmailVerification {
