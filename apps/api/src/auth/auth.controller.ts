@@ -10,6 +10,7 @@ import {
 import { Throttle } from '@nestjs/throttler';
 
 import { AuthService } from './auth.service.js';
+import { BrevoEmailService } from './brevo-email.service.js';
 import { requiresVerifiedEmail } from './email-verification.service.js';
 import { TurnstileService } from './turnstile.service.js';
 import { LoginDto } from './dto/login.dto.js';
@@ -24,6 +25,7 @@ export class AuthController {
   constructor(
     private readonly authService: AuthService,
     private readonly turnstile: TurnstileService,
+    private readonly emailDelivery: BrevoEmailService,
   ) {}
 
   @Get('security')
@@ -32,6 +34,7 @@ export class AuthController {
     return {
       ...this.turnstile.configuration(),
       emailVerificationRequired: requiresVerifiedEmail(),
+      passwordResetAvailable: this.emailDelivery.available(),
     };
   }
 

@@ -14,7 +14,10 @@ export class TurnstileService {
     };
   }
 
-  async verify(token: string | undefined, action: 'login' | 'register') {
+  async verify(
+    token: string | undefined,
+    action: 'login' | 'register' | 'password_reset',
+  ) {
     if (process.env.TURNSTILE_ENABLED !== 'true') return;
     if (!token?.trim() || token.length > 2048) this.reject();
     const secret = process.env.TURNSTILE_SECRET_KEY;

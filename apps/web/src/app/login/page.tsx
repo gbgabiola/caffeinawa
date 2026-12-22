@@ -48,6 +48,7 @@ function LoginContent() {
   const [challenge, setChallenge] = useState<ChallengeState>({ ready: false });
   const [challengeAttempt, setChallengeAttempt] = useState(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [canResetPassword, setCanResetPassword] = useState(false);
 
   useEffect(() => {
     if (!isLoading && isAuthenticated) {
@@ -159,6 +160,7 @@ function LoginContent() {
           key={challengeAttempt}
           action="login"
           onChange={setChallenge}
+          onPasswordResetAvailable={setCanResetPassword}
         />
 
         {error && (
@@ -179,7 +181,18 @@ function LoginContent() {
         </button>
       </form>
 
-      <p className="mt-7 text-center text-sm leading-7 text-cafe-muted">
+      {canResetPassword && (
+        <p className="mt-5 text-center text-sm">
+          <Link
+            href="/forgot-password"
+            className="inline-block py-2 font-semibold text-cafe-accent underline underline-offset-4"
+          >
+            Forgot your password?
+          </Link>
+        </p>
+      )}
+
+      <p className="mt-3 text-center text-sm leading-7 text-cafe-muted">
         New to Caffeinawa?{' '}
         <Link
           href={registerHref}

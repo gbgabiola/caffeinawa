@@ -16,9 +16,39 @@ export class BrevoEmailService {
   }
 
   async sendVerification(email: string, token: string) {
-    if (!this.available()) this.unavailable();
-    const link = new URL('/verify-email/', process.env.WEB_URL);
+    return this.send('verification_email', email, {
+      subject: 'Verify your Caffeinawa email',
+      text: `Confirm this email address for your Caffeinawa account:\n\n${this.link('/verify-email/', token)}\n\nThis link expires in 30 minutes and works once. Use the newest link if you requested another. If you did not request this, ignore this message.`,
+    });
+  }
+
+  async sendPasswordReset(email: string, token: string) {
+    return this.send('password_reset_email', email, {
+      subject: 'Reset your Caffeinawa password',
+      text: `Choose a new password for your Caffeinawa account:\n\n${this.link('/reset-password/', token)}\n\nThis link expires in 30 minutes and works once. Use the newest link if you requested another. If you did not request this, ignore this message and your password stays the same.`,
+    });
+  }
+
+  async sendPasswordChanged(email: string) {
+    return this.send('password_changed_email', email, {
+      subject: 'Your Caffeinawa password was changed',
+      text: `The password for your Caffeinawa account was just changed.\n\nIf this was not you, reset your password now:\n\n${new URL('/forgot-password/', process.env.WEB_URL).href}`,
+    });
+  }
+
+  // The fragment keeps the token out of server logs and referrers.
+  private link(path: string, token: string) {
+    const link = new URL(path, process.env.WEB_URL);
     link.hash = `token=${token}`;
+    return link.href;
+  }
+
+  private async send(
+    name: string,
+    email: string,
+    message: { subject: string; text: string },
+  ) {
+    if (!this.available()) this.unavailable();
     let status: number | undefined;
     let stage = 'request';
     try {
@@ -35,8 +65,8 @@ export class BrevoEmailService {
             email: process.env.EMAIL_FROM_ADDRESS,
           },
           to: [{ email }],
-          subject: 'Verify your Caffeinawa email',
-          textContent: `Confirm this email address for your Caffeinawa account:\n\n${link.href}\n\nThis link expires in 30 minutes and works once. Use the newest link if you requested another. If you did not request this, ignore this message.`,
+          subject: message.subject,
+          textContent: message.text,
           replyTo: {
             email: process.env.EMAIL_FROM_ADDRESS,
             name: process.env.EMAIL_FROM_NAME,
@@ -59,7 +89,7 @@ export class BrevoEmailService {
         this.unavailable();
     } catch {
       this.logger.warn({
-        event: 'verification_email_delivery_failed',
+        event: `${name}_delivery_failed`,
         stage,
         status,
       });

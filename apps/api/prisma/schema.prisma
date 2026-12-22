@@ -34,6 +34,8 @@ model Customer {
   emailVerifiedAt   DateTime?
   emailVerification EmailVerification?
   passwordHash      String?
+  passwordChangedAt DateTime?
+  passwordReset     PasswordReset?
   role              CustomerRole       @default(CUSTOMER)
 
   checkoutRequests CheckoutRequest[]
@@ -226,24 +228,35 @@ model PayMongoCheckoutAttempt {
 }
 
 model SiteSettings {
-  id              String   @id @default("main")
-  homeTitle       String
-  homeDescription String
-  heroImageUrl    String
-  footerTagline   String
-  location        String
-  contactEmail    String
-  contactPhone    String
-  openingHours    String
-  instagramUrl    String   @default("")
-  tiktokUrl       String   @default("")
-  xUrl            String   @default("")
+  id               String   @id @default("main")
+  homeTitle        String
+  homeDescription  String
+  heroImageUrl     String
+  footerTagline    String
+  location         String
+  contactEmail     String
+  contactPhone     String
+  openingHours     String
+  instagramUrl     String   @default("")
+  tiktokUrl        String   @default("")
+  xUrl             String   @default("")
   facebookPostUrl1 String   @default("")
   facebookPostUrl2 String   @default("")
   facebookPostUrl3 String   @default("")
-  facebookUrl     String
-  revision        Int      @default(0)
-  updatedAt       DateTime @default(now()) @updatedAt
+  facebookUrl      String
+  revision         Int      @default(0)
+  updatedAt        DateTime @default(now()) @updatedAt
+}
+
+model PasswordReset {
+  customerId      String    @id
+  email           String
+  tokenHash       String?   @unique
+  expiresAt       DateTime?
+  requestedAt     DateTime
+  windowStartedAt DateTime
+  sendCount       Int       @default(1)
+  customer        Customer  @relation(fields: [customerId], references: [id], onDelete: Cascade)
 }
 
 model EmailVerification {

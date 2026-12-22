@@ -33,9 +33,12 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001/api';
 export default function AuthChallenge({
   action,
   onChange,
+  onPasswordResetAvailable,
 }: {
-  action: 'login' | 'register';
+  action: 'login' | 'register' | 'password_reset';
   onChange: (state: ChallengeState) => void;
+  /** Pass a stable function, such as a state setter. */
+  onPasswordResetAvailable?: (available: boolean) => void;
 }) {
   const container = useRef<HTMLDivElement>(null);
   const [siteKey, setSiteKey] = useState<string | null>(null);
@@ -62,6 +65,11 @@ export default function AuthChallenge({
         if (controller.signal.aborted) return;
         if (!value || typeof value !== 'object' || !('enabled' in value))
           throw new Error();
+        // Older API versions leave this out, which means unavailable.
+        onPasswordResetAvailable?.(
+          'passwordResetAvailable' in value &&
+            value.passwordResetAvailable === true,
+        );
         if (value.enabled === false) {
           onChange({ ready: true });
           setLoading(false);
@@ -88,7 +96,7 @@ export default function AuthChallenge({
       window.clearTimeout(slowNotice);
       controller.abort();
     };
-  }, [attempt, onChange]);
+  }, [attempt, onChange, onPasswordResetAvailable]);
 
   useEffect(() => {
     const target = container.current;

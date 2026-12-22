@@ -9,6 +9,7 @@ export const baselineSql = () =>
   );
 const literal = (value: string) => "'" + value.replaceAll("'", "''") + "'";
 const tables = [
+  'PasswordReset',
   'EmailVerification',
   'PayMongoCheckoutAttempt',
   'CheckoutRequest',

@@ -242,3 +242,61 @@ export const requestEmailChange = (
   email: string,
   password: string,
 ) => emailRequest('change', { email, password }, accessToken);
+
+async function passwordRequest(
+  path: 'forgot' | 'reset',
+  input: object,
+  messages: Record<number, string>,
+): Promise<unknown> {
+  const response = await fetch(`${API_URL}/auth/password/${path}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(input),
+    cache: 'no-store',
+    signal: AbortSignal.timeout(75_000),
+  });
+  if (response.status === 429)
+    throw new AuthRequestError(
+      429,
+      'Too many attempts. Please wait a minute and try again.',
+    );
+  await checkChallengeError(response);
+  if (!response.ok)
+    throw new AuthRequestError(
+      response.status,
+      messages[response.status] ?? 'Something went wrong. Please try again.',
+    );
+  return response.json().catch(() => null);
+}
+
+export async function requestPasswordReset(input: {
+  email: string;
+  turnstileToken?: string;
+}): Promise<void> {
+  await passwordRequest('forgot', input, {
+    400: 'Enter a valid email address.',
+    503: 'Password reset is unavailable right now. Please try again later.',
+  });
+}
+
+export async function resetPassword(
+  token: string,
+  password: string,
+): Promise<void> {
+  const result = await passwordRequest(
+    'reset',
+    { token, password },
+    {
+      400: 'This link is invalid, expired or already used. Request a new link.',
+    },
+  );
+  if (
+    !result ||
+    typeof result !== 'object' ||
+    !('reset' in result) ||
+    result.reset !== true
+  )
+    throw new Error(
+      'We couldn’t confirm the change. Try signing in with your new password.',
+    );
+}

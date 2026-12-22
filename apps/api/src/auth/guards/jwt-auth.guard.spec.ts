@@ -207,6 +207,22 @@ describe('JwtAuthGuard email enforcement', () => {
       await expect(check(record)).rejects.toMatchObject({ status: 401 });
     },
   );
+  it('rejects tokens issued before the password was reset, but not later ones', async () => {
+    const account = {
+      email: 'customer@example.com',
+      emailVerifiedAt: new Date(),
+      role: 'CUSTOMER',
+    };
+    await expect(
+      check({ ...account, passwordChangedAt: new Date(Date.now() + 5000) }),
+    ).rejects.toMatchObject({ status: 401 });
+    await expect(
+      check({ ...account, passwordChangedAt: new Date() }),
+    ).resolves.toBe(true);
+    await expect(check({ ...account, passwordChangedAt: null })).resolves.toBe(
+      true,
+    );
+  });
   it('does not log users out because the database is unavailable', async () => {
     vi.stubEnv('EMAIL_VERIFICATION_ENABLED', 'true');
     prisma.customer.findUnique.mockRejectedValueOnce(

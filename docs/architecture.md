@@ -40,6 +40,7 @@ and Next.js image optimization are not available.
 | `/checkout/success`, `/checkout/cancelled`         | PayMongo return pages                                                        |
 | `/orders`                                          | Customer order history, loaded a page at a time                              |
 | `/login`, `/register`, `/verify-email`, `/account` | Accounts and email verification                                              |
+| `/forgot-password`, `/reset-password`              | Choosing a new password from an emailed link                                 |
 | `/admin/...`                                       | Dashboard, drinks, orders, payments, reconciliation, customers, and settings |
 
 Admin pages share one TanStack Query client; saving in one list refreshes the
@@ -52,7 +53,7 @@ Routes use the `/api` prefix. Each folder in `apps/api/src/` is a Nest module:
 
 | Module     | Responsibility                                                                |
 | ---------- | ----------------------------------------------------------------------------- |
-| `auth`     | Registration, login, JWT sessions, rate limits, Turnstile, email verification |
+| `auth`     | Accounts, JWT sessions, rate limits, Turnstile, email checks, password resets |
 | `coffee`   | Drinks, their options, and admin photo uploads to Cloudinary                  |
 | `menu`     | The public menu                                                               |
 | `cart`     | Customer carts with quantity limits and serialized changes                    |
@@ -68,7 +69,7 @@ Routes use the `/api` prefix. Each folder in `apps/api/src/` is a Nest module:
 The database is PostgreSQL through Prisma. The main models are `Coffee`,
 `Customer`, `Cart`, `Order`, `Payment`, `CheckoutRequest`,
 `PayMongoCheckoutAttempt`, `PaymentReconciliationIssue`, `StoreSettings`,
-`SiteSettings`, and `EmailVerification`.
+`SiteSettings`, `EmailVerification`, and `PasswordReset`.
 
 ## Checkout and payments
 
@@ -91,14 +92,23 @@ status; a payment return URL does not prove payment.
 ## Accounts
 
 Authentication rate limits are kept in memory and reset when the API restarts.
-Turnstile accepts only the `WEB_URL` hostname and the matching login and
-register actions; the storefront reads its public widget settings from
-`/api/auth/security`.
+Turnstile accepts only the `WEB_URL` hostname and the matching login,
+register, and password reset actions; the storefront reads its public widget
+settings from `/api/auth/security`.
 
 Email verification links expire in 30 minutes and are confirmed explicitly.
 Resends are limited to one a minute and five an hour per account. A new address
 replaces the old one only after password confirmation and verification.
 Failed deliveries are not retried automatically.
+
+Password reset links follow the same expiry and limits, work once, and need
+Brevo configured; `passwordResetAvailable` in `/api/auth/security` controls
+whether the storefront offers them. The request answers the same way for every
+address and sends the email in the background, so neither the response nor its
+timing reveals who has an account. A reset verifies the address, cancels a
+pending email change, and rejects sessions issued before it. Without
+`EMAIL_VERIFICATION_ENABLED`, sessions are not checked against the account, so
+older ones last until they expire, within 15 minutes.
 
 ## Drink photos
 
