@@ -1,9 +1,15 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import {
+  focusManager,
+  QueryClient,
+  QueryClientProvider,
+} from '@tanstack/react-query';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { AdminOrder } from '@caffeinawa/types';
+
+import { ADMIN_ORDERS_REFRESH_MS } from '@/lib/admin-queries';
 
 import AdminOrdersPage from './page';
 
@@ -125,5 +131,113 @@ describe('AdminOrdersPage status changes', () => {
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument(),
     );
     expect(screen.queryByText(/is cancelled/)).not.toBeInTheDocument();
+  });
+});
+
+describe('AdminOrdersPage automatic refresh', () => {
+  const newOrder: AdminOrder = {
+    ...order,
+    id: 'order-2',
+    createdAt: '2026-12-01T03:00:00.000Z',
+    customer: {
+      id: 'customer-2',
+      name: 'Ben Reyes',
+      email: 'ben@example.test',
+    },
+  };
+
+  beforeEach(() => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  const refresh = () =>
+    act(() => vi.advanceTimersByTimeAsync(ADMIN_ORDERS_REFRESH_MS));
+
+  it('shows new orders without a reload until they are marked as seen', async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    renderPage();
+    await statusControl();
+    expect(mocks.get).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText('New')).not.toBeInTheDocument();
+
+    mocks.get.mockResolvedValue(page([newOrder, order]));
+    await refresh();
+
+    // The list and the new-order watch share one request on the default view.
+    expect(mocks.get).toHaveBeenCalledTimes(2);
+    expect(await screen.findByText('1 new order')).toBeInTheDocument();
+    const row = screen.getByRole('row', { name: /Ben Reyes/ });
+    expect(within(row).getByText('New')).toBeInTheDocument();
+    expect(screen.getAllByText('New')).toHaveLength(1);
+
+    await user.click(screen.getByRole('button', { name: 'Mark as seen' }));
+
+    expect(screen.queryByText('New')).not.toBeInTheDocument();
+    expect(screen.queryByText('1 new order')).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Orders' })).toHaveFocus();
+    expect(row).toBeInTheDocument();
+  });
+
+  it('reports new orders while a filter hides them and can show them', async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    let all = [order];
+    mocks.get.mockImplementation(
+      async (_token: string, query: { status?: string }) =>
+        page(
+          all.filter(({ status }) => !query.status || status === query.status),
+        ),
+    );
+    renderPage();
+    await statusControl();
+    await user.selectOptions(
+      screen.getByRole('combobox', { name: 'Status' }),
+      'confirmed',
+    );
+
+    all = [{ ...newOrder, status: 'pending' }, order];
+    await refresh();
+
+    expect(await screen.findByText('1 new order')).toBeInTheDocument();
+    expect(screen.queryByText('Ben Reyes')).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Show new orders' }));
+
+    expect(await screen.findByText('Ben Reyes')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Mark as seen' })).toHaveFocus();
+  });
+
+  it('keeps the orders on screen when a refresh fails, then recovers', async () => {
+    renderPage();
+    await statusControl();
+
+    mocks.get.mockRejectedValue(new Error('Unavailable'));
+    await refresh();
+
+    expect(await screen.findByText(/may be out of date/)).toBeInTheDocument();
+    expect(screen.getByText('Ana Cruz')).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+
+    mocks.get.mockResolvedValue(page([order]));
+    await refresh();
+
+    await waitFor(() =>
+      expect(screen.queryByText(/may be out of date/)).not.toBeInTheDocument(),
+    );
+  });
+
+  it('stops refreshing while the tab is hidden', async () => {
+    renderPage();
+    await statusControl();
+    focusManager.setFocused(false);
+
+    await refresh();
+    expect(mocks.get).toHaveBeenCalledTimes(1);
+
+    act(() => focusManager.setFocused(true));
+    await waitFor(() => expect(mocks.get).toHaveBeenCalledTimes(2));
+    focusManager.setFocused(undefined);
   });
 });

@@ -11,6 +11,8 @@ interface UseAdminListQueryOptions<T> {
   queryKey: readonly unknown[];
   queryFn: (accessToken: string) => Promise<PaginatedResponse<T>>;
   enabled?: boolean;
+  // Refresh on this interval while the tab is visible, and on returning to it.
+  refetchInterval?: number;
 }
 
 export function useAdminListQuery<T>({
@@ -18,6 +20,7 @@ export function useAdminListQuery<T>({
   queryKey,
   queryFn,
   enabled = true,
+  refetchInterval,
 }: UseAdminListQueryOptions<T>) {
   const query = useQuery({
     queryKey,
@@ -25,6 +28,7 @@ export function useAdminListQuery<T>({
     enabled: enabled && Boolean(accessToken),
     placeholderData: keepPreviousData,
     staleTime: 30000,
+    ...(refetchInterval ? { refetchInterval, refetchOnWindowFocus: true } : {}),
   });
   const status: AdminListStatus = query.isPending
     ? 'loading'

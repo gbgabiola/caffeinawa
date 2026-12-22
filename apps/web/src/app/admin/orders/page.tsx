@@ -17,9 +17,14 @@ import Dialog from '@/components/ui/Dialog';
 import { ADMIN_PAGE_SIZE } from '@/constants/admin';
 import { useAdminListQuery } from '@/hooks/useAdminListQuery';
 import { useAdminListState } from '@/hooks/useAdminListState';
-import { invalidateAdminSales } from '@/lib/admin-queries';
+import { useNewOrders } from '@/hooks/useNewOrders';
+import {
+  ADMIN_ORDERS_REFRESH_MS,
+  adminOrderListQuery,
+  invalidateAdminSales,
+} from '@/lib/admin-queries';
 import { philippineDateTime } from '@/lib/date-format';
-import { getAdminOrders, updateAdminOrder } from '@/lib/api/admin-orders';
+import { updateAdminOrder } from '@/lib/api/admin-orders';
 
 import type { AdminOrder, OrderStatus } from '@caffeinawa/types';
 
@@ -68,26 +73,23 @@ export default function AdminOrdersPage() {
     meta,
     error,
     status: fetchStatus,
+    isRefetchError,
   } = useAdminListQuery({
     accessToken,
-    queryKey: [
-      'admin',
-      'orders',
-      {
-        page: currentPage,
-        pageSize: ADMIN_PAGE_SIZE,
-        search: debouncedSearch,
-        status: statusFilter,
-      },
-    ],
-    queryFn: (token) =>
-      getAdminOrders(token, {
-        page: currentPage,
-        pageSize: ADMIN_PAGE_SIZE,
-        search: debouncedSearch,
-        ...(statusFilter ? { status: statusFilter } : {}),
-      }),
+    ...adminOrderListQuery({
+      page: currentPage,
+      search: debouncedSearch,
+      status: statusFilter,
+    }),
+    refetchInterval: ADMIN_ORDERS_REFRESH_MS,
   });
+  const { newOrderIds, hasMore, markSeen } = useNewOrders(accessToken);
+  const newOrdersMessage =
+    newOrderIds.size > 0
+      ? `${newOrderIds.size}${hasMore ? '+' : ''} new ${newOrderIds.size === 1 ? 'order' : 'orders'}`
+      : '';
+  const showsNewest = currentPage === 1 && !search && !statusFilter;
+  const heading = useRef<HTMLHeadingElement>(null);
   const [updatingOrderId, setUpdatingOrderId] = useState<string | null>(null);
   const [updateError, setUpdateError] = useState<string | null>(null);
   const [orderToCancel, setOrderToCancel] = useState<AdminOrder | null>(null);
@@ -100,6 +102,17 @@ export default function AdminOrdersPage() {
   useEffect(() => {
     if (cancelledMessage) cancelledNotice.current?.focus();
   }, [cancelledMessage]);
+
+  function handleNewOrders() {
+    if (showsNewest) {
+      markSeen();
+      heading.current?.focus();
+      return;
+    }
+    // Clearing the search also returns to the first page.
+    setSearch('');
+    setStatusFilter('');
+  }
 
   async function handleStatusChange(
     orderId: string,
@@ -144,7 +157,11 @@ export default function AdminOrdersPage() {
         <div>
           <p className="text-sm font-medium text-cafe-muted">Workspace</p>
 
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight text-cafe-espresso">
+          <h1
+            ref={heading}
+            tabIndex={-1}
+            className="outline-none mt-2 text-3xl font-semibold tracking-tight text-cafe-espresso"
+          >
             Orders
           </h1>
 
@@ -170,6 +187,38 @@ export default function AdminOrdersPage() {
             className="mt-4 rounded-lg border border-cafe-border bg-cafe-paper px-4 py-3 text-sm text-cafe-brown"
           >
             {cancelledMessage}
+          </p>
+        )}
+
+        <div
+          className={
+            newOrdersMessage
+              ? 'mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-cafe-accent bg-cafe-paper px-4 py-3'
+              : undefined
+          }
+        >
+          {/* Always present, so screen readers announce changes. */}
+          <p role="status" className="text-sm font-semibold text-cafe-espresso">
+            {newOrdersMessage}
+          </p>
+          {newOrdersMessage && (
+            <button
+              type="button"
+              onClick={handleNewOrders}
+              className="min-h-11 rounded-lg border border-cafe-input-border px-4 text-sm font-medium text-cafe-brown transition hover:bg-cafe-cream"
+            >
+              {showsNewest ? 'Mark as seen' : 'Show new orders'}
+            </button>
+          )}
+        </div>
+
+        {isRefetchError && (
+          <p
+            role="status"
+            className="mt-4 rounded-lg border border-status-warning-border bg-status-warning-soft px-4 py-3 text-sm text-status-warning"
+          >
+            The list couldn&apos;t refresh and may be out of date. Trying again
+            automatically.
           </p>
         )}
 
@@ -201,7 +250,8 @@ export default function AdminOrdersPage() {
             </label>
           </AdminListToolbar>
           <AdminListState
-            status={fetchStatus}
+            // A failed refresh keeps the orders already on screen.
+            status={isRefetchError ? 'success' : fetchStatus}
             error={error}
             isEmpty={orders.length === 0}
             loadingMessage="Loading orders..."
@@ -256,6 +306,11 @@ export default function AdminOrdersPage() {
                         <td className="whitespace-nowrap px-6 py-4">
                           <p className="font-medium text-cafe-espresso">
                             {order.customer.name}
+                            {newOrderIds.has(order.id) && (
+                              <span className="ml-2 rounded-full bg-cafe-accent px-2 py-0.5 text-xs font-semibold text-cafe-on-primary">
+                                New
+                              </span>
+                            )}
                           </p>
                           <p className="mt-1 text-sm text-cafe-muted">
                             {order.customer.email}
