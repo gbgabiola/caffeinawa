@@ -1,7 +1,7 @@
 'use client';
 import { drinkDescription } from '@caffeinawa/types';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { useQueryClient } from '@tanstack/react-query';
 
@@ -13,6 +13,7 @@ import AdminTable, {
 } from '@/components/admin/AdminTable';
 import Pagination from '@/components/admin/Pagination';
 import { useAuth } from '@/components/auth/AuthProvider';
+import Dialog from '@/components/ui/Dialog';
 import { ADMIN_PAGE_SIZE } from '@/constants/admin';
 import { useAdminListQuery } from '@/hooks/useAdminListQuery';
 import { useAdminListState } from '@/hooks/useAdminListState';
@@ -20,7 +21,7 @@ import { invalidateAdminSales } from '@/lib/admin-queries';
 import { philippineDateTime } from '@/lib/date-format';
 import { getAdminOrders, updateAdminOrder } from '@/lib/api/admin-orders';
 
-import type { OrderStatus } from '@caffeinawa/types';
+import type { AdminOrder, OrderStatus } from '@caffeinawa/types';
 
 const ORDER_STATUSES: OrderStatus[] = [
   'pending',
@@ -89,15 +90,31 @@ export default function AdminOrdersPage() {
   });
   const [updatingOrderId, setUpdatingOrderId] = useState<string | null>(null);
   const [updateError, setUpdateError] = useState<string | null>(null);
-  async function handleStatusChange(orderId: string, status: OrderStatus) {
+  const [orderToCancel, setOrderToCancel] = useState<AdminOrder | null>(null);
+  const [cancelledMessage, setCancelledMessage] = useState<string | null>(null);
+  const isCancelling =
+    orderToCancel !== null && updatingOrderId === orderToCancel.id;
+  const cancelledNotice = useRef<HTMLParagraphElement>(null);
+
+  // A cancelled order's status control is disabled, so it cannot take focus back.
+  useEffect(() => {
+    if (cancelledMessage) cancelledNotice.current?.focus();
+  }, [cancelledMessage]);
+
+  async function handleStatusChange(
+    orderId: string,
+    status: OrderStatus,
+  ): Promise<boolean> {
     if (!accessToken) {
-      return;
+      return false;
     }
     setUpdatingOrderId(orderId);
     setUpdateError(null);
+    setCancelledMessage(null);
     try {
       await updateAdminOrder(accessToken, orderId, status);
       await invalidateAdminSales(queryClient);
+      return true;
     } catch (error) {
       setUpdateError(
         error instanceof Error
@@ -105,9 +122,20 @@ export default function AdminOrdersPage() {
           : 'Unable to update order status.',
       );
       await invalidateAdminSales(queryClient);
+      return false;
     } finally {
       setUpdatingOrderId(null);
     }
+  }
+
+  async function confirmCancellation() {
+    if (!orderToCancel) return;
+    const cancelled = await handleStatusChange(orderToCancel.id, 'cancelled');
+    setOrderToCancel(null);
+    if (cancelled)
+      setCancelledMessage(
+        `${orderToCancel.customer.name}’s order is cancelled.`,
+      );
   }
 
   return (
@@ -132,6 +160,17 @@ export default function AdminOrdersPage() {
           >
             {updateError}
           </div>
+        )}
+
+        {cancelledMessage && (
+          <p
+            ref={cancelledNotice}
+            role="status"
+            tabIndex={-1}
+            className="mt-4 rounded-lg border border-cafe-border bg-cafe-paper px-4 py-3 text-sm text-cafe-brown"
+          >
+            {cancelledMessage}
+          </p>
         )}
 
         <div className="mt-8 overflow-hidden rounded-xl border border-cafe-border bg-cafe-paper shadow-sm">
@@ -244,12 +283,12 @@ export default function AdminOrdersPage() {
                         <td className="whitespace-nowrap px-6 py-4">
                           <select
                             value={order.status}
-                            onChange={(event) =>
-                              void handleStatusChange(
-                                order.id,
-                                event.target.value as OrderStatus,
-                              )
-                            }
+                            onChange={(event) => {
+                              const status = event.target.value as OrderStatus;
+                              if (status === 'cancelled')
+                                setOrderToCancel(order);
+                              else void handleStatusChange(order.id, status);
+                            }}
                             disabled={
                               updatingOrderId === order.id ||
                               ADMIN_ORDER_ACTIONS[order.status].length === 0
@@ -288,6 +327,37 @@ export default function AdminOrdersPage() {
           </AdminListState>
         </div>
       </div>
+
+      <Dialog
+        open={Boolean(orderToCancel)}
+        onClose={() => setOrderToCancel(null)}
+        title="Cancel this order?"
+        description={
+          orderToCancel
+            ? `${orderToCancel.customer.name}’s ${formatCurrency(orderToCancel.total)} order will be cancelled. This can’t be undone, and any recorded payment is not refunded automatically.`
+            : undefined
+        }
+        closeDisabled={isCancelling}
+      >
+        <div className="flex justify-end gap-3">
+          <button
+            type="button"
+            onClick={() => setOrderToCancel(null)}
+            disabled={isCancelling}
+            className="rounded-lg border border-cafe-input-border px-4 py-2.5 text-sm font-medium text-cafe-brown transition hover:bg-cafe-cream disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            Keep order
+          </button>
+          <button
+            type="button"
+            onClick={() => void confirmCancellation()}
+            disabled={isCancelling}
+            className="rounded-lg bg-red-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {isCancelling ? 'Cancelling...' : 'Cancel order'}
+          </button>
+        </div>
+      </Dialog>
     </main>
   );
 }
