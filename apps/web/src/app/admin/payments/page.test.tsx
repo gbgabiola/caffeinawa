@@ -27,7 +27,7 @@ vi.mock('@/lib/api/admin-payments', () => ({
 
 const payment: AdminPayment = {
   id: 'payment-1',
-  orderId: 'order-1',
+  orderId: '3f9a12bc-7d4e-4c1a-9b2f-0a1b2c3d4e5f',
   provider: 'cash',
   amount: 150,
   currency: 'PHP',
@@ -85,6 +85,7 @@ describe('AdminPaymentsPage', () => {
       </QueryClientProvider>,
     );
 
+    expect(await screen.findByText('3F9A12BC')).toBeInTheDocument();
     await userEvent.click(
       await screen.findByRole('button', { name: 'Mark as paid' }),
     );

@@ -122,6 +122,18 @@ describe('OrdersPage', () => {
     );
   });
 
+  it('shows a short reference but links with the full order ID', async () => {
+    const id = '3f9a12bc-7d4e-4c1a-9b2f-0a1b2c3d4e5f';
+    mocks.getOrderPage.mockResolvedValue(page([{ ...order, id }]));
+    render(<OrdersPage />);
+
+    expect(
+      await screen.findByRole('link', { name: 'View order 3F9A12BC' }),
+    ).toHaveAttribute('href', `/checkout/success?orderId=${id}`);
+    expect(screen.getByText('3F9A12BC')).toBeInTheDocument();
+    expect(screen.queryByText(id)).not.toBeInTheDocument();
+  });
+
   it('shows an empty history', async () => {
     mocks.getOrderPage.mockResolvedValue(page([]));
 

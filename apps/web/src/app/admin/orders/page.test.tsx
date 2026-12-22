@@ -26,7 +26,7 @@ vi.mock('@/lib/api/admin-orders', () => ({
 }));
 
 const order: AdminOrder = {
-  id: 'order-1',
+  id: '3f9a12bc-7d4e-4c1a-9b2f-0a1b2c3d4e5f',
   customerId: 'customer-1',
   status: 'confirmed',
   total: 150,
@@ -51,7 +51,9 @@ function renderPage() {
 }
 
 const statusControl = () =>
-  screen.findByRole('combobox', { name: "Update status for Ana Cruz's order" });
+  screen.findByRole('combobox', {
+    name: "Update status for Ana Cruz's order 3F9A12BC",
+  });
 
 beforeEach(() => {
   mocks.get.mockResolvedValue(page([order]));
@@ -66,7 +68,7 @@ describe('AdminOrdersPage status changes', () => {
 
     expect(mocks.update).toHaveBeenCalledWith(
       'admin-token',
-      'order-1',
+      '3f9a12bc-7d4e-4c1a-9b2f-0a1b2c3d4e5f',
       'preparing',
     );
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
@@ -79,7 +81,9 @@ describe('AdminOrdersPage status changes', () => {
     await userEvent.selectOptions(control, 'cancelled');
 
     const dialog = screen.getByRole('dialog', { name: 'Cancel this order?' });
-    expect(dialog).toHaveAccessibleDescription(/Ana Cruz’s ₱150\.00 order/);
+    expect(dialog).toHaveAccessibleDescription(
+      /Ana Cruz’s ₱150\.00 order \(3F9A12BC\)/,
+    );
     expect(mocks.update).not.toHaveBeenCalled();
     expect(control).toHaveValue('confirmed');
 
@@ -110,7 +114,7 @@ describe('AdminOrdersPage status changes', () => {
     await waitFor(() => expect(notice).toHaveFocus());
     expect(mocks.update).toHaveBeenCalledExactlyOnceWith(
       'admin-token',
-      'order-1',
+      '3f9a12bc-7d4e-4c1a-9b2f-0a1b2c3d4e5f',
       'cancelled',
     );
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();

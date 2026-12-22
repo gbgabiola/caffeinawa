@@ -17,6 +17,7 @@ import { useAdminListQuery } from '@/hooks/useAdminListQuery';
 import { useAdminListState } from '@/hooks/useAdminListState';
 import { invalidateAdminSales } from '@/lib/admin-queries';
 import { philippineDateTime } from '@/lib/date-format';
+import { orderReference } from '@/lib/order-reference';
 import {
   getAdminPayments,
   markAdminPaymentAsPaid,
@@ -295,7 +296,10 @@ export default function AdminPaymentsPage() {
 
                         <td className="px-6 py-4">
                           <p className="font-medium text-cafe-espresso">
-                            {itemCount} {itemCount === 1 ? 'item' : 'items'}
+                            <span className="font-mono font-semibold">
+                              {orderReference(payment.orderId)}
+                            </span>{' '}
+                            · {itemCount} {itemCount === 1 ? 'item' : 'items'}
                           </p>
                           <p className="mt-1 max-w-xs text-sm text-cafe-muted">
                             {itemSummary}

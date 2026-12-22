@@ -10,6 +10,7 @@ import PaymentRecovery from '@/components/checkout/PaymentRecovery';
 import { useAuth } from '@/components/auth/AuthProvider';
 import { clearResolvedCheckout } from '@/lib/checkout-intents';
 import { getOrder } from '@/lib/api/orders';
+import { orderReference } from '@/lib/order-reference';
 
 const CONFIRMATION_TIMEOUT_MS = 30_000;
 const POLL_INTERVAL_MS = 2_000;
@@ -217,8 +218,8 @@ function OrderLookup({
                   Order reference
                 </dt>
 
-                <dd className="mt-2 break-all font-mono text-sm">
-                  {order?.id ?? orderId}
+                <dd className="mt-2 break-all font-mono text-xl font-semibold">
+                  {orderReference(order?.id ?? orderId)}
                 </dd>
               </div>
 

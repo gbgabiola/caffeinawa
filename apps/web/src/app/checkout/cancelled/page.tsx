@@ -4,6 +4,8 @@ import { Suspense } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 
+import { orderReference } from '@/lib/order-reference';
+
 function CancelledContent() {
   const searchParams = useSearchParams();
   const orderId = searchParams.get('orderId');
@@ -34,7 +36,9 @@ function CancelledContent() {
                   Order reference
                 </dt>
 
-                <dd className="mt-2 break-all font-mono text-sm">{orderId}</dd>
+                <dd className="mt-2 break-all font-mono text-xl font-semibold">
+                  {orderReference(orderId)}
+                </dd>
               </dl>
 
               <Link
