@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.18.0](https://github.com/gbgabiola/caffeinawa/compare/v0.17.0...v0.18.0) (2026-12-22)
+
+
+### Features
+
+* **auth:** let customers reset a forgotten password ([#78](https://github.com/gbgabiola/caffeinawa/issues/78)) ([3cc8d82](https://github.com/gbgabiola/caffeinawa/commit/3cc8d8254d1e84a40d8079714d80acb299493ce4))
+
 ## [0.17.0](https://github.com/gbgabiola/caffeinawa/compare/v0.16.0...v0.17.0) (2026-12-22)
 
 
