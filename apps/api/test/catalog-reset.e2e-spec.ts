@@ -106,7 +106,7 @@ describe('Coordinated catalog reset', () => {
             'SELECT count(*)::int AS count FROM "_prisma_migrations"',
           )
         ).rows[0].count,
-      ).toBe(6);
+      ).toBe(7);
     } finally {
       await client.query('ROLLBACK');
     }

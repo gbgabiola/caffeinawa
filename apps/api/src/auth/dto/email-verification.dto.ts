@@ -6,6 +6,8 @@ import {
   MaxLength,
 } from 'class-validator';
 
+import { LowercaseEmail } from '../../common/dto/lowercase-email.js';
+
 export class RequestEmailVerificationDto {
   @IsString()
   @IsNotEmpty()
@@ -19,6 +21,7 @@ export class ConfirmEmailVerificationDto {
   token!: string;
 }
 export class ChangeEmailDto {
+  @LowercaseEmail()
   @IsEmail()
   @MaxLength(255)
   email!: string;

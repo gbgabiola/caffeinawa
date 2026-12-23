@@ -69,6 +69,36 @@ describe('Authentication flow (e2e)', () => {
       .expect(409);
   });
 
+  it('ignores capitals in the email when registering and signing in', async () => {
+    const typed = email.replace('auth', 'Auth').replace('example', 'Example');
+    const duplicate = await request(app.getHttpServer())
+      .post('/api/auth/register')
+      .send({ name, email: typed, password })
+      .expect(409);
+    expect(duplicate.body.message).toBe('Customer email already exists');
+
+    const signedIn = await request(app.getHttpServer())
+      .post('/api/auth/login')
+      .send({ email: typed, password })
+      .expect(201);
+    expect(signedIn.body.customer.email).toBe(email);
+  });
+
+  it('saves a newly registered email in lowercase', async () => {
+    const typed = `Auth-E2E-${randomUUID()}@Example.test`;
+    try {
+      const response = await request(app.getHttpServer())
+        .post('/api/auth/register')
+        .send({ name, email: typed, password })
+        .expect(201);
+      expect(response.body.email).toBe(typed.toLowerCase());
+    } finally {
+      await prisma?.customer.deleteMany({
+        where: { email: typed.toLowerCase() },
+      });
+    }
+  });
+
   it('rejects malformed registration payloads', async () => {
     await request(app.getHttpServer())
       .post('/api/auth/register')

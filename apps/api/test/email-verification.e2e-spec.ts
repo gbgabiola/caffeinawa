@@ -294,6 +294,25 @@ describe('Email ownership and rollout (isolated database)', () => {
     ).toBe(1);
   });
 
+  it('ignores capitals when changing the email', async () => {
+    const access = await verifiedAccess();
+    const change = (email: string) =>
+      request(app.getHttpServer())
+        .post('/api/auth/email/change')
+        .auth(access, { type: 'bearer' })
+        .send({ email, password });
+    await change(customer.email.toUpperCase()).expect(400);
+    expect(delivery.sendVerification).not.toHaveBeenCalled();
+
+    const target = `Changed-${randomUUID()}@Example.test`;
+    await change(target).expect(201);
+    await verification.confirm(rawToken());
+    expect(
+      (await prisma.customer.findUniqueOrThrow({ where: { id: customer.id } }))
+        .email,
+    ).toBe(target.toLowerCase());
+  });
+
   it('keeps the current email until password-protected confirmation and rejects old access tokens afterward', async () => {
     const access = await verifiedAccess();
     const source = customer.email;

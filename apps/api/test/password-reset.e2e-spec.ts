@@ -134,6 +134,18 @@ describe('Password reset (database e2e)', () => {
     await login(newPassword).expect(201);
   });
 
+  it('sends the link when the email is typed with capitals', async () => {
+    await post('password/forgot', {
+      email: customer.email.replace('reset', 'Reset'),
+    }).expect(201);
+    await vi.waitFor(() =>
+      expect(delivery.sendPasswordReset).toHaveBeenCalledExactlyOnceWith(
+        customer.email,
+        expect.any(String),
+      ),
+    );
+  });
+
   it('gives an unknown address, a repeat request and a failed email the same answer', async () => {
     delivery.sendPasswordReset.mockRejectedValue(new Error('delivery failed'));
     const known = await post('password/forgot', { email: customer.email });
