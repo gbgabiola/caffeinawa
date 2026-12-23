@@ -11,6 +11,7 @@ import AuthChallenge, {
   type ChallengeState,
 } from '@/components/auth/AuthChallenge';
 import FormField from '@/components/ui/FormField';
+import PasswordInput from '@/components/ui/PasswordInput';
 import { AuthRequestError } from '@/lib/api/auth';
 import { getSafeReturnPath } from '@/lib/auth-redirect';
 
@@ -143,10 +144,9 @@ function LoginContent() {
         </FormField>
 
         <FormField htmlFor="password" label="Password">
-          <input
+          <PasswordInput
             id="password"
             name="password"
-            type="password"
             autoComplete="current-password"
             required
             disabled={isSubmitting}

@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useAuth } from '@/components/auth/AuthProvider';
 import AuthShell from '@/components/auth/AuthShell';
 import FormField from '@/components/ui/FormField';
+import PasswordInput from '@/components/ui/PasswordInput';
 import { resetPassword } from '@/lib/api/auth';
 import { userErrorMessage } from '@/lib/user-error';
 
@@ -109,10 +110,9 @@ export default function ResetPasswordPage() {
           label="New password"
           description="Use between 8 and 128 characters."
         >
-          <input
+          <PasswordInput
             id="password"
             name="password"
-            type="password"
             autoComplete="new-password"
             required
             minLength={8}
@@ -126,10 +126,9 @@ export default function ResetPasswordPage() {
         </FormField>
 
         <FormField htmlFor="confirmPassword" label="Confirm new password">
-          <input
+          <PasswordInput
             id="confirmPassword"
             name="confirmPassword"
-            type="password"
             autoComplete="new-password"
             required
             minLength={8}

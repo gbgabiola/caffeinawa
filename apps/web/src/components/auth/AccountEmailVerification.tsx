@@ -5,6 +5,7 @@ import {
   requestEmailChange,
   type LoginCustomer,
 } from '@/lib/api/auth';
+import PasswordInput from '@/components/ui/PasswordInput';
 import EmailVerificationPrompt from './EmailVerificationPrompt';
 
 export default function AccountEmailVerification({
@@ -114,11 +115,10 @@ export default function AccountEmailVerification({
             className={input}
           />
         </label>
-        <label className="block text-sm" htmlFor="email-change-password">
-          Current password
-          <input
+        <div className="text-sm">
+          <label htmlFor="email-change-password">Current password</label>
+          <PasswordInput
             id="email-change-password"
-            type="password"
             autoComplete="current-password"
             maxLength={128}
             required
@@ -127,7 +127,7 @@ export default function AccountEmailVerification({
             disabled={busy}
             className={input}
           />
-        </label>
+        </div>
         <button
           type="submit"
           disabled={busy}
