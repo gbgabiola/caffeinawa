@@ -1,3 +1,4 @@
+import { LowercaseEmail } from '../../common/dto/lowercase-email.js';
 import { ChallengeDto } from './challenge.dto.js';
 import {
   IsEmail,
@@ -13,6 +14,7 @@ export class RegisterDto extends ChallengeDto {
   @MaxLength(100)
   name!: string;
 
+  @LowercaseEmail()
   @IsEmail()
   @MaxLength(255)
   email!: string;

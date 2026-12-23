@@ -6,9 +6,11 @@ import {
   MinLength,
 } from 'class-validator';
 
+import { LowercaseEmail } from '../../common/dto/lowercase-email.js';
 import { ChallengeDto } from './challenge.dto.js';
 
 export class RequestPasswordResetDto extends ChallengeDto {
+  @LowercaseEmail()
   @IsEmail()
   @MaxLength(255)
   email!: string;

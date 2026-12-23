@@ -118,6 +118,17 @@ describe('Customer HTTP response contracts', () => {
     });
   });
 
+  it('does not treat different capitals as a new email', async () => {
+    await request(app.getHttpServer())
+      .patch('/api/admin/customers/customer-1')
+      .send({ email: record.email.toUpperCase() })
+      .expect(200);
+    expect(prisma.customer.update).toHaveBeenCalledWith({
+      where: { id: record.id },
+      data: {},
+    });
+  });
+
   it('preserves the public profile GET response', async () => {
     callerRole = 'CUSTOMER';
     const response = await request(app.getHttpServer())

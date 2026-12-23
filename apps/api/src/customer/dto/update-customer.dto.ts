@@ -6,6 +6,8 @@ import {
   MaxLength,
 } from 'class-validator';
 
+import { LowercaseEmail } from '../../common/dto/lowercase-email.js';
+
 export class UpdateCustomerDto {
   @IsOptional()
   @IsString()
@@ -14,6 +16,7 @@ export class UpdateCustomerDto {
   name?: string;
 
   @IsOptional()
+  @LowercaseEmail()
   @IsEmail()
   @MaxLength(255)
   email?: string;

@@ -96,6 +96,10 @@ Turnstile accepts only the `WEB_URL` hostname and the matching login,
 register, and password reset actions; the storefront reads its public widget
 settings from `/api/auth/security`.
 
+Emails are saved and matched in lowercase, so capitals never create a second
+account or block a sign-in. The API converts them on input, and a check on
+`Customer.email` rejects anything else.
+
 Email verification links expire in 30 minutes and are confirmed explicitly.
 Resends are limited to one a minute and five an hour per account. A new address
 replaces the old one only after password confirmation and verification.
