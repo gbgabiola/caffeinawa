@@ -11,6 +11,7 @@ import AuthChallenge, {
   type ChallengeState,
 } from '@/components/auth/AuthChallenge';
 import FormField from '@/components/ui/FormField';
+import PasswordInput from '@/components/ui/PasswordInput';
 import { AuthRequestError } from '@/lib/api/auth';
 import { getSafeReturnPath } from '@/lib/auth-redirect';
 
@@ -161,10 +162,9 @@ function RegisterContent() {
           label="Password"
           description="Use between 8 and 128 characters."
         >
-          <input
+          <PasswordInput
             id="password"
             name="password"
-            type="password"
             autoComplete="new-password"
             required
             minLength={8}
@@ -178,10 +178,9 @@ function RegisterContent() {
         </FormField>
 
         <FormField htmlFor="confirmPassword" label="Confirm password">
-          <input
+          <PasswordInput
             id="confirmPassword"
             name="confirmPassword"
-            type="password"
             autoComplete="new-password"
             required
             minLength={8}
