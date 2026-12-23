@@ -2,6 +2,8 @@
 
 import { useStoreOrdering } from '@/hooks/useStoreOrdering';
 
+import { CLOSED_ORDERING_MESSAGE } from './ClosedOrderingNotice';
+
 export default function StoreOrderingNotice() {
   const ordering = useStoreOrdering();
 
@@ -42,7 +44,7 @@ export default function StoreOrderingNotice() {
     >
       {ordering.data.acceptingOrders
         ? 'Ordering is open. Find your next coffee moment.'
-        : 'Ordering is currently closed. You can browse and prepare your cart for our next selling period.'}
+        : CLOSED_ORDERING_MESSAGE}
     </p>
   );
 }

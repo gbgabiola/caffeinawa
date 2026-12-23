@@ -9,6 +9,7 @@ import type { Cart } from '@caffeinawa/types';
 
 import { useAuth } from '@/components/auth/AuthProvider';
 import LoadingStatus from '@/components/ui/LoadingStatus';
+import ClosedOrderingNotice from '@/features/store/ClosedOrderingNotice';
 import {
   clearCart,
   getCart,
@@ -154,6 +155,8 @@ function CustomerCart({ customerId, accessToken }: CustomerCartProps) {
             </button>
           )}
         </div>
+
+        <ClosedOrderingNotice className="mt-6" />
 
         {error && (
           <p

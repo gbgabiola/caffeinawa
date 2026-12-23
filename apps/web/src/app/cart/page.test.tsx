@@ -20,6 +20,9 @@ vi.mock('@/components/auth/AuthProvider', () => ({
   }),
 }));
 vi.mock('@/lib/api/cart', () => mocks);
+vi.mock('@/features/store/store.api', () => ({
+  getStoreOrdering: () => Promise.resolve({ acceptingOrders: false }),
+}));
 vi.mock('@/lib/cart-events', () => ({ notifyCartChanged: vi.fn() }));
 
 function cart(quantity: number): Cart {
@@ -39,6 +42,20 @@ function cart(quantity: number): Cart {
     ],
   };
 }
+
+describe('Closed ordering', () => {
+  it('tells the customer while leaving the cart usable', async () => {
+    mocks.getCart.mockResolvedValue(cart(1));
+    render(<CartPage />);
+
+    expect(
+      await screen.findByText(/^Ordering is currently closed/),
+    ).toBeVisible();
+    expect(
+      await screen.findByRole('button', { name: 'Increase quantity of Latte' }),
+    ).toBeEnabled();
+  });
+});
 
 describe('Cart quantity limits', () => {
   beforeEach(() => {

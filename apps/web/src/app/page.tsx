@@ -5,6 +5,7 @@ import {
 } from '@/features/site/HomeIntro';
 import Link from 'next/link';
 import FacebookPosts from '@/features/site/FacebookPosts';
+import ClosedOrderingNotice from '@/features/store/ClosedOrderingNotice';
 
 import HomeAccountPrompt from '@/components/auth/HomeAccountPrompt';
 
@@ -68,6 +69,8 @@ export default function HomePage() {
                 <span aria-hidden="true">↓</span>
               </a>
             </div>
+
+            <ClosedOrderingNotice className="mt-6 max-w-md" />
           </div>
         </div>
       </section>
