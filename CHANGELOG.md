@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.18.1](https://github.com/gbgabiola/caffeinawa/compare/v0.18.0...v0.18.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* **auth:** ignore capitals in email addresses ([#80](https://github.com/gbgabiola/caffeinawa/issues/80)) ([3a5d611](https://github.com/gbgabiola/caffeinawa/commit/3a5d6111540ff74b9bce919e236340433e20d4a2))
+
 ## [0.18.0](https://github.com/gbgabiola/caffeinawa/compare/v0.17.0...v0.18.0) (2026-12-22)
 
 
