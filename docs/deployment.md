@@ -21,6 +21,9 @@ requests get a preview deployment. Set the API URL before building; it is
 compiled into the storefront. Cloudflare uses the Node.js version in `.nvmrc`
 unless the project sets `NODE_VERSION`.
 
+Previews of shared links use the live address set as `metadataBase` in
+`apps/web/src/app/layout.tsx`; update it if the domain changes.
+
 ## API on Render
 
 The `caffeinawa-api` service in `render.yaml` uses the free plan with automatic
