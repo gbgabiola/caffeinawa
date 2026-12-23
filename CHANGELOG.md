@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.19.0](https://github.com/gbgabiola/caffeinawa/compare/v0.18.1...v0.19.0) (2026-12-23)
+
+
+### Features
+
+* **web:** add a preview for shared links ([#84](https://github.com/gbgabiola/caffeinawa/issues/84)) ([110089b](https://github.com/gbgabiola/caffeinawa/commit/110089bcc9caadacfe7fdfd86e25633b023db335))
+* **web:** let people show the password they typed ([#83](https://github.com/gbgabiola/caffeinawa/issues/83)) ([9ec4c18](https://github.com/gbgabiola/caffeinawa/commit/9ec4c18aea8d85199271ee1e833b9aea5d46af36))
+* **web:** say when ordering is closed on the home page and cart ([#82](https://github.com/gbgabiola/caffeinawa/issues/82)) ([cd0cd46](https://github.com/gbgabiola/caffeinawa/commit/cd0cd469cae78cbd0db0c853930e39d51738c226))
+
 ## [0.18.1](https://github.com/gbgabiola/caffeinawa/compare/v0.18.0...v0.18.1) (2026-12-23)
 
 
