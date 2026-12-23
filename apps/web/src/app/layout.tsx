@@ -22,12 +22,17 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  // Shared links need full addresses, so previews point at the live site.
+  metadataBase: new URL('https://caffeinawa.pages.dev'),
   title: {
     default: 'Caffeinawa',
     template: '%s | Caffeinawa',
   },
   description:
     'Discover handcrafted coffee made for every kind of coffee moment.',
+  // Each page's own title and description are filled in automatically.
+  openGraph: { type: 'website', siteName: 'Caffeinawa', url: './' },
+  twitter: { card: 'summary_large_image' },
 };
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
