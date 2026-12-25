@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { AdminIcon } from '@/components/admin/AdminNav';
+import GcashSettingsPanel from '@/features/store/GcashSettingsPanel';
 import StoreOrderingPanel from '@/features/store/StoreOrderingPanel';
 
 const areas = [
@@ -28,7 +29,7 @@ const areas = [
     href: '/admin/payments',
     title: 'Payments',
     icon: 'payments',
-    description: 'View payments and confirm cash transactions.',
+    description: 'Check GCash payments and confirm cash transactions.',
     action: 'View payments',
   },
   {
@@ -62,6 +63,7 @@ export default function AdminPage() {
           Your menu, website and daily operations, in one place.
         </p>
         <StoreOrderingPanel />
+        <GcashSettingsPanel />
         <section aria-labelledby="workspace-content-heading" className="mt-10">
           <h2
             id="workspace-content-heading"

@@ -17,6 +17,7 @@ import {
 import { toPaginatedResponse } from '../common/pagination.js';
 import { PrismaService } from '../database/prisma.service.js';
 import { orderIdPrefix } from '../order/order-reference.js';
+import { GCASH_TO_CHECK, gcashSummary } from './gcash-state.js';
 import { PaymentEntity } from './entities/payment.entity.js';
 import {
   paidCheckoutDetails,
@@ -29,7 +30,7 @@ import type { AdminPaymentQueryDto } from './dto/admin-payment-query.dto.js';
 import type { PaymentIssueQueryDto } from './dto/payment-issue-query.dto.js';
 import type { PaymentReconciliationQueryDto } from './dto/payment-reconciliation-query.dto.js';
 
-const ADMIN_PAYMENT_INCLUDE = {
+export const ADMIN_PAYMENT_INCLUDE = {
   order: {
     include: {
       customer: { select: { id: true, name: true, email: true } },
@@ -51,11 +52,12 @@ export class PaymentService {
   ) {}
 
   async findAll(query: AdminPaymentQueryDto) {
-    const { page, pageSize, search, provider, status } = query;
+    const { page, pageSize, search, provider, status, gcashToCheck } = query;
     const idPrefix = search ? orderIdPrefix(search) : null;
     const where: Prisma.PaymentWhereInput = {
       ...(provider && { provider: provider.toUpperCase() as PaymentProvider }),
       ...(status && { status: status.toUpperCase() as PaymentStatus }),
+      ...(gcashToCheck && GCASH_TO_CHECK),
       ...(search && {
         OR: [
           {
@@ -598,9 +600,12 @@ export class PaymentService {
     }
   }
 
-  private toAdminEntity(payment: AdminPaymentRecord): AdminPayment {
+  toAdminEntity(payment: AdminPaymentRecord): AdminPayment {
     return {
       ...this.toEntity(payment),
+      ...(payment.provider === PaymentProvider.GCASH && {
+        gcash: gcashSummary(payment, payment.order.status),
+      }),
       order: {
         customer: {
           id: payment.order.customer.id,

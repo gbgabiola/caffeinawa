@@ -19,6 +19,7 @@ import type {
   CartItem,
   Order,
   OrderStatus,
+  PaymentProvider as CheckoutProvider,
   CheckoutReplayResult,
   CheckoutRecoveryResult,
 } from '@caffeinawa/types';
@@ -26,6 +27,7 @@ import type {
 import { isPayMongoEnabled } from '../config/environment.js';
 import { PrismaService } from '../database/prisma.service.js';
 import { PaymentEntity } from '../payment/entities/payment.entity.js';
+import { GcashPaymentService } from '../payment/gcash-payment.service.js';
 import { PaymentService } from '../payment/payment.service.js';
 import { StoreService } from '../store/store.service.js';
 import { CartEntity } from './entities/cart.entity.js';
@@ -33,12 +35,18 @@ import { CartEntity } from './entities/cart.entity.js';
 import type { AddCartItemDto } from './dto/add-cart-item.dto.js';
 import type { UpdateCartItemDto } from './dto/update-cart-item.dto.js';
 
+interface PickupDetails {
+  contactPhone?: string;
+  note?: string;
+}
+
 @Injectable()
 export class CartService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly paymentService: PaymentService,
     private readonly storeService: StoreService,
+    private readonly gcashPayments: GcashPaymentService,
   ) {}
 
   private toEntity(
@@ -253,7 +261,7 @@ export class CartService {
 
   private assertRequest(provider: string, key: string, revision: number): void {
     if (
-      !['cash', 'paymongo'].includes(provider) ||
+      !['cash', 'paymongo', 'gcash'].includes(provider) ||
       typeof key !== 'string' ||
       !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
         key,
@@ -276,7 +284,7 @@ export class CartService {
     tx: Prisma.TransactionClient,
     customerId: string,
     key: string,
-    provider: 'cash' | 'paymongo',
+    provider: CheckoutProvider,
     revision: number,
   ) {
     if (!(await tx.customer.findUnique({ where: { id: customerId } }))) {
@@ -288,8 +296,7 @@ export class CartService {
         customerId,
         idempotencyKey: key,
         cartRevision: revision,
-        paymentProvider:
-          provider === 'cash' ? PaymentProvider.CASH : PaymentProvider.PAYMONGO,
+        paymentProvider: provider.toUpperCase() as PaymentProvider,
       },
       skipDuplicates: true,
     });
@@ -308,7 +315,7 @@ export class CartService {
     request: Prisma.CheckoutRequestGetPayload<{
       include: { order: { include: { items: true } } };
     }>,
-    provider: 'cash' | 'paymongo',
+    provider: CheckoutProvider,
     revision: number,
   ): CheckoutReplayResult | null {
     if (
@@ -342,6 +349,8 @@ export class CartService {
       status: order.status.toLowerCase() as OrderStatus,
       total: order.total.toNumber(),
       createdAt: order.createdAt.toISOString(),
+      ...(order.contactPhone && { contactPhone: order.contactPhone }),
+      ...(order.note && { note: order.note }),
       items: order.items.map((item) => ({
         id: item.id,
         coffeeId: item.coffeeId,
@@ -357,7 +366,7 @@ export class CartService {
 
   async recoverCheckout(
     customerId: string,
-    provider: 'cash' | 'paymongo',
+    provider: CheckoutProvider,
     key: string,
     revision: number,
   ): Promise<CheckoutRecoveryResult> {
@@ -384,9 +393,10 @@ export class CartService {
 
   async checkout(
     customerId: string,
-    paymentProvider: 'cash' | 'paymongo',
+    paymentProvider: CheckoutProvider,
     key: string,
     revision: number,
+    pickup: PickupDetails = {},
   ): Promise<
     | Order
     | CheckoutReplayResult
@@ -408,6 +418,11 @@ export class CartService {
     if (paymentProvider === 'paymongo' && !isPayMongoEnabled()) {
       throw new BadRequestException(
         'PayMongo checkout is currently unavailable. Please choose cash.',
+      );
+    }
+    if (paymentProvider === 'gcash' && !pickup.contactPhone) {
+      throw new BadRequestException(
+        'Enter a mobile number so the store can reach you about this order.',
       );
     }
     const result = await this.prisma.$transaction(async (tx) => {
@@ -471,11 +486,19 @@ export class CartService {
         new Prisma.Decimal(0),
       );
       const createdOrder = await tx.order.create({
-        data: { customerId, total, items: { create: orderItems } },
+        data: {
+          customerId,
+          total,
+          contactPhone: pickup.contactPhone ?? null,
+          note: pickup.note || null,
+          items: { create: orderItems },
+        },
         include: { items: true },
       });
       if (paymentProvider === 'cash') {
         await this.paymentService.createCashPayment(tx, createdOrder.id, total);
+      } else if (paymentProvider === 'gcash') {
+        await this.gcashPayments.create(tx, createdOrder.id, total);
       } else {
         await tx.payment.create({
           data: {

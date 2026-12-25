@@ -31,6 +31,12 @@ export interface CheckoutRequestInput {
   paymentProvider: PaymentProvider;
 }
 
+export interface CheckoutInput extends CheckoutRequestInput {
+  /** Required for GCash orders. */
+  contactPhone?: string;
+  note?: string;
+}
+
 export interface CheckoutReplayResult {
   checkoutReplayed: true;
   order: Order;

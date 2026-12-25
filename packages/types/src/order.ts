@@ -1,4 +1,6 @@
 import type { OrderedDrink } from './drink.js';
+import type { GcashPaymentState, PaymentProvider } from './payment.js';
+
 export type OrderStatus =
   'pending' | 'confirmed' | 'preparing' | 'ready' | 'completed' | 'cancelled';
 
@@ -16,4 +18,12 @@ export interface Order {
   status: OrderStatus;
   total: number;
   createdAt: string;
+  contactPhone?: string;
+  note?: string;
+  payment?: OrderPayment;
+}
+
+export interface OrderPayment {
+  provider: PaymentProvider;
+  gcashState?: GcashPaymentState;
 }

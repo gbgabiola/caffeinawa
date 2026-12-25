@@ -5,3 +5,8 @@ export const philippineDateTime = new Intl.DateTimeFormat('en-PH', {
   timeStyle: 'short',
   timeZone: 'Asia/Manila',
 });
+
+export const philippineTime = new Intl.DateTimeFormat('en-PH', {
+  timeStyle: 'short',
+  timeZone: 'Asia/Manila',
+});

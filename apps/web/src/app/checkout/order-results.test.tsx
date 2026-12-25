@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import CheckoutCancelledPage from './cancelled/page';
@@ -13,6 +13,10 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock('@/components/checkout/PaymentRecovery', () => ({
   default: () => null,
+}));
+
+vi.mock('@/components/checkout/GcashPayment', () => ({
+  default: ({ state }: { state: string }) => <p>GCash panel: {state}</p>,
 }));
 
 vi.mock('next/navigation', () => ({
@@ -110,6 +114,57 @@ describe('Checkout order results', () => {
     ).toBeInTheDocument();
 
     expect(screen.getByText(/does not confirm a refund/i)).toBeInTheDocument();
+  });
+
+  it('follows a GCash payment until the store confirms it', async () => {
+    vi.useFakeTimers();
+    try {
+      const order = (status: string, gcashState: string) => ({
+        id: 'order-1',
+        customerId: 'customer-1',
+        status,
+        total: 120,
+        contactPhone: '+639171234567',
+        payment: { provider: 'gcash', gcashState },
+      });
+      mocks.getOrder.mockResolvedValue(order('pending', 'checking'));
+      render(<CheckoutSuccessPage />);
+      await act(() => vi.advanceTimersByTimeAsync(0));
+      expect(
+        screen.getByRole('heading', { name: 'We’re checking your payment.' }),
+      ).toBeInTheDocument();
+      expect(screen.getByText('GCash panel: checking')).toBeInTheDocument();
+
+      // A failed check is not final while the store is still looking.
+      mocks.getOrder.mockRejectedValueOnce(new Error('Unable to load order.'));
+      await act(() => vi.advanceTimersByTimeAsync(15_000));
+      expect(screen.getByRole('alert')).toBeInTheDocument();
+
+      mocks.getOrder.mockResolvedValue(order('confirmed', 'paid'));
+      await act(() => vi.advanceTimersByTimeAsync(15_000));
+      expect(
+        screen.getByRole('heading', { name: 'Your order is confirmed.' }),
+      ).toBeInTheDocument();
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+      expect(screen.queryByText(/GCash panel/)).not.toBeInTheDocument();
+
+      await act(() => vi.advanceTimersByTimeAsync(60_000));
+      expect(mocks.getOrder).toHaveBeenCalledTimes(3);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('tells customers what to do if a cancelled GCash order was paid', async () => {
+    mocks.getOrder.mockResolvedValue({
+      id: 'order-1',
+      customerId: 'customer-1',
+      status: 'cancelled',
+      total: 120,
+      payment: { provider: 'gcash', gcashState: 'closed' },
+    });
+    render(<CheckoutSuccessPage />);
+    expect(await screen.findByText(/Already sent the money/)).toBeVisible();
   });
 
   it('requires an order reference before requesting order data', () => {

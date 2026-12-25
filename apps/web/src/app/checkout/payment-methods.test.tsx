@@ -148,6 +148,10 @@ describe('Checkout payment capabilities', () => {
 
     expect(screen.getByRole('radio', { name: /^Cash/ })).toBeChecked();
 
+    await user.type(
+      screen.getByRole('textbox', { name: 'Mobile number' }),
+      '09171234567',
+    );
     await user.click(screen.getByRole('button', { name: 'Place cash order' }));
 
     await waitFor(() => {
@@ -161,6 +165,63 @@ describe('Checkout payment capabilities', () => {
         }),
       );
     });
+  });
+
+  it('places a GCash order with the pickup details', async () => {
+    setMethods(['cash', 'gcash']);
+    const user = userEvent.setup();
+    render(<CheckoutPage />);
+
+    await user.click(await screen.findByRole('radio', { name: /^GCash/ }));
+    await user.type(
+      screen.getByRole('textbox', { name: 'Mobile number' }),
+      '0917-123-4567',
+    );
+    await user.type(
+      screen.getByRole('textbox', { name: 'Note for the store (optional)' }),
+      ' Less ice ',
+    );
+    await user.click(
+      screen.getByRole('button', { name: 'Place order and pay with GCash' }),
+    );
+
+    await waitFor(() =>
+      expect(mocks.checkoutCart).toHaveBeenCalledExactlyOnceWith(
+        'customer-token',
+        'customer-1',
+        expect.objectContaining({
+          paymentProvider: 'gcash',
+          contactPhone: '+639171234567',
+          note: 'Less ice',
+        }),
+      ),
+    );
+    await waitFor(() =>
+      expect(mocks.replace).toHaveBeenCalledWith(
+        '/checkout/success?orderId=order-1',
+      ),
+    );
+  });
+
+  it('asks for a valid mobile number before ordering', async () => {
+    const user = userEvent.setup();
+    render(<CheckoutPage />);
+
+    await waitFor(() =>
+      expect(
+        screen.getByRole('button', { name: 'Place cash order' }),
+      ).toBeEnabled(),
+    );
+    const phone = screen.getByRole('textbox', { name: 'Mobile number' });
+    await user.type(phone, '12345');
+    await user.click(screen.getByRole('button', { name: 'Place cash order' }));
+
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Enter a Philippine mobile number',
+    );
+    expect(phone).toHaveFocus();
+    expect(phone).toBeInvalid();
+    expect(mocks.checkoutCart).not.toHaveBeenCalled();
   });
 
   it('blocks checkout when no payment methods are available', async () => {

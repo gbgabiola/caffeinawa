@@ -82,6 +82,14 @@ async function setup(page: Page, pending = false, admin = false) {
         updatedAt: null,
         paymentMethods: ['cash'],
       };
+    else if (path.endsWith('/admin/store/gcash'))
+      body = {
+        enabled: false,
+        accountName: '',
+        accountNumber: '',
+        qrImage: null,
+        updatedAt: null,
+      };
     else if (path.endsWith('/menu'))
       body = [
         coffee,
@@ -328,7 +336,7 @@ test('gives admin links and buttons the same interaction feedback', async ({
   await setup(page, false, true);
   await page.goto('/admin/');
   const link = page.getByRole('link', {
-    name: /View payments and confirm cash/,
+    name: /Check GCash payments and confirm cash/,
   });
   await expect(link).toBeVisible();
   await link.focus();

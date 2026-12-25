@@ -52,6 +52,10 @@ model Order {
   total      Decimal
   createdAt  DateTime    @default(now())
 
+  // Pickup details; null for orders placed before they were collected.
+  contactPhone String?
+  note         String?
+
   customer        Customer         @relation(fields: [customerId], references: [id], onDelete: Restrict)
   items           OrderItem[]
   payments        Payment[]
@@ -115,8 +119,16 @@ model Payment {
   currency          String                   @default("PHP")
   status            PaymentStatus            @default(PENDING)
   paidAt            DateTime?
-  createdAt         DateTime                 @default(now())
-  updatedAt         DateTime                 @updatedAt
+
+  // GCash transfers are checked by hand. The reference is unique, so one
+  // transfer cannot pay for two orders. Only untouched payments can expire.
+  gcashReference   String?   @unique
+  gcashSubmittedAt DateTime?
+  gcashRejectedAt  DateTime?
+  gcashExpiresAt   DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   order Order @relation(fields: [orderId], references: [id], onDelete: Restrict)
 
@@ -149,6 +161,7 @@ enum CustomerRole {
 enum PaymentProvider {
   CASH
   PAYMONGO
+  GCASH
 }
 
 enum PaymentStatus {
@@ -194,6 +207,16 @@ model StoreSettings {
   id              String   @id @default("main")
   acceptingOrders Boolean  @default(false)
   updatedAt       DateTime @default(now()) @updatedAt
+}
+
+model GcashSettings {
+  id            String   @id @default("main")
+  enabled       Boolean  @default(false)
+  accountName   String   @default("")
+  accountNumber String   @default("")
+  // Kept here rather than in Cloudinary, so it is never publicly reachable.
+  qrImage       Bytes?
+  updatedAt     DateTime @default(now()) @updatedAt
 }
 
 // Retained with the order/customer: do not expire keys while orders are retained.

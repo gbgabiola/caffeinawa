@@ -24,6 +24,7 @@ function valid(value: unknown, customerId: string): value is CheckoutIntent {
     (record.cartRevision ?? -1) >= 0 &&
     (record.cartRevision ?? Infinity) <= 2147483647 &&
     (record.paymentProvider === 'cash' ||
+      record.paymentProvider === 'gcash' ||
       record.paymentProvider === 'paymongo') &&
     (record.resolvedOrderId === undefined ||
       (typeof record.resolvedOrderId === 'string' &&

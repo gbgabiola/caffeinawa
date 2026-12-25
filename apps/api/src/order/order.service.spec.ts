@@ -18,6 +18,9 @@ function makeOrder(overrides: Record<string, unknown> = {}) {
     status: OrderStatus.PENDING,
     total: new Prisma.Decimal('250.00'),
     createdAt: fixedDate,
+    contactPhone: null,
+    note: null,
+    payments: [],
     items: [
       {
         id: 'item-1',
@@ -99,7 +102,7 @@ describe('OrderService', () => {
       });
       expect(harness.prisma.order.findMany).toHaveBeenCalledWith({
         where: { customerId },
-        include: { items: true },
+        include: expect.objectContaining({ items: true }),
         orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
         skip: 10,
         take: 10,
@@ -146,7 +149,7 @@ describe('OrderService', () => {
 
       expect(harness.prisma.order.findUnique).toHaveBeenCalledWith({
         where: { id: orderId, customerId },
-        include: { items: true },
+        include: expect.objectContaining({ items: true }),
       });
 
       expect(result).toMatchObject({
@@ -181,7 +184,7 @@ describe('OrderService', () => {
 
       expect(harness.prisma.order.findUnique).toHaveBeenCalledWith({
         where: { id: orderId },
-        include: {
+        include: expect.objectContaining({
           items: true,
           customer: {
             select: {
@@ -190,7 +193,7 @@ describe('OrderService', () => {
               email: true,
             },
           },
-        },
+        }),
       });
 
       expect(result).toMatchObject({

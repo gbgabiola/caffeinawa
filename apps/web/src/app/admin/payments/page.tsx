@@ -10,12 +10,16 @@ import AdminTable, {
   AdminTableBody,
   AdminTableHead,
 } from '@/components/admin/AdminTable';
+import GcashReviewDialog from '@/components/admin/GcashReviewDialog';
 import Pagination from '@/components/admin/Pagination';
 import { useAuth } from '@/components/auth/AuthProvider';
 import { ADMIN_PAGE_SIZE } from '@/constants/admin';
 import { useAdminListQuery } from '@/hooks/useAdminListQuery';
 import { useAdminListState } from '@/hooks/useAdminListState';
-import { invalidateAdminSales } from '@/lib/admin-queries';
+import {
+  ADMIN_ORDERS_REFRESH_MS,
+  invalidateAdminSales,
+} from '@/lib/admin-queries';
 import { philippineDateTime } from '@/lib/date-format';
 import { orderReference } from '@/lib/order-reference';
 import {
@@ -23,19 +27,40 @@ import {
   markAdminPaymentAsPaid,
 } from '@/lib/api/admin-payments';
 
-import type { PaymentProvider, PaymentStatus } from '@caffeinawa/types';
+import type {
+  AdminPayment,
+  PaymentProvider,
+  PaymentStatus,
+} from '@caffeinawa/types';
 
 const currencyFormatter = new Intl.NumberFormat('en-PH', {
   style: 'currency',
   currency: 'PHP',
 });
 
+const PROVIDER_LABELS: Record<PaymentProvider, string> = {
+  cash: 'Cash',
+  gcash: 'GCash',
+  paymongo: 'PayMongo',
+};
+
 function formatProvider(provider: PaymentProvider): string {
-  return provider === 'paymongo' ? 'PayMongo' : 'Cash';
+  return PROVIDER_LABELS[provider];
 }
 
 function formatStatus(status: PaymentStatus): string {
   return status.charAt(0).toUpperCase() + status.slice(1);
+}
+
+function paymentStatusLabel(payment: AdminPayment): string {
+  switch (payment.gcash?.state) {
+    case 'checking':
+      return 'To check';
+    case 'not_found':
+      return 'Not found';
+    default:
+      return formatStatus(payment.status);
+  }
 }
 
 function statusClasses(status: PaymentStatus): string {
@@ -68,7 +93,9 @@ export default function AdminPaymentsPage() {
   const [providerFilter, setProviderFilter] = useState<PaymentProvider | ''>(
     '',
   );
-  const [statusFilter, setStatusFilter] = useState<PaymentStatus | ''>('');
+  const [statusFilter, setStatusFilter] = useState<
+    PaymentStatus | 'to_check' | ''
+  >('');
   const {
     items: payments,
     meta,
@@ -93,9 +120,19 @@ export default function AdminPaymentsPage() {
         pageSize: ADMIN_PAGE_SIZE,
         search: debouncedSearch,
         ...(providerFilter ? { provider: providerFilter } : {}),
-        ...(statusFilter ? { status: statusFilter } : {}),
+        ...(statusFilter === 'to_check'
+          ? { gcashToCheck: true }
+          : statusFilter
+            ? { status: statusFilter }
+            : {}),
       }),
+    // Customers wait on this page being checked, so keep it current.
+    refetchInterval: ADMIN_ORDERS_REFRESH_MS,
   });
+  const [paymentToCheck, setPaymentToCheck] = useState<AdminPayment | null>(
+    null,
+  );
+  const [reviewMessage, setReviewMessage] = useState('');
   const [updatingPaymentId, setUpdatingPaymentId] = useState<string | null>(
     null,
   );
@@ -136,9 +173,22 @@ export default function AdminPaymentsPage() {
           </h1>
 
           <p className="mt-3 text-cafe-muted">
-            Monitor payment status and confirm cash payments.
+            Check GCash payments, confirm cash payments and monitor their
+            status.
           </p>
         </div>
+
+        {/* Always present, so screen readers announce changes. */}
+        <p
+          role="status"
+          className={
+            reviewMessage
+              ? 'mt-6 rounded-lg border border-cafe-border bg-cafe-paper px-4 py-3 text-sm text-cafe-brown'
+              : undefined
+          }
+        >
+          {reviewMessage}
+        </p>
 
         {updateError && (
           <div
@@ -169,6 +219,7 @@ export default function AdminPaymentsPage() {
               >
                 <option value="">All providers</option>
                 <option value="cash">Cash</option>
+                <option value="gcash">GCash</option>
                 <option value="paymongo">PayMongo</option>
               </select>
             </label>
@@ -179,12 +230,15 @@ export default function AdminPaymentsPage() {
               <select
                 value={statusFilter}
                 onChange={(event) => {
-                  setStatusFilter(event.target.value as PaymentStatus | '');
+                  setStatusFilter(
+                    event.target.value as PaymentStatus | 'to_check' | '',
+                  );
                   resetPage();
                 }}
                 className="mt-1 rounded-lg border border-cafe-input-border bg-cafe-paper px-3 py-2 text-sm text-cafe-espresso shadow-sm"
               >
                 <option value="">All statuses</option>
+                <option value="to_check">GCash to check</option>
                 {(
                   [
                     'pending',
@@ -310,6 +364,11 @@ export default function AdminPaymentsPage() {
                           <p className="font-medium text-cafe-espresso">
                             {formatProvider(payment.provider)}
                           </p>
+                          {payment.gcash?.reference && (
+                            <p className="mt-1 font-mono text-sm text-cafe-espresso">
+                              Ref. {payment.gcash.reference}
+                            </p>
+                          )}
                           <p className="mt-1 text-xs text-cafe-muted">
                             Created{' '}
                             {philippineDateTime.format(
@@ -326,7 +385,7 @@ export default function AdminPaymentsPage() {
                           <span
                             className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${statusClasses(payment.status)}`}
                           >
-                            {formatStatus(payment.status)}
+                            {paymentStatusLabel(payment)}
                           </span>
                         </td>
 
@@ -339,8 +398,27 @@ export default function AdminPaymentsPage() {
                         </td>
 
                         <td className="whitespace-nowrap px-6 py-4">
-                          {payment.provider === 'cash' &&
-                          payment.status === 'pending' ? (
+                          {payment.gcash &&
+                          payment.gcash.state !== 'paid' &&
+                          payment.gcash.state !== 'closed' ? (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setReviewMessage('');
+                                setPaymentToCheck(payment);
+                              }}
+                              className={`rounded-md px-3 py-2 text-sm font-medium transition ${
+                                payment.gcash.state === 'checking'
+                                  ? 'bg-cafe-primary text-cafe-on-primary hover:bg-cafe-primary-hover'
+                                  : 'border border-cafe-input-border text-cafe-brown hover:bg-cafe-cream'
+                              }`}
+                            >
+                              {payment.gcash.state === 'checking'
+                                ? 'Check payment'
+                                : 'Record payment'}
+                            </button>
+                          ) : payment.provider === 'cash' &&
+                            payment.status === 'pending' ? (
                             <button
                               type="button"
                               onClick={() => void handleMarkAsPaid(payment.id)}
@@ -372,6 +450,19 @@ export default function AdminPaymentsPage() {
           </AdminListState>
         </div>
       </div>
+
+      {paymentToCheck && accessToken && (
+        <GcashReviewDialog
+          payment={paymentToCheck}
+          accessToken={accessToken}
+          onClose={() => setPaymentToCheck(null)}
+          onReviewed={async (message) => {
+            await invalidateAdminSales(queryClient);
+            setPaymentToCheck(null);
+            setReviewMessage(message);
+          }}
+        />
+      )}
     </main>
   );
 }

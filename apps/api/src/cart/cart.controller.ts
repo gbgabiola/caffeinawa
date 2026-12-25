@@ -71,6 +71,7 @@ export class CartController {
       dto.paymentProvider ?? 'cash',
       dto.idempotencyKey,
       dto.cartRevision,
+      { contactPhone: dto.contactPhone, note: dto.note },
     );
     if ('checkoutReplayed' in result) response.status(200);
     return result;

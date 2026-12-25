@@ -10,15 +10,29 @@ export type {
 export type {
   Cart,
   CartItem,
+  CheckoutInput,
   CheckoutRequestInput,
   CheckoutReplayResult,
   CheckoutRecoveryResult,
 } from './cart.js';
 export type { Coffee, CoffeeCategory } from './coffee.js';
 export type { Customer } from './customer.js';
-export type { Order, OrderItem, OrderStatus } from './order.js';
+export type { Order, OrderItem, OrderPayment, OrderStatus } from './order.js';
 export type { PaginationMeta, PaginatedResponse } from './pagination.js';
+export {
+  GCASH_REFERENCE,
+  normalizeGcashReference,
+  normalizePhilippineMobile,
+  ORDER_NOTE_MAX_LENGTH,
+  PHILIPPINE_MOBILE,
+} from './payment.js';
 export type {
+  GcashAccount,
+  GcashPaymentDetails,
+  GcashPaymentState,
+  GcashPaymentSummary,
+  GcashSettings,
+  GcashSettingsInput,
   Payment,
   PaymentProvider,
   PaymentStatus,

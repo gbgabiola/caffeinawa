@@ -58,9 +58,9 @@ Routes use the `/api` prefix. Each folder in `apps/api/src/` is a Nest module:
 | `menu`     | The public menu                                                               |
 | `cart`     | Customer carts with quantity limits and serialized changes                    |
 | `order`    | Checkout, order status, and customer and admin order lists                    |
-| `payment`  | Cash payments, PayMongo checkout, webhooks, and reconciliation                |
+| `payment`  | Cash and GCash payments, PayMongo checkout, webhooks, and reconciliation      |
 | `customer` | Customer profiles and admin customer management                               |
-| `store`    | Whether ordering is open and which payment methods are offered                |
+| `store`    | Whether ordering is open, the payment methods offered, and the GCash account  |
 | `site`     | Editable homepage and contact details                                         |
 | `health`   | Liveness and readiness checks                                                 |
 | `database` | The Prisma client                                                             |
@@ -69,7 +69,7 @@ Routes use the `/api` prefix. Each folder in `apps/api/src/` is a Nest module:
 The database is PostgreSQL through Prisma. The main models are `Coffee`,
 `Customer`, `Cart`, `Order`, `Payment`, `CheckoutRequest`,
 `PayMongoCheckoutAttempt`, `PaymentReconciliationIssue`, `StoreSettings`,
-`SiteSettings`, `EmailVerification`, and `PasswordReset`.
+`GcashSettings`, `SiteSettings`, `EmailVerification`, and `PasswordReset`.
 
 ## Checkout and payments
 
@@ -88,6 +88,28 @@ status; a payment return URL does not prove payment.
   currency before settling idempotently.
 - Marking a cash payment as paid also confirms its pending order. Cancelling a
   paid order does not refund it automatically.
+
+### GCash payments
+
+GCash orders are paid by a direct transfer that the store checks by hand; the
+API never contacts GCash. Every order is for pickup, and GCash orders need a
+Philippine mobile number.
+
+1. Checkout creates a pending order. The customer sees the account and sends
+   the reference number from their receipt.
+2. An admin finds the transfer in the GCash app and confirms it, which also
+   confirms the order, or marks it not found so another number can be sent.
+
+- A reference number works for one order only and cannot change while it is
+  being checked. Reviews name the number they checked, so an outdated page
+  cannot approve a newer one.
+- Orders without a reference number are cancelled after 30 minutes. This runs
+  when orders or payments are read, because the free API sleeps when idle. An
+  order with a sent or rejected number is never cancelled automatically.
+- The account name, number, and QR code are set on the admin dashboard and
+  stored in the database, not in Cloudinary. Only the customer of an unpaid
+  GCash order and admins can read them; `/api/store/ordering` reveals only
+  that GCash is offered.
 
 ## Accounts
 
