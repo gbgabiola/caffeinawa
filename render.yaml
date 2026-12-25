@@ -3,7 +3,19 @@ services:
     name: caffeinawa-api
     runtime: node
     plan: free
-    autoDeploy: false
+
+    # Deploys each `main` commit that changes the API, once its checks pass.
+    autoDeployTrigger: checksPass
+    buildFilter:
+      # The root package.json is left out because every release changes it.
+      paths:
+        - apps/api/**
+        - packages/types/**
+        - pnpm-lock.yaml
+        - pnpm-workspace.yaml
+      ignoredPaths:
+        - apps/api/test/**
+        - apps/api/src/**/*.spec.ts
 
     # Render's image keeps pnpm on a read-only path, so `corepack enable` fails.
     # `corepack pnpm` runs the version pinned in package.json without links.
