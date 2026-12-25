@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.20.0](https://github.com/gbgabiola/caffeinawa/compare/v0.19.0...v0.20.0) (2026-12-25)
+
+
+### Features
+
+* **orders:** accept GCash payments for pickup orders ([#86](https://github.com/gbgabiola/caffeinawa/issues/86)) ([c6377af](https://github.com/gbgabiola/caffeinawa/commit/c6377aff2d62f0d23c30a2dfecab74d7f038676a))
+
 ## [0.19.0](https://github.com/gbgabiola/caffeinawa/compare/v0.18.1...v0.19.0) (2026-12-23)
 
 
