@@ -1,4 +1,9 @@
-import type { Order, OrderItem, OrderStatus } from '@caffeinawa/types';
+import type {
+  Order,
+  OrderItem,
+  OrderPayment,
+  OrderStatus,
+} from '@caffeinawa/types';
 
 export class OrderItemEntity implements OrderItem {
   id: string;
@@ -18,6 +23,9 @@ export class OrderEntity implements Order {
   status: OrderStatus;
   total: number;
   createdAt: string;
+  contactPhone?: string;
+  note?: string;
+  payment?: OrderPayment;
 
   constructor(data: Order) {
     this.id = data.id;
@@ -26,5 +34,8 @@ export class OrderEntity implements Order {
     this.status = data.status;
     this.total = data.total;
     this.createdAt = data.createdAt;
+    if (data.contactPhone) this.contactPhone = data.contactPhone;
+    if (data.note) this.note = data.note;
+    if (data.payment) this.payment = data.payment;
   }
 }

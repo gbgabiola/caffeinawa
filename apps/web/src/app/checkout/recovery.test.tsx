@@ -135,13 +135,18 @@ async function submit() {
       screen.getByRole('button', { name: 'Place cash order' }),
     ).toBeEnabled(),
   );
+  const phone = screen.getByRole('textbox', { name: 'Mobile number' });
+  await user.clear(phone);
+  await user.type(phone, '0917 123 4567');
   await user.click(screen.getByRole('button', { name: 'Place cash order' }));
 }
 
 describe('Checkout recovery', () => {
   it('saves progress before sending checkout, and resolves it before navigating', async () => {
     mocks.checkoutCart.mockImplementation(async (_token, customerId, input) => {
-      expect(await readCheckoutIntent(customerId)).toMatchObject(input);
+      const { contactPhone, ...request } = input;
+      expect(contactPhone).toBe('+639171234567');
+      expect(await readCheckoutIntent(customerId)).toMatchObject(request);
       return { id: 'order-1' };
     });
     render(<CheckoutPage />);
@@ -171,9 +176,10 @@ describe('Checkout recovery', () => {
       ),
     );
     expect(mocks.checkoutCart).toHaveBeenCalledTimes(1);
-    expect(mocks.recoverCheckout.mock.calls[0]![2]).toEqual(
-      mocks.checkoutCart.mock.calls[0]![2],
-    );
+    // The same request, without the pickup details the order already has.
+    const { contactPhone, ...request } = mocks.checkoutCart.mock.calls[0]![2];
+    expect(contactPhone).toBe('+639171234567');
+    expect(mocks.recoverCheckout.mock.calls[0]![2]).toEqual(request);
   });
 
   it('closes an uncommitted request before allowing a fresh checkout', async () => {

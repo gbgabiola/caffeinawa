@@ -1,5 +1,10 @@
 'use client';
-import { drinkDescription } from '@caffeinawa/types';
+import {
+  drinkDescription,
+  normalizePhilippineMobile,
+  ORDER_NOTE_MAX_LENGTH,
+  PHILIPPINE_MOBILE,
+} from '@caffeinawa/types';
 
 import { redirectToPayMongo } from '@/lib/payment-navigation';
 
@@ -8,7 +13,9 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 
 import { useAuth } from '@/components/auth/AuthProvider';
+import FormField from '@/components/ui/FormField';
 import QueryProvider from '@/components/providers/QueryProvider';
+import { useSiteSettings } from '@/features/site/SiteSettingsProvider';
 import StoreOrderingNotice from '@/features/store/StoreOrderingNotice';
 import { useStoreOrdering } from '@/hooks/useStoreOrdering';
 import {
@@ -46,6 +53,12 @@ const paymentMethods: {
     description: 'Pay for your order in cash.',
   },
   {
+    value: 'gcash',
+    title: 'GCash',
+    description:
+      'Place your order, then send the exact total with GCash. We check each payment ourselves.',
+  },
+  {
     value: 'paymongo',
     title: 'PayMongo',
     description: 'Continue to hosted checkout to complete payment.',
@@ -62,6 +75,7 @@ interface CustomerCheckoutProps {
 function CustomerCheckout({ customerId, accessToken }: CustomerCheckoutProps) {
   const router = useRouter();
   const ordering = useStoreOrdering();
+  const { settings } = useSiteSettings();
 
   const acceptingOrders =
     ordering.data?.acceptingOrders === true && !ordering.isError;
@@ -94,6 +108,10 @@ function CustomerCheckout({ customerId, accessToken }: CustomerCheckoutProps) {
     : availablePaymentMethods[0]?.value;
 
   const canCheckout = acceptingOrders && selectedPaymentProvider !== undefined;
+  const [contactPhone, setContactPhone] = useState('');
+  const [phoneError, setPhoneError] = useState<string>();
+  const [note, setNote] = useState('');
+  const phoneInput = useRef<HTMLInputElement>(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -243,6 +261,12 @@ function CustomerCheckout({ customerId, accessToken }: CustomerCheckoutProps) {
       pendingIntent
     )
       return;
+    const phone = normalizePhilippineMobile(contactPhone);
+    if (!PHILIPPINE_MOBILE.test(phone)) {
+      setPhoneError('Enter a Philippine mobile number, such as 0917 123 4567.');
+      phoneInput.current?.focus();
+      return;
+    }
     checkoutInFlight.current = true;
     setSubmitting(true);
     setError(null);
@@ -264,6 +288,8 @@ function CustomerCheckout({ customerId, accessToken }: CustomerCheckoutProps) {
         idempotencyKey: intent.idempotencyKey,
         cartRevision: intent.cartRevision,
         paymentProvider: intent.paymentProvider,
+        contactPhone: phone,
+        ...(note.trim() && { note: note.trim() }),
       };
       const result = await checkoutCart(accessToken, customerId, input);
       if (isCheckoutReplay(result)) {
@@ -422,6 +448,67 @@ function CustomerCheckout({ customerId, accessToken }: CustomerCheckoutProps) {
         ) : (
           <div className="mt-8 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
             <div className="space-y-6">
+              <section
+                aria-labelledby="pickup-heading"
+                className="rounded-2xl border border-cafe-border bg-cafe-paper p-5 sm:p-7"
+              >
+                <h2 id="pickup-heading" className="font-display text-2xl">
+                  Pickup details
+                </h2>
+
+                <p className="mt-3 text-sm leading-6 text-cafe-muted">
+                  Orders are for pickup at {settings.location}.
+                </p>
+
+                <fieldset disabled={submitting} className="mt-5 space-y-5">
+                  <legend className="sr-only">Pickup details</legend>
+
+                  <FormField
+                    htmlFor="contact-phone"
+                    label="Mobile number"
+                    description="So we can reach you about this order."
+                    error={phoneError}
+                  >
+                    <input
+                      ref={phoneInput}
+                      id="contact-phone"
+                      type="tel"
+                      inputMode="tel"
+                      autoComplete="tel"
+                      required
+                      maxLength={20}
+                      placeholder="0917 123 4567"
+                      value={contactPhone}
+                      onChange={(event) => {
+                        setContactPhone(event.target.value);
+                        setPhoneError(undefined);
+                      }}
+                      aria-invalid={Boolean(phoneError)}
+                      aria-describedby={
+                        phoneError
+                          ? 'contact-phone-description contact-phone-error'
+                          : 'contact-phone-description'
+                      }
+                      className="mt-2 min-h-12 w-full rounded-lg border border-cafe-input-border bg-cafe-paper px-3 text-cafe-espresso"
+                    />
+                  </FormField>
+
+                  <FormField
+                    htmlFor="order-note"
+                    label="Note for the store (optional)"
+                  >
+                    <textarea
+                      id="order-note"
+                      rows={2}
+                      maxLength={ORDER_NOTE_MAX_LENGTH}
+                      value={note}
+                      onChange={(event) => setNote(event.target.value)}
+                      className="mt-2 w-full rounded-lg border border-cafe-input-border bg-cafe-paper p-3 text-cafe-espresso"
+                    />
+                  </FormField>
+                </fieldset>
+              </section>
+
               <section
                 aria-labelledby="payment-heading"
                 className="rounded-2xl border border-cafe-border bg-cafe-paper p-5 sm:p-7"
@@ -595,15 +682,19 @@ function CustomerCheckout({ customerId, accessToken }: CustomerCheckoutProps) {
                           ? 'No payment methods available'
                           : selectedPaymentProvider === 'paymongo'
                             ? 'Continue to PayMongo'
-                            : 'Place cash order'}
+                            : selectedPaymentProvider === 'gcash'
+                              ? 'Place order and pay with GCash'
+                              : 'Place cash order'}
               </button>
 
               <p className="mt-4 text-center text-xs leading-6 text-cafe-muted">
                 {selectedPaymentProvider === 'paymongo'
                   ? 'You will leave Caffeinawa to complete payment on PayMongo.'
-                  : selectedPaymentProvider === 'cash'
-                    ? 'Your order will be placed with cash as the payment method.'
-                    : 'Choose an available payment method to continue.'}
+                  : selectedPaymentProvider === 'gcash'
+                    ? 'Next, you will see where to send your GCash payment.'
+                    : selectedPaymentProvider === 'cash'
+                      ? 'Your order will be placed with cash as the payment method.'
+                      : 'Choose an available payment method to continue.'}
               </p>
             </aside>
           </div>

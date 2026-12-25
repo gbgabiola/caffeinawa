@@ -12,6 +12,7 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { PrismaService } from '../database/prisma.service.js';
+import { GcashPaymentService } from '../payment/gcash-payment.service.js';
 import { PaymentService } from '../payment/payment.service.js';
 import { StoreService } from '../store/store.service.js';
 import { CartService } from './cart.service.js';
@@ -142,13 +143,23 @@ function createHarness() {
     assertAcceptingOrders: vi.fn().mockResolvedValue(undefined),
   };
 
+  const gcashPayments = { create: vi.fn().mockResolvedValue(undefined) };
+
   const service = new CartService(
     prisma as unknown as PrismaService,
     paymentService as unknown as PaymentService,
     storeService as unknown as StoreService,
+    gcashPayments as unknown as GcashPaymentService,
   );
 
-  return { service, prisma, paymentService, storeService, tx };
+  return {
+    service,
+    prisma,
+    paymentService,
+    storeService,
+    gcashPayments,
+    tx,
+  };
 }
 
 describe('CartService', () => {

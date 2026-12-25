@@ -12,8 +12,16 @@ const STORE_ID = 'main';
 export class StoreService {
   constructor(private readonly prisma: PrismaService) {}
 
-  private getPaymentMethods(): PaymentProvider[] {
-    return isPayMongoEnabled() ? ['cash', 'paymongo'] : ['cash'];
+  private async getPaymentMethods(): Promise<PaymentProvider[]> {
+    const gcash = await this.prisma.gcashSettings.findFirst({
+      where: { enabled: true },
+      select: { id: true },
+    });
+    return [
+      'cash',
+      ...(gcash ? (['gcash'] as const) : []),
+      ...(isPayMongoEnabled() ? (['paymongo'] as const) : []),
+    ];
   }
 
   async getOrdering(): Promise<StoreOrderingStatus> {
@@ -24,7 +32,7 @@ export class StoreService {
     return {
       acceptingOrders: settings?.acceptingOrders ?? false,
       updatedAt: settings?.updatedAt.toISOString() ?? null,
-      paymentMethods: this.getPaymentMethods(),
+      paymentMethods: await this.getPaymentMethods(),
     };
   }
 
@@ -43,7 +51,7 @@ export class StoreService {
     return {
       acceptingOrders: settings.acceptingOrders,
       updatedAt: settings.updatedAt.toISOString(),
-      paymentMethods: this.getPaymentMethods(),
+      paymentMethods: await this.getPaymentMethods(),
     };
   }
 

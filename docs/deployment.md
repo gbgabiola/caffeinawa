@@ -70,6 +70,12 @@ them.
 
 ## Payments
 
+GCash is off until an admin adds the account under **GCash payments** on the
+dashboard and turns it on. Deploy the API before opening ordering, since the
+checkout page sends pickup details that older API versions reject. To switch
+accounts, first review every payment under **GCash to check**, then save the
+new name, number, and QR code; unpaid orders show the new account immediately.
+
 PayMongo checkout is off in production. Use synthetic data and the PayMongo
 simulator for payment checks, never real transfers. Webhooks arrive at
 `/api/webhooks/paymongo`. `pnpm --filter api webhook:verify` checks signed

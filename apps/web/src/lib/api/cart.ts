@@ -3,6 +3,7 @@ import type {
   DrinkSelection,
   Order,
   Payment,
+  CheckoutInput,
   CheckoutRequestInput,
   CheckoutReplayResult,
   CheckoutRecoveryResult,
@@ -199,7 +200,7 @@ export function clearCart(
 export function checkoutCart(
   accessToken: string,
   customerId: string,
-  input: CheckoutRequestInput,
+  input: CheckoutInput,
 ): Promise<CartCheckoutResponse> {
   return request<CartCheckoutResponse>(
     accessToken,

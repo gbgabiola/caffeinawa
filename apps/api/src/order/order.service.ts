@@ -11,6 +11,7 @@ import {
 
 import { toPaginatedResponse } from '../common/pagination.js';
 import { PrismaService } from '../database/prisma.service.js';
+import { gcashState } from '../payment/gcash-state.js';
 import { OrderEntity } from './entities/order.entity.js';
 import { orderIdPrefix } from './order-reference.js';
 import { ORDER_TRANSITIONS } from './order-transitions.js';
@@ -20,12 +21,26 @@ import type {
   Order,
   OrderStatus,
   PaginatedResponse,
+  PaymentProvider,
 } from '@caffeinawa/types';
 import type { AdminOrderQueryDto } from './dto/admin-order-query.dto.js';
 import type { UpdateOrderDto } from './dto/update-order.dto.js';
 
-const ADMIN_ORDER_INCLUDE = {
+const ORDER_INCLUDE = {
   items: true,
+  payments: {
+    select: {
+      provider: true,
+      status: true,
+      gcashReference: true,
+      gcashRejectedAt: true,
+    },
+    orderBy: { createdAt: 'desc' },
+    take: 1,
+  },
+} satisfies Prisma.OrderInclude;
+const ADMIN_ORDER_INCLUDE = {
+  ...ORDER_INCLUDE,
   customer: { select: { id: true, name: true, email: true } },
 } satisfies Prisma.OrderInclude;
 type AdminOrderRecord = Prisma.OrderGetPayload<{
@@ -36,12 +51,9 @@ type AdminOrderRecord = Prisma.OrderGetPayload<{
 export class OrderService {
   constructor(private readonly prisma: PrismaService) {}
   private toEntity(
-    order: Prisma.OrderGetPayload<{
-      include: {
-        items: true;
-      };
-    }>,
+    order: Prisma.OrderGetPayload<{ include: typeof ORDER_INCLUDE }>,
   ): Order {
+    const payment = order.payments[0];
     return new OrderEntity({
       id: order.id,
       customerId: order.customerId,
@@ -58,6 +70,16 @@ export class OrderService {
       status: order.status.toLowerCase() as OrderStatus,
       total: order.total.toNumber(),
       createdAt: order.createdAt.toISOString(),
+      contactPhone: order.contactPhone ?? undefined,
+      note: order.note ?? undefined,
+      ...(payment && {
+        payment: {
+          provider: payment.provider.toLowerCase() as PaymentProvider,
+          ...(payment.provider === 'GCASH' && {
+            gcashState: gcashState(payment, order.status),
+          }),
+        },
+      }),
     });
   }
 
@@ -83,7 +105,7 @@ export class OrderService {
     const normalizedPage = Math.min(page, totalPages);
     const orders = await this.prisma.order.findMany({
       where,
-      include: { items: true },
+      include: ORDER_INCLUDE,
       // The id tiebreaker keeps page boundaries stable for equal timestamps.
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       skip: (normalizedPage - 1) * pageSize,
@@ -101,7 +123,7 @@ export class OrderService {
   async findOneByCustomer(id: string, customerId: string): Promise<Order> {
     const order = await this.prisma.order.findUnique({
       where: { id, customerId },
-      include: { items: true },
+      include: ORDER_INCLUDE,
     });
 
     if (!order) {

@@ -22,6 +22,7 @@ const tables = [
   'Coffee',
   'Customer',
   'StoreSettings',
+  'GcashSettings',
   'SiteSettings',
   '_prisma_migrations',
 ];

@@ -1,6 +1,7 @@
 'use client';
 import { drinkDescription } from '@caffeinawa/types';
 
+import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 
 import { useQueryClient } from '@tanstack/react-query';
@@ -24,10 +25,23 @@ import {
   invalidateAdminSales,
 } from '@/lib/admin-queries';
 import { philippineDateTime } from '@/lib/date-format';
+import { formatPhilippineMobile } from '@/lib/phone';
 import { orderReference } from '@/lib/order-reference';
 import { updateAdminOrder } from '@/lib/api/admin-orders';
 
-import type { AdminOrder, OrderStatus } from '@caffeinawa/types';
+import type {
+  AdminOrder,
+  GcashPaymentState,
+  OrderStatus,
+} from '@caffeinawa/types';
+
+const GCASH_LABELS: Record<GcashPaymentState, string> = {
+  awaiting_payment: 'Waiting for GCash',
+  checking: 'GCash to check',
+  not_found: 'GCash not found',
+  paid: 'Paid with GCash',
+  closed: 'GCash closed',
+};
 
 const ORDER_STATUSES: OrderStatus[] = [
   'pending',
@@ -322,6 +336,14 @@ export default function AdminOrdersPage() {
                           <p className="mt-1 text-sm text-cafe-muted">
                             {order.customer.email}
                           </p>
+                          {order.contactPhone && (
+                            <a
+                              href={`tel:${order.contactPhone}`}
+                              className="mt-1 inline-block text-sm text-cafe-brown underline"
+                            >
+                              {formatPhilippineMobile(order.contactPhone)}
+                            </a>
+                          )}
                         </td>
 
                         <td className="whitespace-nowrap px-6 py-4 font-mono text-sm font-semibold text-cafe-espresso">
@@ -340,10 +362,24 @@ export default function AdminOrdersPage() {
                               </li>
                             ))}
                           </ul>
+                          {order.note && (
+                            <p className="mt-2 max-w-xs whitespace-normal break-words font-medium text-cafe-espresso">
+                              Note: {order.note}
+                            </p>
+                          )}
                         </td>
 
                         <td className="whitespace-nowrap px-6 py-4 text-sm font-medium text-cafe-espresso">
                           {formatCurrency(order.total)}
+                          {order.status === 'pending' &&
+                            order.payment?.gcashState && (
+                              <Link
+                                href="/admin/payments"
+                                className="mt-1 block text-sm font-normal text-cafe-brown underline"
+                              >
+                                {GCASH_LABELS[order.payment.gcashState]}
+                              </Link>
+                            )}
                         </td>
 
                         <td className="whitespace-nowrap px-6 py-4">

@@ -1,16 +1,26 @@
-import { Controller, Get, Param, Query, Req, UseGuards } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Param,
+  Query,
+  Req,
+  UseGuards,
+  UseInterceptors,
+} from '@nestjs/common';
 
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
 import {
   CUSTOMER_ORDER_PAGE_SIZE,
   CustomerOrderQueryDto,
 } from './dto/customer-order-query.dto.js';
+import { ExpireUnpaidGcashInterceptor } from '../payment/expire-unpaid-gcash.interceptor.js';
 import { OrderService } from './order.service.js';
 
 import type { AuthenticatedRequest } from '../auth/guards/jwt-auth.guard.js';
 
 @Controller('orders')
 @UseGuards(JwtAuthGuard)
+@UseInterceptors(ExpireUnpaidGcashInterceptor)
 export class OrderController {
   constructor(private readonly orderService: OrderService) {}
 

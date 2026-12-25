@@ -6,19 +6,45 @@ import { useSearchParams } from 'next/navigation';
 
 import type { Order } from '@caffeinawa/types';
 
+import GcashPayment from '@/components/checkout/GcashPayment';
 import PaymentRecovery from '@/components/checkout/PaymentRecovery';
 import { useAuth } from '@/components/auth/AuthProvider';
 import { clearResolvedCheckout } from '@/lib/checkout-intents';
+import { useSiteSettings } from '@/features/site/SiteSettingsProvider';
 import { getOrder } from '@/lib/api/orders';
+import { formatPhilippineMobile } from '@/lib/phone';
 import { orderReference } from '@/lib/order-reference';
 
 const CONFIRMATION_TIMEOUT_MS = 30_000;
 const POLL_INTERVAL_MS = 2_000;
+// GCash payments are checked by a person, so updates take minutes, not seconds.
+const GCASH_POLL_INTERVAL_MS = 15_000;
 
 const currencyFormatter = new Intl.NumberFormat('en-PH', {
   style: 'currency',
   currency: 'PHP',
 });
+
+const gcashPresentations = {
+  awaiting_payment: {
+    label: 'Waiting for payment',
+    heading: 'Pay with GCash to confirm.',
+    description:
+      'Your order is saved. Send the payment below and we’ll start once we’ve found it.',
+  },
+  checking: {
+    label: 'Checking payment',
+    heading: 'We’re checking your payment.',
+    description:
+      'Thanks! We’ll confirm your order once we find your payment. This page updates on its own.',
+  },
+  not_found: {
+    label: 'Payment not found',
+    heading: 'We couldn’t find your payment.',
+    description:
+      'Your order is still open. Check the reference number on your GCash receipt and send it again.',
+  },
+};
 
 const presentations: Record<
   Order['status'],
@@ -92,11 +118,13 @@ function OrderLookup({
   const [checking, setChecking] = useState(true);
   const [timedOut, setTimedOut] = useState(false);
   const [refreshCount, setRefreshCount] = useState(0);
+  const { settings } = useSiteSettings();
 
   useEffect(() => {
     let cancelled = false;
     let stopped = false;
     let nextPoll: ReturnType<typeof setTimeout> | undefined;
+    let waitingForGcash = false;
 
     const deadline = setTimeout(() => {
       if (cancelled || stopped) return;
@@ -110,6 +138,20 @@ function OrderLookup({
       setLoadingOrder(false);
     }, CONFIRMATION_TIMEOUT_MS);
 
+    function pollGcash() {
+      if (nextPoll) clearTimeout(nextPoll);
+      nextPoll = setTimeout(() => {
+        // Coming back to the tab checks straight away instead.
+        if (!document.hidden) void checkOrder();
+      }, GCASH_POLL_INTERVAL_MS);
+    }
+
+    function checkOnReturn() {
+      if (!waitingForGcash || document.hidden) return;
+      if (nextPoll) clearTimeout(nextPoll);
+      void checkOrder();
+    }
+
     async function checkOrder() {
       try {
         const result = await getOrder(accessToken, orderId);
@@ -121,8 +163,16 @@ function OrderLookup({
         );
         setOrder(result);
         setError(null);
+        waitingForGcash =
+          result.status === 'pending' && result.payment?.provider === 'gcash';
 
-        if (result.status !== 'pending') {
+        if (waitingForGcash) {
+          stopped = true;
+          clearTimeout(deadline);
+          setChecking(false);
+          setTimedOut(false);
+          pollGcash();
+        } else if (result.status !== 'pending') {
           stopped = true;
           clearTimeout(deadline);
           setChecking(false);
@@ -144,6 +194,7 @@ function OrderLookup({
             ? cause.message
             : 'Unable to check your order.',
         );
+        if (waitingForGcash) pollGcash();
       } finally {
         if (!cancelled) {
           setLoadingOrder(false);
@@ -152,10 +203,12 @@ function OrderLookup({
     }
 
     void checkOrder();
+    document.addEventListener('visibilitychange', checkOnReturn);
 
     return () => {
       cancelled = true;
       stopped = true;
+      document.removeEventListener('visibilitychange', checkOnReturn);
       clearTimeout(deadline);
 
       if (nextPoll) clearTimeout(nextPoll);
@@ -176,7 +229,16 @@ function OrderLookup({
     return <LoadingResult />;
   }
 
-  const presentation = order ? presentations[order.status] : null;
+  const gcashState = order?.payment?.gcashState;
+  const paysWithGcash = order?.payment?.provider === 'gcash';
+  const presentation = !order
+    ? null
+    : order.status === 'pending' &&
+        (gcashState === 'awaiting_payment' ||
+          gcashState === 'checking' ||
+          gcashState === 'not_found')
+      ? gcashPresentations[gcashState]
+      : presentations[order.status];
 
   return (
     <main className="flex-1 bg-cafe-cream px-5 py-12 text-cafe-espresso sm:py-16">
@@ -232,6 +294,21 @@ function OrderLookup({
                   </dd>
                 </div>
               )}
+
+              {order?.contactPhone && (
+                <div className="border-t border-cafe-border pt-5 text-sm leading-6">
+                  <dt className="font-medium">Pickup</dt>
+                  <dd className="mt-1 text-cafe-muted">
+                    {settings.location}. We’ll reach you at{' '}
+                    {formatPhilippineMobile(order.contactPhone)}.
+                  </dd>
+                  {order.note && (
+                    <dd className="mt-1 break-words text-cafe-muted">
+                      Your note: {order.note}
+                    </dd>
+                  )}
+                </div>
+              )}
             </dl>
 
             {paymentCheckoutUnavailable && order?.status === 'pending' && (
@@ -245,7 +322,27 @@ function OrderLookup({
               </p>
             )}
 
-            {order?.status === 'pending' && (
+            {gcashState && order?.status === 'pending' && (
+              <GcashPayment
+                key={`${orderId}:${accessToken}`}
+                orderId={orderId}
+                accessToken={accessToken}
+                state={gcashState}
+                onSubmitted={() => setRefreshCount((count) => count + 1)}
+              />
+            )}
+
+            {paysWithGcash && order?.status === 'cancelled' && (
+              <p className="mt-5 rounded-xl border border-cafe-border bg-cafe-cream p-4 text-sm leading-7">
+                Already sent the money? Call or text us at{' '}
+                <a href={`tel:${settings.contactPhone}`} className="underline">
+                  {settings.contactPhone}
+                </a>{' '}
+                with your GCash reference number.
+              </p>
+            )}
+
+            {order?.status === 'pending' && !paysWithGcash && (
               <PaymentRecovery
                 key={`${orderId}:${accessToken}`}
                 orderId={orderId}
@@ -253,7 +350,7 @@ function OrderLookup({
               />
             )}
 
-            {checking && order && (
+            {checking && order && !paysWithGcash && (
               <p role="status" className="mt-5 text-sm text-cafe-muted">
                 Checking for an update...
               </p>
@@ -268,7 +365,7 @@ function OrderLookup({
               </p>
             )}
 
-            {timedOut && (
+            {timedOut && !paysWithGcash && (
               <div
                 role="status"
                 className="mt-5 rounded-xl border border-cafe-border bg-cafe-cream p-4 text-sm leading-7 text-cafe-brown"

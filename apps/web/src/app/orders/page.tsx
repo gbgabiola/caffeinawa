@@ -27,6 +27,20 @@ const statusLabels: Record<Order['status'], string> = {
   cancelled: 'Cancelled',
 };
 
+function statusLabel(order: Order): string {
+  if (order.status === 'pending') {
+    switch (order.payment?.gcashState) {
+      case 'awaiting_payment':
+        return 'Waiting for GCash payment';
+      case 'checking':
+        return 'Checking GCash payment';
+      case 'not_found':
+        return 'GCash payment not found';
+    }
+  }
+  return statusLabels[order.status];
+}
+
 interface CustomerOrdersProps {
   accessToken: string;
 }
@@ -202,7 +216,7 @@ function CustomerOrders({ accessToken }: CustomerOrdersProps) {
                           : 'bg-cafe-soft text-cafe-brown'
                       }`}
                     >
-                      {statusLabels[order.status]}
+                      {statusLabel(order)}
                     </span>
                   </div>
 

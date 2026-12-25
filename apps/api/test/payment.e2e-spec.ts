@@ -133,7 +133,8 @@ describe('Payment API (e2e)', () => {
       imports: [AppModule],
     })
       .overrideProvider(PrismaService)
-      .useValue({})
+      // Reading payments first looks for overdue GCash orders.
+      .useValue({ payment: { findMany: vi.fn().mockResolvedValue([]) } })
       .overrideProvider(PaymentService)
       .useValue(paymentService)
       .compile();
