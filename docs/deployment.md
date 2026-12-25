@@ -26,14 +26,23 @@ Previews of shared links use the live address set as `metadataBase` in
 
 ## API on Render
 
-The `caffeinawa-api` service in `render.yaml` uses the free plan with automatic
-deploys turned off, so deploy a commit by hand after it reaches `main`. The
-build generates the Prisma client, builds the shared types, and compiles the
-API; startup applies committed migrations with `prisma migrate deploy`.
+The `caffeinawa-api` service in `render.yaml` uses the free plan. Render deploys
+a `main` commit by itself once all of its GitHub checks pass, if it changes the
+API, the shared types, or the installed packages. The build generates the Prisma
+client, builds the shared types, and compiles the API; startup applies committed
+migrations with `prisma migrate deploy`.
 
 - Store secrets in Render and keep existing values when redeploying.
 - After a deploy, confirm the deployed commit and check
   `/api/health/ready`. Liveness is `/api/health/live`.
+- If any check on the commit fails, or only other files changed, Render does not
+  deploy. Use **Manual Deploy** in Render when the API needs that commit.
+- The storefront goes live before the API, so keep it working with the previous
+  API version.
+- Before merging a risky migration, back up the database. To hold a deploy, turn
+  off **Auto-Deploy** in Render first.
+- If the service does not sync from `render.yaml`, set the same **Auto-Deploy**
+  and **Build Filters** values in its Render settings.
 - Keep ordering closed during incompatible rollouts, and verify deployments
   with read-only checks, never production test orders.
 
