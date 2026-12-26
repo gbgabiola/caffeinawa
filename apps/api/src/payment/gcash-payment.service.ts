@@ -11,6 +11,7 @@ import {
   Prisma,
 } from '@prisma/client';
 
+import { StoreAlertService } from '../alert/store-alert.service.js';
 import { PrismaService } from '../database/prisma.service.js';
 import { GcashSettingsService } from '../store/gcash-settings.service.js';
 import { gcashSummary } from './gcash-state.js';
@@ -37,6 +38,7 @@ export class GcashPaymentService {
     private readonly prisma: PrismaService,
     private readonly settings: GcashSettingsService,
     private readonly payments: PaymentService,
+    private readonly alerts: StoreAlertService,
   ) {}
 
   async create(
@@ -130,6 +132,11 @@ export class GcashPaymentService {
         );
       throw error;
     }
+    this.alerts.gcashReferenceSent(
+      orderId,
+      payment.amount.toNumber(),
+      reference,
+    );
     return this.details(customerId, orderId);
   }
 

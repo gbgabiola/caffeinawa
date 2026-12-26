@@ -4,6 +4,7 @@ import { CustomerPaymentController } from './customer-payment.controller.js';
 import { PayMongoCheckoutService } from './paymongo-checkout.service.js';
 
 import { StoreModule } from '../store/store.module.js';
+import { AlertModule } from '../alert/alert.module.js';
 import { AuthModule } from '../auth/auth.module.js';
 import { AdminPaymentController } from './admin-payment.controller.js';
 import { AdminGcashPaymentController } from './admin-gcash-payment.controller.js';
@@ -15,7 +16,7 @@ import { PayMongoService } from './paymongo.service.js';
 import { PayMongoWebhookController } from './paymongo-webhook.controller.js';
 
 @Module({
-  imports: [AuthModule, StoreModule],
+  imports: [AlertModule, AuthModule, StoreModule],
   controllers: [
     AdminPaymentController,
     PayMongoWebhookController,

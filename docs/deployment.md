@@ -57,6 +57,12 @@ migrations with `prisma migrate deploy`.
 Enable Turnstile only after the API and the storefront are deployed with
 matching configuration.
 
+## Order alerts
+
+Set `ORDER_ALERT_EMAIL` on Render to the address that should hear about new
+orders and GCash payments to check. It needs the Brevo variables, and the API
+does not start if the address is invalid. Remove it to turn alerts off.
+
 ## Database
 
 Preserve the applied migration history. Never apply the baseline over an older

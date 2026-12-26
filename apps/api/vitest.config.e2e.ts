@@ -15,5 +15,7 @@ export default defineConfig({
     root: './',
     include: ['**/*.e2e-spec.ts'],
     fileParallelism: false,
+    // Never email the store from tests, even if the local .env sets an address.
+    env: { ORDER_ALERT_EMAIL: '' },
   },
 });
