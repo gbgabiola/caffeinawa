@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.21.0](https://github.com/gbgabiola/caffeinawa/compare/v0.20.0...v0.21.0) (2026-12-26)
+
+
+### Features
+
+* **orders:** email the store about new orders and GCash payments ([#89](https://github.com/gbgabiola/caffeinawa/issues/89)) ([28690aa](https://github.com/gbgabiola/caffeinawa/commit/28690aa0cceb8e79a0ba75b8f01103fc59e24af7))
+
 ## [0.20.0](https://github.com/gbgabiola/caffeinawa/compare/v0.19.0...v0.20.0) (2026-12-25)
 
 
