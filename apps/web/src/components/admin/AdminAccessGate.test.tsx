@@ -62,7 +62,7 @@ describe('AdminAccessGate authorization', () => {
     expect(mocks.replace).not.toHaveBeenCalled();
   });
 
-  it('redirects unauthenticated users to login', async () => {
+  it('sends signed-out visitors to sign in, then back to this page', async () => {
     render(
       <AdminAccessGate>
         <div>Protected reconciliation page</div>
@@ -70,7 +70,9 @@ describe('AdminAccessGate authorization', () => {
     );
 
     await waitFor(() => {
-      expect(mocks.replace).toHaveBeenCalledWith('/login');
+      expect(mocks.replace).toHaveBeenCalledWith(
+        '/login?next=%2Fadmin%2Fpayments%2Freconciliation',
+      );
     });
 
     expect(

@@ -47,6 +47,7 @@ import { AdminGuard } from './guards/admin.guard.js';
   ],
   exports: [
     AuthService,
+    BrevoEmailService,
     JwtModule,
     AdminGuard,
     AuthThrottlerGuard,

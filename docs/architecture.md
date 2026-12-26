@@ -59,6 +59,7 @@ Routes use the `/api` prefix. Each folder in `apps/api/src/` is a Nest module:
 | `cart`     | Customer carts with quantity limits and serialized changes                    |
 | `order`    | Checkout, order status, and customer and admin order lists                    |
 | `payment`  | Cash and GCash payments, PayMongo checkout, webhooks, and reconciliation      |
+| `alert`    | Emails to the store about new orders and GCash payments to check              |
 | `customer` | Customer profiles and admin customer management                               |
 | `store`    | Whether ordering is open, the payment methods offered, and the GCash account  |
 | `site`     | Editable homepage and contact details                                         |
@@ -110,6 +111,18 @@ Philippine mobile number.
   stored in the database, not in Cloudinary. Only the customer of an unpaid
   GCash order and admins can read them; `/api/store/ordering` reveals only
   that GCash is offered.
+
+### Store alerts
+
+The API emails `ORDER_ALERT_EMAIL` when an order is placed and when a customer
+sends a GCash reference number. Alerts are sent in the background after the
+change is saved, so a failed email never affects an order; failures are logged
+and not retried, and the admin remains the full record. They leave out the
+customer's name, phone number, and note.
+
+At most 200 alerts are sent in 24 hours, so a flood of orders cannot use up
+Brevo's free daily emails and block account emails. The count is kept in memory
+and resets when the API restarts.
 
 ## Accounts
 

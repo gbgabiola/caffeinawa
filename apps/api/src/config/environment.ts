@@ -4,6 +4,10 @@ export function isPayMongoEnabled(
   return env.PAYMONGO_ENABLED === 'true';
 }
 
+function isEmailAddress(value: string): boolean {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) && value.length <= 255;
+}
+
 export function validateEnvironment(
   env: NodeJS.ProcessEnv = process.env,
 ): void {
@@ -157,13 +161,18 @@ export function validateEnvironment(
     requireValue('BREVO_API_KEY');
     const sender = requireValue('EMAIL_FROM_ADDRESS');
     const name = requireValue('EMAIL_FROM_NAME');
-    if (
-      sender &&
-      (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(sender) || sender.length > 255)
-    )
+    if (sender && !isEmailAddress(sender))
       errors.push('EMAIL_FROM_ADDRESS must be an email address');
     if (name && (name.length > 100 || /[\r\n]/.test(name)))
       errors.push('EMAIL_FROM_NAME is invalid');
+  }
+
+  const alertEmail = env.ORDER_ALERT_EMAIL?.trim();
+  if (alertEmail) {
+    if (!isEmailAddress(alertEmail))
+      errors.push('ORDER_ALERT_EMAIL must be an email address');
+    if (!emailConfigured)
+      errors.push('ORDER_ALERT_EMAIL requires the Brevo email settings');
   }
 
   if (env.TURNSTILE_ENABLED === 'true') {

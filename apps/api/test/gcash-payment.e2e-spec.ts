@@ -5,9 +5,19 @@ import type { GcashSettings, StoreSettings } from '@prisma/client';
 import { randomInt, randomUUID } from 'node:crypto';
 import sharp from 'sharp';
 import request from 'supertest';
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest';
 
 import { AppModule } from '../src/app.module.js';
+import { BrevoEmailService } from '../src/auth/brevo-email.service.js';
 import { AuthThrottlerGuard } from '../src/auth/guards/auth-throttler.guard.js';
 import { PrismaService } from '../src/database/prisma.service.js';
 import { assertTestDatabaseEnvironment } from './database-environment.js';
@@ -298,6 +308,67 @@ describe('GCash pickup orders (database e2e)', () => {
       .set('Authorization', bearer(customerToken))
       .expect(403);
     expect((await details(orderId)).body.state).toBe('awaiting_payment');
+  });
+
+  describe('store alerts', () => {
+    function mockEmail() {
+      vi.stubEnv('ORDER_ALERT_EMAIL', 'store@example.test');
+      vi.stubEnv('WEB_URL', 'http://localhost:3000');
+      const email = app.get(BrevoEmailService);
+      vi.spyOn(email, 'available').mockReturnValue(true);
+      return vi.spyOn(email, 'sendStoreAlert').mockResolvedValue(undefined);
+    }
+    afterEach(() => {
+      vi.restoreAllMocks();
+      vi.unstubAllEnvs();
+    });
+
+    it('sends one alert per order and per reference number', async () => {
+      const send = mockEmail();
+      const subjects = () => send.mock.calls.map(([, { subject }]) => subject);
+
+      const request = { idempotencyKey: randomUUID() };
+      const placed = await checkout(request);
+      expect(placed.status).toBe(201);
+      const orderId = placed.body.id as string;
+      const { cartRevision } = await prisma.checkoutRequest.findFirstOrThrow({
+        where: { orderId },
+      });
+      // Repeating a request whose answer was lost returns the same order.
+      await http()
+        .post(`/api/customers/${customerId}/cart/checkout`)
+        .set('Authorization', bearer(customerToken))
+        .send({
+          ...request,
+          cartRevision,
+          paymentProvider: 'gcash',
+          contactPhone: '0917 123 4567',
+        })
+        .expect(200);
+      expect(subjects()).toEqual([
+        `New order ${orderId.slice(0, 8).toUpperCase()}: ₱120.00`,
+      ]);
+
+      const reference = newReference();
+      await submit(orderId, 'invalid!').expect(400);
+      await submit(orderId, reference).expect(200);
+      await submit(orderId, reference).expect(200);
+      await submit(orderId, newReference()).expect(409);
+      expect(subjects()).toHaveLength(2);
+      expect(send.mock.lastCall![1].text).toContain(reference);
+    });
+
+    it('sends nothing for a refused order', async () => {
+      const send = mockEmail();
+      expect((await checkout({ contactPhone: undefined })).status).toBe(400);
+      expect(send).not.toHaveBeenCalled();
+    });
+
+    it('takes orders and payments while email is failing', async () => {
+      mockEmail().mockRejectedValue(new Error('Brevo is down'));
+      const { orderId } = await placeOrder();
+      await submit(orderId, newReference()).expect(200);
+    });
   });
 
   it('never accepts one transfer for two orders', async () => {

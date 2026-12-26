@@ -24,6 +24,7 @@ import type {
   CheckoutRecoveryResult,
 } from '@caffeinawa/types';
 
+import { StoreAlertService } from '../alert/store-alert.service.js';
 import { isPayMongoEnabled } from '../config/environment.js';
 import { PrismaService } from '../database/prisma.service.js';
 import { PaymentEntity } from '../payment/entities/payment.entity.js';
@@ -47,6 +48,7 @@ export class CartService {
     private readonly paymentService: PaymentService,
     private readonly storeService: StoreService,
     private readonly gcashPayments: GcashPaymentService,
+    private readonly alerts: StoreAlertService,
   ) {}
 
   private toEntity(
@@ -526,6 +528,7 @@ export class CartService {
       return this.mapOrder(createdOrder);
     });
     if ('checkoutReplayed' in result) return result;
+    this.alerts.orderPlaced(result, paymentProvider);
     if (paymentProvider === 'paymongo') {
       try {
         const payment = await this.paymentService.createPayMongoPayment(

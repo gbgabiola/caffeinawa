@@ -11,6 +11,7 @@ import {
 } from '@prisma/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { StoreAlertService } from '../alert/store-alert.service.js';
 import { PrismaService } from '../database/prisma.service.js';
 import { GcashPaymentService } from '../payment/gcash-payment.service.js';
 import { PaymentService } from '../payment/payment.service.js';
@@ -145,11 +146,14 @@ function createHarness() {
 
   const gcashPayments = { create: vi.fn().mockResolvedValue(undefined) };
 
+  const alerts = { orderPlaced: vi.fn() };
+
   const service = new CartService(
     prisma as unknown as PrismaService,
     paymentService as unknown as PaymentService,
     storeService as unknown as StoreService,
     gcashPayments as unknown as GcashPaymentService,
+    alerts as unknown as StoreAlertService,
   );
 
   return {
@@ -158,6 +162,7 @@ function createHarness() {
     paymentService,
     storeService,
     gcashPayments,
+    alerts,
     tx,
   };
 }
@@ -621,6 +626,21 @@ describe('CartService', () => {
       });
     });
 
+    it('alerts the store once the order is saved', async () => {
+      harness.prisma.$transaction.mockImplementation(async (callback) => {
+        const result = await callback(harness.tx);
+        expect(harness.alerts.orderPlaced).not.toHaveBeenCalled();
+        return result;
+      });
+
+      const order = await harness.service.checkout(customerId, 'cash', key, 0);
+
+      expect(harness.alerts.orderPlaced).toHaveBeenCalledExactlyOnceWith(
+        order,
+        'cash',
+      );
+    });
+
     it('creates a pending PayMongo payment and checkout session', async () => {
       const payment = {
         id: 'payment-1',
@@ -692,6 +712,7 @@ describe('CartService', () => {
       ).rejects.toThrow('Payment insert failed');
 
       expect(harness.tx.cartItem.deleteMany).not.toHaveBeenCalled();
+      expect(harness.alerts.orderPlaced).not.toHaveBeenCalled();
     });
 
     it('does not call PayMongo when the database transaction fails', async () => {

@@ -36,6 +36,13 @@ export class BrevoEmailService {
     });
   }
 
+  async sendStoreAlert(
+    email: string,
+    message: { subject: string; text: string },
+  ) {
+    return this.send('store_alert_email', email, message);
+  }
+
   // The fragment keeps the token out of server logs and referrers.
   private link(path: string, token: string) {
     const link = new URL(path, process.env.WEB_URL);

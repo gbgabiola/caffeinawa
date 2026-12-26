@@ -232,9 +232,21 @@ describe('Email verification configuration', () => {
     { EMAIL_VERIFICATION_ENABLED: 'yes' },
     { EMAIL_FROM_ADDRESS: 'invalid' },
     { EMAIL_FROM_NAME: 'invalid\nname' },
+    { ORDER_ALERT_EMAIL: 'invalid' },
   ])('rejects invalid email configuration', (overrides) => {
     expect(() =>
       validateEnvironment(makeEnvironment({ ...configured, ...overrides })),
     ).toThrow();
+  });
+  it('accepts an order alert address only when email can be sent', () => {
+    const ORDER_ALERT_EMAIL = 'store@example.test';
+    expect(() =>
+      validateEnvironment(
+        makeEnvironment({ ...configured, ORDER_ALERT_EMAIL }),
+      ),
+    ).not.toThrow();
+    expect(() =>
+      validateEnvironment(makeEnvironment({ ORDER_ALERT_EMAIL })),
+    ).toThrow('ORDER_ALERT_EMAIL requires the Brevo email settings');
   });
 });

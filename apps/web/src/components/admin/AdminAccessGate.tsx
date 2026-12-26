@@ -1,6 +1,6 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 
 import AdminShell from '@/components/admin/AdminShell';
@@ -13,17 +13,18 @@ interface AdminAccessGateProps {
 
 export default function AdminAccessGate({ children }: AdminAccessGateProps) {
   const router = useRouter();
+  const pathname = usePathname();
   const { customer, isLoading } = useAuth();
   const isAdmin = customer?.role === 'ADMIN';
 
   useEffect(() => {
     if (isLoading) return;
     if (!customer) {
-      router.replace('/login');
+      router.replace(`/login?next=${encodeURIComponent(pathname)}`);
       return;
     }
     if (!isAdmin) router.replace('/');
-  }, [customer, isAdmin, isLoading, router]);
+  }, [customer, isAdmin, isLoading, pathname, router]);
 
   if (isLoading || !customer || !isAdmin) {
     return (
