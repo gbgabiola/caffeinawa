@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.21.1](https://github.com/gbgabiola/caffeinawa/compare/v0.21.0...v0.21.1) (2026-12-28)
+
+
+### Bug Fixes
+
+* **admin:** use a placeholder for the example phone number ([#96](https://github.com/gbgabiola/caffeinawa/issues/96)) ([428de22](https://github.com/gbgabiola/caffeinawa/commit/428de226956f9e53d39a57af5b31ccdc1131c1a2))
+* **deps:** update packages with known vulnerabilities ([#97](https://github.com/gbgabiola/caffeinawa/issues/97)) ([5c68fb2](https://github.com/gbgabiola/caffeinawa/commit/5c68fb2b1761af3e40c21c626abe2b443a81136f))
+
 ## [0.21.0](https://github.com/gbgabiola/caffeinawa/compare/v0.20.0...v0.21.0) (2026-12-26)
 
 
