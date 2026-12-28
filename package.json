@@ -1,6 +1,6 @@
 {
   "name": "caffeinawa",
-  "version": "0.21.0",
+  "version": "0.21.1",
   "private": true,
   "description": "Coffee ordering with customer accounts, configurable drinks, cash or PayMongo payments, and admin tools.",
   "homepage": "https://caffeinawa.pages.dev",
@@ -10,7 +10,7 @@
   },
   "bugs": "https://github.com/gbgabiola/caffeinawa/issues",
   "license": "MIT",
-  "packageManager": "pnpm@12.30.1",
+  "packageManager": "pnpm@12.4.1",
   "engines": {
     "node": "24.x"
   },
