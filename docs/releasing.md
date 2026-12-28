@@ -63,8 +63,8 @@ ship in a release.
 3. Review the release pull request and merge it with **Squash and merge**.
 4. release-please tags the merge commit `vX.Y.Z` and publishes a GitHub
    release with the same notes.
-5. Cloudflare Pages deploys the storefront from `main`. Deploy the API on
-   Render by hand when the release changes it; see
+5. Merging a release deploys nothing new. Cloudflare Pages and Render already
+   deployed each change when it reached `main`; see
    [Deployment](deployment.md#api-on-render).
 
 The App's credentials are the `RELEASE_APP_CLIENT_ID` and

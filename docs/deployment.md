@@ -10,8 +10,9 @@ Every service runs on an existing free plan; keep it that way.
 | Drink photos | Cloudinary       | —                            | Cloudinary variables on Render |
 | Email        | Brevo            | —                            | Brevo variables on Render      |
 
-Ordering in production is closed and cash-only. Keep it that way unless a
-release deliberately changes it.
+An admin opens or closes ordering and turns GCash on or off from the dashboard.
+Releases and deploys keep those choices; never change them as part of one
+without the owner's approval.
 
 ## Storefront on Cloudflare Pages
 

@@ -28,8 +28,9 @@ required value is missing or invalid.
 | `BREVO_API_KEY`               | Private standard API key with transactional email access.                            |
 | `EMAIL_FROM_NAME`             | Verified sender display name, such as `Caffeinawa`.                                  |
 | `EMAIL_FROM_ADDRESS`          | Verified Brevo sender email. Required with the other email settings.                 |
+| `ORDER_ALERT_EMAIL`           | Optional; the address emailed about orders and GCash payments. Needs Brevo.          |
 | `TEST_DATABASE_URL`           | Required only for database tests; a separate database with `test` in its name.       |
-| `PAYMONGO_ENABLED`            | Optional; `false` for cash-only checkout.                                            |
+| `PAYMONGO_ENABLED`            | Optional; `false`. Cash, and GCash when an admin offers it, work without it.         |
 | `PAYMONGO_MODE`               | `test` or `live`; required when PayMongo is enabled.                                 |
 | `PAYMONGO_SECRET_KEY`         | Required when PayMongo is enabled; must match the mode.                              |
 | `PAYMONGO_WEBHOOK_SECRET`     | Required when PayMongo is enabled and to receive signed webhook events.              |
