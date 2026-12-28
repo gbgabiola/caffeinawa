@@ -244,7 +244,7 @@ export default function SiteSettingsPage() {
                           {name === 'contactPhone' && (
                             <p className="mt-1 text-sm text-cafe-muted">
                               Include the country code, for example
-                              +639175478881.
+                              +63xxxxxxxxxx.
                             </p>
                           )}
                           {name === 'openingHours' && (
