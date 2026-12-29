@@ -74,8 +74,8 @@ the App is installed on. Keep it only in these secrets, and if it leaks, delete
 it in the App settings and replace the secret with a new key.
 
 Don't edit versions, `CHANGELOG.md`, the manifest, or tags by hand. For a
-deliberate version jump, set `release-as` in `release-please-config.json` for
-one release and remove it afterwards.
+deliberate version jump, merge a pull request titled `chore: release X.Y.Z` whose
+description ends with a `Release-As: X.Y.Z` line, separated by a blank line.
 
 ## Release files
 
@@ -96,5 +96,6 @@ Actions, with minor and patch updates only. Major updates are done by hand in
 their own pull requests. Third-party actions are pinned to a full commit SHA.
 
 `overrides` in `pnpm-workspace.yaml` raises `cross-spawn`, `effect` (through
-`@prisma/config`), and `fast-uri` to patched versions. Remove each override once
-its upstream dependency requires the patched version.
+`@prisma/config`), `fast-uri`, and `mysql2` (through `prisma`) to patched
+versions. Remove each override once its upstream dependency requires the patched
+version.
