@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.0](https://github.com/gbgabiola/caffeinawa/compare/v0.21.1...v1.0.0) (2026-12-29)
+
+
+### Miscellaneous Chores
+
+* release 1.0.0 ([#102](https://github.com/gbgabiola/caffeinawa/issues/102)) ([436c696](https://github.com/gbgabiola/caffeinawa/commit/436c696df26a7e9866ca6cfdcbf184736b1b1955))
+
 ## [0.21.1](https://github.com/gbgabiola/caffeinawa/compare/v0.21.0...v0.21.1) (2026-12-28)
 
 
